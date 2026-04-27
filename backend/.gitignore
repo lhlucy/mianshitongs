@@ -1,0 +1,33 @@
+# 忽略环境目录
+environment/
+
+# 忽略构建产物
+build/
+target/
+
+# 忽略IDE配置文件
+.idea/
+*.iml
+.vscode/
+
+# 忽略日志文件
+logs/
+*.log
+
+# 忽略临时文件
+*.tmp
+*.temp
+
+# 忽略依赖管理文件
+.mvn/
+
+# 忽略系统文件
+.DS_Store
+Thumbs.db
+
+# 忽略配置文件（如果有敏感信息）
+*.properties
+*.yml
+
+# 忽略数据库文件
+db/

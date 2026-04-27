@@ -1,0 +1,724 @@
+[
+  {
+    "title": "Java后端工程师技术知识题：如何合理地设置 Java 线程池的线程数",
+    "description": "Java后端工程师岗位题目，主题为如何合理地设置 Java 线程池的线程数。",
+    "questionText": "请围绕“如何合理地设置 Java 线程池的线程数”展开回答，先说明核心原理，再结合场景、风险、取舍和项目经验展开。参考知识点：1. CPU 密集型: 线程数 = CPU 核心数 + 1 2. I/O 密集型: 线程数 = CPU 核心数 * 2 3. 通用公式: 线程数 = CPU 核心数 * (1 + 等待时间/计算时间)",
+    "answerText": "### 理论公式的局限\n\n网上流传的几个公式：\n\n1. CPU 密集型: 线程数 = CPU 核心数 + 1\n2. I/O 密集型: 线程数 = CPU 核心数 * 2\n3. 通用公式: 线程数 = CPU 核心数 * (1 + 等待时间/计算时间)\n\n这些公式的问题在于假设太理想化：假设只有这一个线程池，假设任务类型单一，假设系统资源独占。现实情况是一台机器上可能跑着 Tomcat、Dubbo、定时任务各自的线程池，每个池子都按公式算一遍加起来早超标了。\n\n### 业界更多公式参考\n\n| 方案 | 问题 |\n|------|------|\n|  N_{cpu} = numberofCPUs <br> U_{cpu} = targetCPUutilization, 0 eq U_{cpu} eq 1 <br> rac{W}{C} = ratioofwaittimetocomputetime <br> N_{threads} = N_{cpu} * U_{cpu} * (1 + rac{W}{C})  | 出自《Java并发编程实践》<br>该方案偏理论化。首先，线程计算的时间和等待的时间要如何确定呢？这个在实际开发中很难得到确切的值。另外计算出来的线程个数逼近线程实体的个数，Java线程池可以利用线程切换的方式最大程度利用CPU核数，这样计算出来的结果是非常偏离业务场景的。 |\n|  coreSize = 2 * N_{cpu} <br> maxSize = 25 * N_{cpu}  | 没有考虑应用中往往使用多个线程池的情况，统一的配置明显不符合多样的业务场景。 |\n|  coreSize = tps * time <br> maxSize = tps * time * (1.7 - 2)  | 这种计算方式，考虑了业务场景，但是该模型是在假定流量平均分布得出的。业务场景的流量往往是随机的，这样不符合真实情况。 |\n\n## 实战中怎么定线程数\n\n实际项目里定线程数的正确姿势：\n\n1. 先用经验值跑起来，比如 I/O 密集型先设成 CPU 核心数 * 2\n2. 做压测，逐步加大并发，观察 CPU 利用率、平均响应时间、队列堆积数\n3. CPU 利用率 70%-80% 左右比较健康。太低说明线程数可以加，太高说明要减或者瓶颈在 CPU\n4. 观察队列堆积，如果队列经常满说明线程数不够或者下游扛不住\n5. 看响应时间 P99，如果突然飙高可能是线程切换太频繁或者 GC 问题\n\n## 线程数调优指标\n\n```\n┌───────────────────┬───────────────────┬───────────────────┬───────────────────┐\n│ CPU利用率         │ 响应时间         │ 队列堆积         │ 线程状态         │\n├───────────────────┼───────────────────┼───────────────────┼───────────────────┤\n│ ┌───────────────┐ │ ┌───────────────┐ │ ┌───────────────┐ │ ┌───────────────┐ │\n│ │ CPU利用率     │ │ │ 关注P99而非   │ │ │ 持续堆积       │ │ │ Waiting       │ │\n│ │ 健康区间      │ │ │ 平均值        │ │ │ 说明处理能力   │ │ │ 多说明等I/O   │ │\n│ │ 70%-80%       │ │ │ P99           │ │ │ 不足           │ │ │               │ │\n│ │               │ │ │ 突然飙高      │ │ │                │ │ │ Blocked       │ │\n│ │ 太低 30%      │ │ │ → 排查线程    │ │ │ 偶尔堆积       │ │ │ 多说明锁竞争   │ │\n│ │ → 可加线程    │ │ │ 切换和GC      │ │ │ 是正常削峰     │ │ │               │ │\n│ │ 太高 95%      │ │ │               │ │ │                │ │ │ Runnable      │ │\n│ │ → 需减线程    │ │ └───────────────┘ │ └───────────────┘ │ │ 多说明CPU密集   │ │\n│ │ 或排查瓶颈    │ │                   │                   │ └───────────────┘ │\n│ └───────────────┘ │                   │                   │                   │\n└───────────────────┴───────────────────┴───────────────────┴───────────────────┘\n```\n\n## 动态线程池\n\n既然线程数很难一次算准，那能不能运行时动态调整？答案是可以的。\n\nThreadPoolExecutor 提供了 setCorePoolSize 和 setMaximumPoolSize 方法，可以在运行时修改线程数。配合配置中心就能实现动态调参，不用重启服务。\n\n美团开源的 DynamicTp、Hippo4j 这些动态线程池框架就是基于这个原理。它们还加上了监控告警，线程池快满了能自动通知，方便及时扩容。\n\n### 动态调整线程池参数示例\n\n```java\n// 运行时调整线程池参数\nThreadPoolExecutor executor = (ThreadPoolExecutor) Executors.newFixedThreadPool(10);\n// 动态修改最大线程数\nexecutor.setMaximumPoolSize(50);\n// 动态修改核心线程数\nexecutor.setCorePoolSize(20);\n```\n\n使用动态线程池的注意点：修改核心线程数会立即生效，但如果新值比当前线程数小，多余的线程不会立刻销毁，要等空闲超时才回收。\n\n## 不同场景的经验值\n\n1) Web 服务处理 HTTP 请求：典型 I/O 密集型，Tomcat 默认最大 200 线程，一般够用。如果下游调用多、RT 长，可以适当调大\n\n2) 消息消费：看消费逻辑，如果只是解析消息写数据库，I/O 密集型，线程可以多开。如果有复杂计算，适当减少\n\n3) 定时任务：看任务特点，批量导出这种 I/O 密集可以多线程，报表计算这种 CPU 密集别开太多\n\n4) RPC 服务端：Dubbo 默认 200 线程，大部分场景够用。如果处理逻辑重可以调小，避免压垮下游\n\n## Java 21 虚拟线程\n\nJava 21 正式发布的虚拟线程改变了线程池的玩法。虚拟线程创建成本极低，几乎可以无限创建，不用再纠结线程数怎么设。遇到 I/O 阻塞时虚拟线程会自动挂起，让出底层的平台线程去执行其他任务。\n\n但虚拟线程不是银弹。CPU 密集型任务用虚拟线程没有优势，因为 CPU 本身就是瓶颈。另外虚拟线程和 synchronized 配合还有一些坑，可能导致 carrier thread 被 pin 住。",
+    "difficulty": "MEDIUM",
+    "categoryId": 2,
+    "questionType": "TECHNICAL",
+    "primaryJobRoleCode": "java_backend",
+    "skillDimensionSummary": "基础原理、技术深度、表达结构",
+    "keywords": [
+      "Java后端工程师",
+      "如何合理地设置 Java 线程池的线程数",
+      "TECHNICAL",
+      "如何合理地设置",
+      "Java",
+      "线程池的线程数"
+    ],
+    "standardAnswerPoints": [
+      "线程数怎么设，关键看任务是 CPU 密集型还是 I/O 密集型。",
+      "CPU 密集型任务，比如加解密、压缩、复杂计算，CPU 一直在干活，这时候线程开太多没意义，线程切换反而浪费时间。经验值是 CPU 核心数 + 1，多出来的 1 个是为了应对偶发的页缺失等中断。",
+      "I/O 密集型任务，比如读数据库、调远程接口、读文件，线程大部分时间在等 I/O 返回，CPU 闲着。这时候可以多开线程，让 CPU 在等待期间去处理其他任务。经验值是 CPU 核心数  2，甚至更多。",
+      "但这两个公式只是起点，不是答案。实际生产环境里，一台机器上跑着好几个服务，每个服务还有多个线程池，算出来的理论值根本用不上。正确的做法是根据业务压测结果不断调整，观察 CPU 利用率、响应时间、队列堆积情况来确定最优值。",
+      "┌─────────────────────────┐           ┌─────────────────────────┐           ┌─────────────────────────┐",
+      "│ 起点: 理论参考值         │           │ 现状: 环境复杂不可用     │           │ 正确做法: 动态调优       │",
+      "├─────────────────────────┤           ├─────────────────────────┤           ├─────────────────────────┤",
+      "│ ┌─────────────────────┐ │           │ ┌─────────────────────┐ │           │ ┌─────────────────────┐ │"
+    ],
+    "commonMistakes": [
+      "只背定义，没有结合场景和项目经验",
+      "回答没有结构，重点不清晰",
+      "没有覆盖题目的核心知识点",
+      "忽略边界条件，无法应对进一步追问"
+    ],
+    "followUpPrompts": [
+      "### 提问：你说 CPU 密集型任务线程数设成核心数加 1，为什么要加 1？",
+      "### 提问：怎么判断一个任务是 CPU 密集还是 I/O 密集？",
+      "### 提问：线程池线程数设太大会有什么问题？",
+      "### 提问：压测时 CPU 利用率一直上不去，可能是什么原因？",
+      "你说 CPU 密集型任务线程数设成核心数加 1，为什么要加 1？",
+      "怎么判断一个任务是 CPU 密集还是 I/O 密集？",
+      "线程池线程数设太大会有什么问题？",
+      "压测时 CPU 利用率一直上不去，可能是什么原因？"
+    ],
+    "scoringPoints": [
+      "原理准确",
+      "表达清晰",
+      "有场景感",
+      "能覆盖关键回答要点",
+      "能结合项目经验"
+    ],
+    "recommendedResources": [
+      "如何合理地设置 Java 线程池的线程数 官方文档或权威资料",
+      "Java后端工程师 岗位相关技术手册"
+    ],
+    "relatedQuestionIds": [],
+    "metadata": {
+      "source": "MD_CONVERTED",
+      "sourceFile": "data/java热门面试题两百道（2）/474. 如何合理地设置 Java 线程池的线程数.md",
+      "reviewStatus": "DRAFT"
+    },
+    "isForInterview": true,
+    "isForPractice": true,
+    "interviewFrequency": 8,
+    "sourceType": "CURATED",
+    "isVisible": true,
+    "sortOrder": 0
+  },
+  {
+    "title": "Java后端工程师技术知识题：你使用过哪些 Java 并发工具类",
+    "description": "Java后端工程师岗位题目，主题为你使用过哪些 Java 并发工具类。",
+    "questionText": "请围绕“你使用过哪些 Java 并发工具类”展开回答，先说明核心原理，再结合场景、风险、取舍和项目经验展开。参考知识点：### ConcurrentHashMap",
+    "answerText": "### ConcurrentHashMap\n\n这是最常用的并发集合，几乎每个项目都会用到。JDK 7 用分段锁，把整个 Map 切成 16 个 Segment，每个 Segment 单独加锁；JDK 8 改成了 CAS + synchronized，锁粒度细化到单个桶，并发度大幅提升。\n\n```java\nConcurrentHashMap<String, Integer> map = new ConcurrentHashMap<>();\nmap.put(\"key1\", 1);\n// 原子性的 compute 操作，避免 get-then-put 的竞态\nmap.computeIfAbsent(\"key2\", k -> expensiveCompute(k));\n```\n\n### AtomicInteger 和 LongAdder\n\nAtomicInteger 底层靠 CAS 实现，适合低竞争场景。但高并发下 CAS 会频繁失败重试，性能急剧下降。\n\nJDK 8 引入的 LongAdder 专门解决这个问题。它内部维护一个 base 变量和一个 Cell 数组，不同线程在不同的 Cell 上累加，最后求和。热点分散了，竞争就小了。实测 64 线程并发累加，LongAdder 比 AtomicLong 快 5-10 倍。\n\n```java\n// 低竞争用 AtomicInteger\nAtomicInteger counter = new AtomicInteger(0);\ncounter.incrementAndGet();\n\n// 高竞争用 LongAdder\nLongAdder adder = new LongAdder();\nadder.increment();\nlong sum = adder.sum(); // 统计时才求和\n```\n\n### CountDownLatch vs CyclicBarrier\n\n这俩经常被问到区别，核心差异在于能不能复用。\n\nCountDownLatch 是一次性的，计数器减到 0 就废了。典型场景是主线程等多个子线程完成初始化：\n\n```java\nCountDownLatch latch = new CountDownLatch(3);\nfor (int i = 0; i < 3; i++) {\n    executor.execute(() -> {\n        doInit();\n        latch.countDown();\n    });\n}\nlatch.await(); // 主线程阻塞，直到 3 个任务都完成\n```\n\nCyclicBarrier 可以循环使用，适合分段并行计算。比如 MapReduce 场景，每轮计算完大家在屏障点汇合，然后进入下一轮：\n\n```java\nCyclicBarrier barrier = new CyclicBarrier(3, () -> {\n    System.out.println(\"一轮计算完成，合并结果\");\n});\nfor (int i = 0; i < 3; i++) {\n    executor.execute(() -> {\n        while (hasMoreData()) {\n            compute();\n            barrier.await(); // 等其他线程\n        }\n    });\n}\n```\n\n### CountDownLatch vs CyclicBarrier 对比\n\n```\n┌─────────────────────────────┐     ┌─────────────────────────────┐\n│ CountDownLatch (一次性)      │     │ CyclicBarrier (可循环)       │\n├─────────────────────────────┤     ├─────────────────────────────┤\n│ ┌───────────────────────┐   │     │ ┌───────────────────────┐   │\n│ │ 一次性使用             │   │     │ │ 可循环使用             │   │\n│ └───────────────┬───────┘   │     │ └───────────────┬───────┘   │\n│                 │           │     │                 │           │\n│ ┌───────────────────────┐   │     │ ┌───────────────────────┐   │\n│ │ 计数器只减不增         │   │     │ │ 到达后自动重置         │   │\n│ └───────────────────────┘   │     │ └───────────────────────┘   │\n└───────────────┬─────────────┘     └───────────────┬─────────────┘\n                │                                   │\n                ├───────────────────────────────────┤\n                │           关键区别                 │\n                ├───────────────────────────────────┤\n                │ 使用次数：一次性 vs 可循环         │\n                │ 计数方式：只减不增 vs 自动重置     │\n                └───────────────────────────────────┘\n```\n\n## 总结\n\nJava 并发工具类是开发高并发应用的利器，合理使用它们可以大幅提高程序的并发性能和可靠性。在实际项目中，应根据具体场景选择合适的工具类：\n\n1. **并发集合**：优先使用 ConcurrentHashMap 等线程安全的集合类，避免手动加锁\n2. **原子操作**：低竞争场景用 Atomic 类，高竞争场景用 LongAdder\n3. **同步协调**：一次性等待用 CountDownLatch，循环等待用 CyclicBarrier\n4. **阻塞队列**：根据需要选择合适的队列实现\n5. **锁**：复杂场景用 ReentrantLock，读写分离用 ReadWriteLock\n\n面试时，要结合自己的项目经验，重点讲解使用过的工具类及其应用场景，这样会让回答更有说服力。\n\n## CountDownLatch vs CyclicBarrier 详细对比\n\n```\n┌─────────────────────────────┐     ┌─────────────────────────────┐\n│ CountDownLatch              │     │ CyclicBarrier               │\n├─────────────────────────────┤     ├─────────────────────────────┤\n│ ┌───────────────────────┐   │     │ ┌───────────────────────┐   │\n│ │ 主线程等待，直到       │   │     │ │ 一个线程等待多个线程   │   │\n│ │ N个任务完成            │   │     │ │                        │   │\n│ └───────────────────────┘   │     │ └───────────────────────┘   │\n│                             │     │                             │\n│ ┌───────────────────────┐   │     │ ┌───────────────────────┐   │\n│ │ await() 调用           │   │     │ │ await() 调用           │   │\n│ │ 等待计数器为0           │   │     │ │ 每个线程都调用，        │   │\n│ │                        │   │     │ │ 表示到达屏障点          │   │\n│ └───────────────────────┘   │     │ └───────────────────────┘   │\n└───────────────┬─────────────┘     └───────────────┬─────────────┘\n                │                                   │\n                ├───────────────────────────────────┤\n                │           总结                     │\n                ├───────────────────────────────────┤\n                │ CountDownLatch 用于一个线程等待多个事件 │\n                │ CyclicBarrier 用于多个线程互相等待同步点 │\n                └───────────────────────────────────┘\n```\n\n## Semaphore 限流\n\nSemaphore 本质是个许可证管理器，最多同时发出 N 张许可证。拿到许可证才能干活，干完了把许可证还回来。典型用途是限制并发访问某个资源的线程数：\n\n```java\n// 最多允许 10 个线程同时访问数据库连接池\nSemaphore semaphore = new Semaphore(10);\n\npublic Connection getConnection() throws InterruptedException {\n    semaphore.acquire();\n    try {\n        return pool.borrowConnection();\n    } finally {\n        // 注意：这里不能在 finally 里 release，应该在归还连接时 release\n    }\n}\n```\n\n## BlockingQueue 生产者消费者\n\n阻塞队列是生产者消费者模型的标配。队列满了 put 阻塞，队列空了 take 阻塞，天然解决了线程协调问题：\n\n```java\nBlockingQueue<Task> queue = new LinkedBlockingQueue<>(1000);\n\n// 生产者\nexecutor.execute(() -> {\n    while (running) {\n        Task task = createTask();\n        queue.put(task); // 队列满了自动阻塞\n    }\n});\n\n// 消费者\nexecutor.execute(() -> {\n    while (running) {\n        Task task = queue.take(); // 队列空了自动阻塞\n        process(task);\n    }\n});\n```\n\n常见实现有 ArrayBlockingQueue 有界数组实现、LinkedBlockingQueue 链表实现默认无界、PriorityBlockingQueue 支持优先级。线程池的任务队列就是用的 BlockingQueue。\n\n## 关联题目\n\n- 什么是 Java 的 Semaphore?\n- 什么是 Java 的 CyclicBarrier?\n- 什么是 Java 的 CountDownLatch?\n- 什么是 Java 的 StampedLock?\n- 什么是 Java 的 CompletableFuture?",
+    "difficulty": "MEDIUM",
+    "categoryId": 2,
+    "questionType": "TECHNICAL",
+    "primaryJobRoleCode": "java_backend",
+    "skillDimensionSummary": "基础原理、技术深度、表达结构",
+    "keywords": [
+      "Java后端工程师",
+      "你使用过哪些 Java 并发工具类",
+      "TECHNICAL",
+      "你使用过哪些",
+      "Java",
+      "并发工具类"
+    ],
+    "standardAnswerPoints": [
+      "Java 并发工具类主要分布在 java.util.concurrent 包下，按功能可以分成这么几类：",
+      "线程安全的集合类：ConcurrentHashMap、CopyOnWriteArrayList、ConcurrentLinkedQueue",
+      "原子操作类：AtomicInteger、AtomicLong、AtomicReference、LongAdder",
+      "同步协调工具：CountDownLatch、CyclicBarrier、Semaphore、Phaser",
+      "阻塞队列：ArrayBlockingQueue、LinkedBlockingQueue、PriorityBlockingQueue",
+      "锁相关：ReentrantLock、ReentrantReadWriteLock、StampedLock",
+      "┌─────────────────────────────┐     ┌─────────────────────────────┐",
+      "│ 1. 并发集合类               │     │ 2. 原子操作类               │"
+    ],
+    "commonMistakes": [
+      "只背定义，没有结合场景和项目经验",
+      "回答没有结构，重点不清晰",
+      "没有覆盖题目的核心知识点",
+      "忽略边界条件，无法应对进一步追问"
+    ],
+    "followUpPrompts": [
+      "### 提问：ConcurrentHashMap 的 size 方法是怎么实现的?",
+      "### 提问：LongAdder 为什么比 AtomicLong 快?",
+      "### 提问：Semaphore 的公平模式和非公平模式有什么区别?",
+      "### 提问：CyclicBarrier 如果其中一个线程挂了会怎样?",
+      "ConcurrentHashMap 的 size 方法是怎么实现的?",
+      "LongAdder 为什么比 AtomicLong 快?",
+      "Semaphore 的公平模式和非公平模式有什么区别?",
+      "CyclicBarrier 如果其中一个线程挂了会怎样?"
+    ],
+    "scoringPoints": [
+      "原理准确",
+      "表达清晰",
+      "有场景感",
+      "能覆盖关键回答要点",
+      "能结合项目经验"
+    ],
+    "recommendedResources": [
+      "你使用过哪些 Java 并发工具类 官方文档或权威资料",
+      "Java后端工程师 岗位相关技术手册"
+    ],
+    "relatedQuestionIds": [],
+    "metadata": {
+      "source": "MD_CONVERTED",
+      "sourceFile": "data/java热门面试题两百道（2）/480. 你使用过哪些 Java 并发工具类.md",
+      "reviewStatus": "DRAFT"
+    },
+    "isForInterview": true,
+    "isForPractice": true,
+    "interviewFrequency": 8,
+    "sourceType": "CURATED",
+    "isVisible": true,
+    "sortOrder": 0
+  },
+  {
+    "title": "Java后端工程师技术知识题：Synchronized 和 ReentrantLock 有什么区别",
+    "description": "Java后端工程师岗位题目，主题为Synchronized 和 ReentrantLock 有什么区别。",
+    "questionText": "请围绕“Synchronized 和 ReentrantLock 有什么区别”展开回答，先说明核心原理，再结合场景、风险、取舍和项目经验展开。参考知识点：### 可重入锁的实现原理",
+    "answerText": "### 可重入锁的实现原理\n\n两者都是可重入锁，同一个线程持有锁的时候可以再次获取，不会把自己锁死。实现方式都是靠计数器：\n\n```java\npublic class ReentrantLockExample {\n    private final ReentrantLock lock = new ReentrantLock();\n\n    public void outer() {\n        lock.lock(); // 计数器 = 1\n        try {\n            inner();\n        } finally {\n            lock.unlock(); // 计数器 = 0，真正释放锁\n        }\n    }\n\n    public void inner() {\n        lock.lock(); // 同一线程，计数器 = 2\n        try {\n            // 临界区\n        } finally {\n            lock.unlock(); // 计数器 = 1\n        }\n    }\n}\n```\n\n每次加锁计数器加 1，每次解锁计数器减 1，减到 0 才真正释放锁让其他线程竞争。递归调用或者嵌套加锁的时候，可重入就很关键了，不然分分钟死锁。\n\n### ReentrantLock 的高级用法\n\n#### 1) tryLock 防死锁\n\n```java\nif (lock.tryLock(3, TimeUnit.SECONDS)) {\n    try {\n        // 临界区\n    } finally {\n        lock.unlock();\n    }\n} else {\n    // 3 秒没拿到锁，走降级逻辑\n}\n```\n\n#### 2) lockInterruptibly 响应中断\n\n```java\ntry {\n    lock.lockInterruptibly();\n    // 临界区\n} catch (InterruptedException e) {\n    // 等待过程中被中断，可以做清理\n} finally {\n    if (lock.isHeldByCurrentThread()) {\n        lock.unlock();\n    }\n}\n```\n\n#### 3) 多 Condition 精细唤醒\n\n经典的生产者消费者模型，用两个 Condition 分别控制\"队列满\"和\"队列空\"的等待唤醒，比 synchronized 的 wait/notify 精准得多：\n\n```java\nprivate final Condition notFull = lock.newCondition();\nprivate final Condition notEmpty = lock.newCondition();\n\n// 生产者等待队列不满\nnotFull.await();\n// 生产完唤醒消费者\nnotEmpty.signal();\n```\n\n## synchronized 的实现\n\n- Java 的 synchronized 是怎么实现的?\n\n## ReentrantLock 的实现\n\n- Java 的 ReentrantLock 的实现原理是什么?",
+    "difficulty": "MEDIUM",
+    "categoryId": 2,
+    "questionType": "TECHNICAL",
+    "primaryJobRoleCode": "java_backend",
+    "skillDimensionSummary": "基础原理、技术深度、表达结构",
+    "keywords": [
+      "Java后端工程师",
+      "Synchronized 和 ReentrantLock 有什么区别",
+      "TECHNICAL",
+      "Synchronized",
+      "ReentrantLock",
+      "有什么区别"
+    ],
+    "standardAnswerPoints": [
+      "synchronized 是 Java 内置的关键字，用起来最简单，锁的获取和释放由 JVM 自动管理，不用操心忘记解锁的问题。ReentrantLock 是 JDK 1.5 引入的显式锁，功能更丰富，但必须手动 lock/unlock，一般配合 try-finally 使用。",
+      "核心区别用一张表说清楚：",
+      "┌─────────────────────────────────────────────────────────────────────────┐",
+      "│                           synchronized vs ReentrantLock                 │",
+      "├─────────────────────────────┬────────────────────────────────────────────┤",
+      "│                             │                                            │",
+      "│         synchronized        │               ReentrantLock                │",
+      "├─────────────────────────────┼────────────────────────────────────────────┤"
+    ],
+    "commonMistakes": [
+      "只背定义，没有结合场景和项目经验",
+      "回答没有结构，重点不清晰",
+      "没有覆盖题目的核心知识点",
+      "忽略边界条件，无法应对进一步追问"
+    ],
+    "followUpPrompts": [
+      "问题：公平锁和非公平锁有什么区别？",
+      "详细解答可以是： Java 中 ReentrantLock 的实现原理是什么？",
+      "问题：ReentrantLock 的 lock 方法忘记 unlock 会怎样？",
+      "问题：为什么 JDK 15 废弃偏向锁？",
+      "详细解答可以是： Java 的 synchronized 是怎么实现的？",
+      "问题：ReentrantLock 底层是怎么实现的？"
+    ],
+    "scoringPoints": [
+      "原理准确",
+      "表达清晰",
+      "有场景感",
+      "能覆盖关键回答要点",
+      "能结合项目经验"
+    ],
+    "recommendedResources": [
+      "Synchronized 和 ReentrantLock 有什么区别 官方文档或权威资料",
+      "Java后端工程师 岗位相关技术手册"
+    ],
+    "relatedQuestionIds": [],
+    "metadata": {
+      "source": "MD_CONVERTED",
+      "sourceFile": "data/java热门面试题两百道（2）/491. Synchronized 和 ReentrantLock 有什么区别.md",
+      "reviewStatus": "DRAFT"
+    },
+    "isForInterview": true,
+    "isForPractice": true,
+    "interviewFrequency": 8,
+    "sourceType": "CURATED",
+    "isVisible": true,
+    "sortOrder": 0
+  },
+  {
+    "title": "Java后端工程师技术知识题：Java 的 synchronized 是怎么实现的",
+    "description": "Java后端工程师岗位题目，主题为Java 的 synchronized 是怎么实现的。",
+    "questionText": "请围绕“Java 的 synchronized 是怎么实现的”展开回答，说明核心原理、适用场景、常见风险，以及你在真实项目中如何理解和落地这个知识点。",
+    "answerText": "请围绕问题结构化作答，优先说明核心概念、典型场景、边界条件和项目经验。",
+    "difficulty": "MEDIUM",
+    "categoryId": 2,
+    "questionType": "TECHNICAL",
+    "primaryJobRoleCode": "java_backend",
+    "skillDimensionSummary": "基础原理、技术深度、表达结构",
+    "keywords": [
+      "Java后端工程师",
+      "Java 的 synchronized 是怎么实现的",
+      "TECHNICAL",
+      "Java",
+      "synchronized",
+      "是怎么实现的"
+    ],
+    "standardAnswerPoints": [],
+    "commonMistakes": [
+      "只背定义，没有结合场景和项目经验",
+      "回答没有结构，重点不清晰",
+      "忽略边界条件，无法应对进一步追问"
+    ],
+    "followUpPrompts": [
+      "### 提问：为什么 synchronized 不需要手动解锁，底层是怎么保证的？",
+      "### 提问：锁升级过程中，偏向锁撤销为什么要在安全点进行？",
+      "### 提问：轻量级锁的 Lock Record 里存的是什么？",
+      "### 提问：synchronized 能降级吗？",
+      "为什么 synchronized 不需要手动解锁，底层是怎么保证的？",
+      "锁升级过程中，偏向锁撤销为什么要在安全点进行？",
+      "轻量级锁的 Lock Record 里存的是什么？",
+      "回答：Lock Record 里存的是 displaced header，就是加锁前对象的 Mark Word。为什么要拷贝？"
+    ],
+    "scoringPoints": [
+      "原理准确",
+      "表达清晰",
+      "有场景感",
+      "能结合项目经验"
+    ],
+    "recommendedResources": [
+      "Java 的 synchronized 是怎么实现的 官方文档或权威资料",
+      "Java后端工程师 岗位相关技术手册"
+    ],
+    "relatedQuestionIds": [],
+    "metadata": {
+      "source": "MD_CONVERTED",
+      "sourceFile": "data/java热门面试题两百道（2）/492. Java 的 synchronized 是怎么实现的.md",
+      "reviewStatus": "DRAFT"
+    },
+    "isForInterview": true,
+    "isForPractice": true,
+    "interviewFrequency": 8,
+    "sourceType": "CURATED",
+    "isVisible": true,
+    "sortOrder": 0
+  },
+  {
+    "title": "Java后端工程师技术知识题：如何优化 Java 中的锁的使用",
+    "description": "Java后端工程师岗位题目，主题为如何优化 Java 中的锁的使用。",
+    "questionText": "请围绕“如何优化 Java 中的锁的使用”展开回答，先说明核心原理，再结合场景、风险、取舍和项目经验展开。参考知识点：ConcurrentHashMap 的锁粒度演进是个经典案例：",
+    "answerText": "### 分段锁的演进\n\nConcurrentHashMap 的锁粒度演进是个经典案例：\n\n| 版本 | 锁策略 | 并发度 | 内存开销 |\n|------|--------|--------|----------|\n| JDK 7 | Segment 分段锁 | 默认 16 | 每个 Segment 维护一个 ReentrantLock |\n| JDK 8+ | Node + CAS + synchronized | 等于桶数量 | 只在有冲突的桶上加锁 |\n\nJDK 8 把锁从 Segment 级别下沉到 Node 级别，只有往同一个桶里插入才会竞争。而且大部分 put 操作用 CAS 就搞定了，只有链表或红黑树操作才 synchronized。\n\n### StampedLock 乐观读\n\nJDK 8 新增的 StampedLock 比 ReentrantReadWriteLock 更激进，支持乐观读。读的时候先拿一个 stamp，读完再校验 stamp 有没有变，没变就说明这期间没人写，读到的数据有效。省掉了读锁的获取和释放，适合读远多于写的热点数据。\n\n**示例代码：**\n\n```java\nStampedLock lock = new StampedLock();\n\n// 乐观读\nlong stamp = lock.tryOptimisticRead();\nint currentX = x;\nint currentY = y;\nif (!lock.validate(stamp)) {\n  // 校验失败，说明有写操作，降级为悲观读\n  stamp = lock.readLock();\n  try {\n    currentX = x;\n    currentY = y;\n  } finally {\n    lock.unlockRead(stamp);\n  }\n}\n```\n\n## 常见的坑\n\n1. **锁对象变了**：用 Integer 这种不可变对象当锁，自增后变成新对象，锁就失效了。\n\n2. **死锁**：两个线程互相等对方持有的锁。避免方法是按固定顺序获取多把锁，或者用 tryLock 加超时。\n\n3. **活锁**：两个线程都主动让出锁给对方，结果谁都不干活。解决方法是加随机退避时间。",
+    "difficulty": "MEDIUM",
+    "categoryId": 2,
+    "questionType": "TECHNICAL",
+    "primaryJobRoleCode": "java_backend",
+    "skillDimensionSummary": "基础原理、技术深度、表达结构",
+    "keywords": [
+      "Java后端工程师",
+      "如何优化 Java 中的锁的使用",
+      "TECHNICAL",
+      "如何优化",
+      "Java",
+      "中的锁的使用"
+    ],
+    "standardAnswerPoints": [
+      "锁优化的核心思路就两条：能不锁就不锁，非要锁就锁得越短越好。",
+      "把锁的范围收到最小，只在真正需要同步的那几行代码上加锁。比如一个方法里只有 3 行涉及共享变量，就别把整个方法都 synchronized 了，只锁那 3 行就够。",
+      "// 反例：锁整个方法",
+      "public synchronized void process() {",
+      "doSomethingLocal(); // 这里压根不涉及共享变量",
+      "updateSharedData(); // 只有这行需要同步",
+      "doAnotherLocalThing(); // 这也不需要锁",
+      "// 正例：只锁必要的代码块"
+    ],
+    "commonMistakes": [
+      "只背定义，没有结合场景和项目经验",
+      "回答没有结构，重点不清晰",
+      "没有覆盖题目的核心知识点",
+      "忽略边界条件，无法应对进一步追问"
+    ],
+    "followUpPrompts": [
+      "### 提问：偏向锁在 JDK 15 之后被废弃了，知道为什么吗？",
+      "### 提问：你说 CAS 性能好，那 CAS 有什么缺点？",
+      "### 提问：线上有个服务 CPU 跑满了，怀疑是锁竞争导致的，怎么定位？",
+      "偏向锁在 JDK 15 之后被废弃了，知道为什么吗？",
+      "详细解答可以看：Java 的 synchronized 是怎么实现的？",
+      "你说 CAS 性能好，那 CAS 有什么缺点？",
+      "详细解答可以看：什么是 Java 的 CAS（Compare-And-Swap）操作？",
+      "线上有个服务 CPU 跑满了，怀疑是锁竞争导致的，怎么定位？"
+    ],
+    "scoringPoints": [
+      "原理准确",
+      "表达清晰",
+      "有场景感",
+      "能覆盖关键回答要点",
+      "能结合项目经验"
+    ],
+    "recommendedResources": [
+      "如何优化 Java 中的锁的使用 官方文档或权威资料",
+      "Java后端工程师 岗位相关技术手册"
+    ],
+    "relatedQuestionIds": [],
+    "metadata": {
+      "source": "MD_CONVERTED",
+      "sourceFile": "data/java热门面试题两百道（2）/496. 如何优化 Java 中的锁的使用.md",
+      "reviewStatus": "DRAFT"
+    },
+    "isForInterview": true,
+    "isForPractice": true,
+    "interviewFrequency": 8,
+    "sourceType": "CURATED",
+    "isVisible": true,
+    "sortOrder": 0
+  },
+  {
+    "title": "Java后端工程师技术知识题：什么是循环依赖（常问）",
+    "description": "Java后端工程师岗位题目，主题为什么是循环依赖（常问）。",
+    "questionText": "请围绕“什么是循环依赖（常问）”展开回答，先说明核心原理，再结合场景、风险、取舍和项目经验展开。参考知识点：### 循环依赖的三种场景",
+    "answerText": "### 循环依赖的三种场景\n\n**场景一：字段注入循环依赖，Spring 能解决**\n\n```java\n@Service\npublic class OrderService {\n    @Autowired\n    private UserService userService;\n}\n\n@Service\npublic class UserService {\n    @Autowired\n    private OrderService orderService;\n}\n```\n\n**场景二：构造器注入循环依赖，Spring 解决不了**\n\n```java\n@Service\npublic class OrderService {\n    private final UserService userService;\n\n    public OrderService(UserService userService) {\n        this.userService = userService;\n    }\n}\n\n@Service\npublic class UserService {\n    private final OrderService orderService;\n\n    public UserService(OrderService orderService) {\n        this.orderService = orderService;\n    }\n}\n```\n\n**场景三：自己依赖自己，Spring 也能解决**\n\n```java\n@Service\npublic class CacheService {\n    @Autowired\n    private CacheService self; // 用于调用自身的事务方法\n}\n```\n\n构造器注入为什么解决不了？因为构造器执行时对象还没创建出来，连个内存地址都没有，压根没办法提前暴露给别的 Bean。而 setter 注入是先 new 出空对象，再填充属性，所以能把这个空壳子先暴露出去。\n\n### Spring Boot 2.6 之后的变化\n\nSpring Boot 2.6 开始，默认禁止循环依赖，启动时直接报错。官方认为循环依赖本身就是设计问题，不应该靠框架兜底。\n\n如果老项目升级后报错，可以在配置里临时打开：\n\n```yaml\nspring:\n  main:\n    allow-circular-references: true\n```\n\n但这只是临时方案，长期还是要重构代码消除循环依赖。\n\n## 如何避免循环依赖\n\n总结有下图：\n\n```\n+-------------------------------------------------------------------+\n|                  避免循环依赖的 4 种方法                           |\n+-------------------------+-------------------------+----------------+\n|                         |                         |                |\n|  +-------------------+  |  +-------------------+  |                |\n|  | 拆分职责          |  |  | 延迟加载          |  |                |\n|  +-------------------+  |  +-------------------+  |                |\n|  |                   |  |  |                   |  |                |\n|  | +---------+       |  |  | +---------+       |  |                |\n|  | |   A     |<----+ |  |  | | Bean A  |       |  |                |\n|  | +---------+     | |  |  | +---------+       |  |                |\n|  |       ^     +--+ |  |  |       |           |  |                |\n|  |       |     |  | |  |  |       v           |  |                |\n|  | +---------+  |  | |  |  | +---------+     | |  |                |\n|  | |   B     |--+  | |  |  | | Bean B  |<----+ | |  |                |\n|  | +---------+     | |  |  | +---------+     | |  |                |\n|  |       |     +----+ |  |  |       ^     +--+ | |  |                |\n|  |       v           | |  |  |       |     |  | | |  |                |\n|  | +---------+       | |  |  | +---------+  |  | | |  |                |\n|  | |   C     |-------+ |  |  | | Bean A  |--+  | | |  |                |\n|  | +---------+       | |  |  +---------+     | | | |  |                |\n|  | 公共抽象层         | |  |  启动时          | | | |  |                |\n|  +-------------------+  |  +-----------------+ | | |  |                |\n|                         |                     | | | |  |                |\n|  +-------------------+  |                     | | | |  |                |\n|  | 事件解耦          |  |                     | | | |  |                |\n|  +-------------------+  |                     | | | |  |                |\n|  |                   |  |                     | | | |  |                |\n|  | +---------+       |  |                     | | | |  |                |\n|  | |发布者   |       |  |                     | | | |  |                |\n|  | |Publisher|       |  |                     | | | |  |                |\n|  | +---------+       |  |                     | | | |  |                |\n|  |       |           |  |                     | | | |  |                |\n|  |       v           |  |                     | | | |  |                |\n|  | +---------+       |  |                     | | | |  |                |\n|  | |事件总线 |       |  |                     | | | |  |                |\n|  | +---------+       |  |                     | | | |  |                |\n|  |       |           |  |                     | | | |  |                |\n|  |       v           |  |                     | | | |  |                |\n|  | +---------+       |  |                     | | | |  |                |\n|  | |监听者   |       |  |                     | | | |  |                |\n|  | |Listener|       |  |                     | | | |  |                |\n|  | +---------+       |  |                     | | | |  |                |\n|  +-------------------+  |  +-----------------+ | | | |  |                |\n|                         |  | 运行时          | | | |  |                |\n|  +-------------------+  |  +-------------------+ | | |  |                |\n|  | 接口隔离          |  |                         | | |  |                |\n|  +-------------------+  |                         | | |  |                |\n|  |                   |  |                         | | |  |                |\n|  | +---------+       |  |                         | | |  |                |\n|  | |Module A|       |  |                         | | |  |                |\n|  | +---------+       |  |                         | | |  |                |\n|  |       |           |  |                         | | |  |                |\n|  |       v           |  |                         | | |  |                |\n|  | +---------+       |  |                         | | |  |                |\n|  | |Interface|       |  |                         | | |  |                |\n|  | |    I    |       |  |                         | | |  |                |\n|  | +---------+       |  |                         | | |  |                |\n|  |       |           |  |                         | | |  |                |\n|  |       v           |  |                         | | |  |                |\n|  | +---------+       |  |                         | | |  |                |\n|  | |ServiceImpl B|  |  |                         | | |  |                |\n|  | +---------+       |  |                         | | |  |                |\n|  +-------------------+  |                         | | |  |                |\n|                         |                         | | |  |                |\n+-------------------------+-------------------------+----------------+\n\n                           核心原则：打破直接、同步的依赖链条\n```\n\n实际开发中最推荐的是拆分职责。比如 OrderService 和 UserService 互相依赖，大概率是有一部分逻辑既不属于订单也不属于用户，应该抽出来放到独立的服务里。\n\n用 `@Lazy` 是最简单的临时方案：\n\n```java\n@Service\npublic class OrderService {\n    @Autowired\n    @Lazy // 延迟到真正使用时才注入\n    private UserService userService;\n}\n```\n\n## 关联面试题\n\n- 578. Spring 如何解决循环依赖?\n- 579. 为什么 Spring 循环依赖需要三级缓存，二级不够吗?",
+    "difficulty": "MEDIUM",
+    "categoryId": 2,
+    "questionType": "TECHNICAL",
+    "primaryJobRoleCode": "java_backend",
+    "skillDimensionSummary": "基础原理、技术深度、表达结构",
+    "keywords": [
+      "Java后端工程师",
+      "什么是循环依赖（常问）",
+      "TECHNICAL",
+      "什么是循环依赖",
+      "常问"
+    ],
+    "standardAnswerPoints": [
+      "循环依赖其实就是两个或多个 Bean 互相引用，形成了一个闭环。简单说就是我中有你，你中有我，或者像是先有鸡还是先有蛋的死锁问题。",
+      "A 说：\"我要干活，但我得先拿到 B 的工具。\"",
+      "B 说：\"我也要干活，但我得先拿到 A 的工具。\"",
+      "----------------+",
+      "---------+     +---------+",
+      "结果就是：A 等 B，B 等 A，谁也动不了，这就卡死了。",
+      "在 Spring 中，最典型的场景就是：",
+      "Spring 正在创建 Bean A，发现它依赖 B，于是去创建 B；"
+    ],
+    "commonMistakes": [
+      "只背定义，没有结合场景和项目经验",
+      "回答没有结构，重点不清晰",
+      "没有覆盖题目的核心知识点",
+      "忽略边界条件，无法应对进一步追问"
+    ],
+    "followUpPrompts": [
+      "### 提问：Spring 是如何解决循环依赖的？",
+      "### 提问：为什么需要三级缓存，二级缓存不够吗？",
+      "### 提问：为什么 Spring 官方在 2.6 版本默认禁止循环依赖？",
+      "### 提问：如果必须用构造器注入，又存在循环依赖，怎么处理？",
+      "### 提问：自己注入自己有什么实际用途？",
+      "Spring 是如何解决循环依赖的？",
+      "为什么需要三级缓存，二级缓存不够吗？",
+      "为什么 Spring 官方在 2.6 版本默认禁止循环依赖？"
+    ],
+    "scoringPoints": [
+      "原理准确",
+      "表达清晰",
+      "有场景感",
+      "能覆盖关键回答要点",
+      "能结合项目经验"
+    ],
+    "recommendedResources": [
+      "什么是循环依赖（常问） 官方文档或权威资料",
+      "Java后端工程师 岗位相关技术手册"
+    ],
+    "relatedQuestionIds": [],
+    "metadata": {
+      "source": "MD_CONVERTED",
+      "sourceFile": "data/java热门面试题两百道（2）/577. 什么是循环依赖（常问）.md",
+      "reviewStatus": "DRAFT"
+    },
+    "isForInterview": true,
+    "isForPractice": true,
+    "interviewFrequency": 8,
+    "sourceType": "CURATED",
+    "isVisible": true,
+    "sortOrder": 0
+  },
+  {
+    "title": "Java后端工程师技术知识题：HTTP 2.0 和 3.0 有什么区别",
+    "description": "Java后端工程师岗位题目，主题为HTTP 2.0 和 3.0 有什么区别。",
+    "questionText": "请围绕“HTTP 2.0 和 3.0 有什么区别”展开回答，先说明核心原理，再结合场景、风险、取舍和项目经验展开。参考知识点：### UDP 不可靠为何可以作为 HTTP 3.0 的基础?",
+    "answerText": "### UDP 不可靠为何可以作为 HTTP 3.0 的基础?\n\n实际上，QUIC 并没有依赖 UDP 的任何特性（除了端口和校验和）。\n\n它其实是在应用层重新实现了一遍 TCP 的核心功能：\n- 序列号与确认应答（ACK），保证数据不丢。\n- 滑动窗口与拥塞控制，保证网络不堵。\n\n核心区别在于 TCP 是操作系统内核实现的，改动极难（需要升级系统）。而 QUIC 是应用层代码，Google 想怎么改就怎么改，迭代速度极快。\n\n核心优势可以总结为\"快、稳、狠\"\n\n1) **快！极速建连：0-RTT (Zero Round Trip Time)**\n\nQUIC 极其激进。如果是第一次连接，它把\"握手\"和\"密钥协商\"合并了（1-RTT）。如果是老客户（Resumption），客户端会缓存上一次的 Config/Token，下次连接时，直接在第一个包里就带上加密后的业务数据发给服务端。\n\n像 TCP+TLS 至少需要 2-3 个回合才能开始发数据，QUIC 见面第一句话就是正事。\n\n2) **连接迁移 (Connection Migration)**\n\nTCP 是基于四元组（源IP、源端口、目标IP、目标端口）来识别连接的。你拿着手机下楼，从 Wi-Fi 切换到 4G，你的 IP 变了，TCP 连接立刻断开，必须重新握手，视频就会卡顿。\n\n而 QUIC 不看 IP，它给每个连接发一个唯一的 Connection ID (CID)。不管你的 IP 怎么变（Wi-Fi → 4G → 5G），只要你包里的 CID 没变，服务端就知道\"哦，还是刚才那个家伙\"，通信继续，完全无感。\n\n## QUIC 连接迁移原理：从 Wi-Fi 到 4G 的无缝切换\n\n```\n┌───────────────────────────┐          ┌───────────────────────────┐\n│        家里 (Wi-Fi环境)     │          │       户外 (4G/5G环境)     │\n│        IP: 192.168.1.5     │          │       IP: 10.20.30.40     │\n├───────────────────────────┤          ├───────────────────────────┤\n│                           │          │                           │\n│          ┌──────────┐     │          │     ┌──────────┐          │\n│          │ CID:A1B2 │     │          │     │ CID:A1B2 │          │\n│          │ Src:192.168..│  │──────────┤  │ Src:10.20..│          │\n│          └──────────┘     │ 移动/切换网络 │     └──────────┘          │\n│                           │          │                           │\n└───────────────────────────┘          └───────────────────────────┘\n              │                                        │\n              │                                        │\n              ▼                                        ▼\n┌───────────────────────────────────────────────────────────────┐\n│                           Server                              │\n└───────────────────────────────────────────────────────────────┘\n              ▲                                        ▲\n              │                                        │\n              │                                        │\n┌───────────────────────────┐          ┌───────────────────────────┐\n│ Connection ID: A1B2 (不变) │          │ Connection ID: A1B2 (不变) │\n└───────────────────────────┘          └───────────────────────────┘\n\n     ✗ TCP 连接断开 (因为 IP 变了)\n     ✓ QUIC 连接保持 (认 ID 不认 IP)\n```\n\n3) **无队头阻塞**\n\nQUIC 在单条连接中实现了多流（Multi-Stream）。每个流有独立的序列号和滑动窗口。\n\n如果 Stream A 的包丢了，只会影响 Stream A，Stream B 照样跑。这在弱网（丢包率高）环境下，能让网页加载速度提升 20% 以上。\n\n4) **用户态拥塞控制**\n\nTCP 的拥塞控制算法（如 Cubic, BBR）是写在操作系统内核里的。想升级算法？你得让用户重装 Windows/Linux 系统，这太难了。\n\n而 QUIC 是应用层协议（运行在用户态）。Google 想改算法，只需要更新 Chrome 浏览器或者 App 即可，无需操操作系统。这让 QUIC 的迭代速度比 TCP 快了 100 倍。\n\n它还可以针对不同的 App（直播或网页）使用不同的拥塞控制策略。\n\n5) **强制 TLS 1.3**\n\nQUIC 不仅加密了 Payload（数据体），甚至连 Packet Number（包号）和大部分 Header 都加密了。\n\n这让中间设备，比如路由器、运营商防火墙无法窥探你的流量特征，也防止了\"协议僵化\"（中间设备瞎改包头）。\n\n6) **双层流量控制**\n\nQUIC 借鉴了 HTTP/2，实现了连接级（Connection）和流级（Stream）两层流量控制。它可以精确控制每个流分配多少带宽，防止某个大文件下载占满所有带宽，导致小图片加载不出来。\n\n## 为什么需要头部压缩?\n\n在 HTTP/1.1 时代，Header 是不压缩的文本。每次请求都要带上 User-Agent、Cookie、Accept 等一大堆重复的字符串，非常浪费带宽。\n\n所以 HTTP/2 推出了 HPACK，HTTP/3 推出了 QPACK，它们的核心思想都是：\"不要重复废话，用索引代替字符串\"。\n\n### 什么是 HPACK?\n\nHPACK 的原理是维护两张表：\n1. 静态表（Static Table）：协议写死的，大家都知道。比如 Index 2 代表 method: GET。\n2. 动态表（Dynamic Table）：浏览器和服务器在通话过程中动态建立的。\n\n举个例子：比如你和面试官聊天。\n1. 静态表：大家都懂的行话。你说\"2\"，面试官知道是\"GET 方法\"。\n2. 动态表：你们聊天的\"上下文\"。你第一次说：\"我叫张三，是程序员\"。HPACK 会把这句话记入动态表，编号 62。你第二次只用说：\"我是 62\"。面试官查表就知道你是\"张三，程序员\"\n\n基于上面的例子我们已经知晓 HPACK 的缺陷了，它极度依赖顺序。因为它默认当你收到第 N 个包时，你一定已经收到了第 N-1 个包（因为 TCP 保证顺序）。\n\n如果底层是 TCP，这没问题。但如果底层换成 UDP（QUIC）就有问题了。\n\n我们看下这个场景：\n1. 包 1：更新动态表，定义 Index 62 = \"Token: ABC\"。\n2. 包 2：发送数据，头部引用了 Index 62。\n\n问题来了：如果包 1 丢了，但包 2 到了？。我们知道 QUIC 协议本身是允许包 2 直接给应用层的（因为它想解决队头阻塞）。但是！应用层拿到包 2 一看：\"引用了 Index 62？这是啥？我没收到包 1 啊！\"\n\n结果就是应用层解析失败，必须强行等待包 1 重传。\n\n所以如果 HTTP/3 继续用 HPACK，虽然传输层（QUIC）不阻塞了，但头部解压层（HPACK）依然会发生队头阻塞。\n\n### 什么是 QPACK?\n\nQPACK 就是为了解决上述问题而生的。它的核心改进是：把\"修改动态表\"和\"使用动态表\"这两件事解耦了。\n\nQPACK 的两大杀手锏：\n\n1) **独立的单向控制流（Encoder/Decoder Streams）**\n\nQPACK 使用专门的单向流来传输动态表更新指令（如\"将 Token: ABC 存为 Index 62\"）。这与传输具体请求的数据流是分开的。\n\n2) **已知接收计数（(Known Received Count）**\n\n接收端（Decoder）每处理完一批动态表更新指令，就会发一个 Section Acknowledgement 给发送端，说：\"我已经收到并处理到第 N 条指令了\"。\n\n于是发送端在编码时，会检查要引用的索引是否已被确认。\n- 如果已确认，放心使用索引，无风险。\n- 如果未确认，发送端可以选择不使用索引，而是直接发送字面量。虽然牺牲了一点压缩率，但彻底避免了因依赖未到达的字典而导致的阻塞风险。\n\n举个例子：HPACK 是你要发一封信（数据），信封里顺便夹着一张纸条（更新字典），如果信丢了，字典也没更新，后面所有的信都看不懂了。于是全局阻塞。\n\n而 QPACK 是你派一个人专门去送字典（控制流），另一个人专门送信（数据流），如果发现送字典的人慢了（没有回复 ACK），那直接在信里把词写全（不查表），那就完全不卡了。",
+    "difficulty": "MEDIUM",
+    "categoryId": 2,
+    "questionType": "TECHNICAL",
+    "primaryJobRoleCode": "java_backend",
+    "skillDimensionSummary": "基础原理、技术深度、表达结构",
+    "keywords": [
+      "Java后端工程师",
+      "HTTP 2.0 和 3.0 有什么区别",
+      "TECHNICAL",
+      "HTTP",
+      "2.0",
+      "3.0",
+      "有什么区别"
+    ],
+    "standardAnswerPoints": [
+      "HTTP/2 和 HTTP/3 最大的区别，不在 HTTP 本身，而底层的传输层变了！从 TCP 变成了 UDP。",
+      "┌───────────────────────────┐     ┌───────────────────────────┐",
+      "│ HTTP 2.0 (TCP Based)      │     │ HTTP 3.0 (UDP Based)      │",
+      "├───────────────────────────┤     ├───────────────────────────┤",
+      "│        HTTP/2             │     │        HTTP/3             │",
+      "│      TLS 1.2/1.3          │     │     QUIC (TLS 1.3)        │",
+      "│           TCP             │     │           UDP             │",
+      "│            IP             │     │            IP             │"
+    ],
+    "commonMistakes": [
+      "只背定义，没有结合场景和项目经验",
+      "回答没有结构，重点不清晰",
+      "没有覆盖题目的核心知识点",
+      "忽略边界条件，无法应对进一步追问"
+    ],
+    "followUpPrompts": [
+      "### 提问：QUIC 用 UDP 实现可靠传输，它的重传机制和 TCP 有什么不同？",
+      "### 提问：QUIC 的 0-RTT 有什么安全风险？",
+      "### 提问：HTTP/3 已经出来好几年了，为什么普及率还不如 HTTP/2？",
+      "### 提问：QUIC 的连接迁移这么好，为什么 TCP 不加个类似的功能？",
+      "QUIC 用 UDP 实现可靠传输，它的重传机制和 TCP 有什么不同？",
+      "QUIC 的 0-RTT 有什么安全风险？",
+      "HTTP/3 已经出来好几年了，为什么普及率还不如 HTTP/2？",
+      "QUIC 的连接迁移这么好，为什么 TCP 不加个类似的功能？"
+    ],
+    "scoringPoints": [
+      "原理准确",
+      "表达清晰",
+      "有场景感",
+      "能覆盖关键回答要点",
+      "能结合项目经验"
+    ],
+    "recommendedResources": [
+      "HTTP 2.0 和 3.0 有什么区别 官方文档或权威资料",
+      "Java后端工程师 岗位相关技术手册"
+    ],
+    "relatedQuestionIds": [],
+    "metadata": {
+      "source": "MD_CONVERTED",
+      "sourceFile": "data/java热门面试题两百道（2）/671. HTTP 2.0 和 3.0 有什么区别.md",
+      "reviewStatus": "DRAFT"
+    },
+    "isForInterview": true,
+    "isForPractice": true,
+    "interviewFrequency": 8,
+    "sourceType": "CURATED",
+    "isVisible": true,
+    "sortOrder": 0
+  },
+  {
+    "title": "Java后端工程师技术知识题：HTTP 和 HTTPS 有什么区别",
+    "description": "Java后端工程师岗位题目，主题为HTTP 和 HTTPS 有什么区别。",
+    "questionText": "请围绕“HTTP 和 HTTPS 有什么区别”展开回答，先说明核心原理，再结合场景、风险、取舍和项目经验展开。参考知识点：面试官如果问得深，可以接着聊握手。",
+    "answerText": "面试官如果问得深，可以接着聊握手。\n\nHTTPS 使用 TLS 协议进行握手，所以我们主要关注的是 TLS 的握手过程。\n\n而 TLS 的握手根据密钥交互算法的不同，可以分为两种：\n- RSA 算法\n- ECDHE 算法。\n\n这里推荐讲 ECDHE 算法，因为它是主流且具备前向安全性（即使私钥泄露，以前的消息也解不开）。\n\n### HTTPS ECDHE 算法握手流程\n\nHTTPS 的握手过程，其实就是客户端和服务端在不安全的网络里，商量出一个谁也猜不到的\"会话密钥\"。\n\n简单来说，分为四步（以 TLS 1.2 ECDHE 为例）：\n\n1. **打招呼 (Client Hello)**：客户端说：\"我支持这些加密算法，这是我的随机数 A。\"\n\n2. **亮身份 (Server Hello)**：服务端回应：\"好，用这个算法。这是我的随机数 B，还有我的证书（身份证）。\"同时，服务端还会把计算密钥需要的参数（ECDHE 参数）发过去，并签个名防止被改。\n\n3. **对暗号 (Client Key Exchange)**：客户端验证证书没问题后，也把自己的计算参数发过去。\n\n关键点来了：这时候，双方都有了随机数 A + 随机数 B + 双方交换的参数。利用算法，双方就能算出同一个\"会话密钥\"。客户端喊话：\"后面的消息我都要用这个密钥加密了哦！（Change Cipher Spec）\"\n\n4. **握手结束 (Server Finished)**：服务端也喊话：\"好，我也加密！（Change Cipher Spec）\"\n\n### HTTPS 握手流程图 (ECDHE 算法)\n\n```\n+-----------------------------------------------+\n|        HTTPS 握手流程 (ECDHE 算法)            |\n+-----------------------------------------------+\n|                                               |\n|  +----------+                        +----------+\n|  | 客户端    |                        | 服务端    |\n|  +----------+                        +----------+\n|      |                                     |\n|      | 1. Client Hello                    |\n|      | \"我支持这些算法，这是我的随机数 A\"    |\n|      +------------------------------------->|\n|      |                                     |\n|      | 2. Server Hello + Key Exchange       |\n|      | \"确认算法，这是随机数 B\"            |\n|      | \"这是我的证书（身份证）\"             |\n|      | \"这是 ECDHE 参数（带签名）\"           |\n|      |<-------------------------------------+\n|      |                                     |\n|      | 验证证书 & 生成参数                    |\n|      |                                     |\n|      | 3. Client Key Exchange + Change Cipher |\n|      | \"这是我的 ECDHE 参数\"               |\n|      | \"以后消息加密！（Change Cipher Spec）\"|\n|      +------------------------------------->|\n|      |                                     |\n|      | 生成会话密钥 = 随机数 A + 随机数 B + 交换的参数 |\n|      |                                     |\n|      | 4. Change Cipher + Server Finished   |\n|      | \"好，我也加密了！\"                  |\n|      |<-------------------------------------+\n|      |                                     |\n|      | 握手结束，开始加密传输 HTTP 数据         |\n|      +------------------------------------->|\n|                                               |\n+-----------------------------------------------+\n```\n\n### 详细分析：\n\n1. **客户端问候（Client Hello）**：客户端向服务器发送一个 Client Hello 消息，包含：\n\n   - TLS 版本\n   - 加密算法套件（Cipher Suites）\n   - 随机数\n\n   这步和 RSA 一致。\n\n2. **服务器问候（Server Hello）+ 密钥交换（Key Exchange）**：服务器接收到 Client Hello 后，会认证 TLS 版本号是否支持，选择一个加密算法套件，确认客户端的随机数，再生成一个随机数。所以 Server Hello 的消息包含：\n\n   - 确认的 TLS 版本\n   - 确认的加密算法套件（Cipher Suite），这里会选 ECDHE 相关的套件\n   - 随机数\n\n   同样，服务器也会向客户端发送自己的数字证书，内含公钥，用于证明其身份，这个步骤是服务器证书（Server Certificate）\n\n   ECDHE 实际上是基于椭圆曲线特性的算法，此时服务器需要确认选择的椭圆曲线以及一个随机数作为服务器椭圆曲线私钥，基于椭圆曲线和私钥算出椭圆曲线公钥。\n\n   为了防止公钥被修改，服务器通过 RSA 给公钥签名，最终利用（Server Key Exchange）发送给客户端。\n\n   小结下 Server Key Exchange 消息的内容，包含：\n\n   - 椭圆曲线（如果客户端未指定）。\n   - 服务器的椭圆曲线公钥（用于 Diffie-Hellman 密钥交换）。\n   - 签名：服务器使用其私钥对相关参数进行签名（包括椭圆曲线参数和公钥），以确保这些参数没有被篡改。\n\n   最后，服务器会发送服务器完成（Server Hello Done），表示握手的初步阶段结束。\n\n3. **客户端密钥交换（Client Key Exchange）+ 开始使用加密（Change Cipher Spec）+ 客户端完成（Client Finished）**：同样，客户端通过 CA（证书认证机构）验证服务器传递过来的服务器证书可信后，生成一个随机数作为客户端椭圆曲线私钥，基于椭圆曲线和私钥算出椭圆曲线公钥。\n\n   将这个公钥通过客户端密钥交换（Client Key Exchange）发送给服务端。\n\n   此时客户端和服务端拥有【客户端随机数+服务端随机数+共享密钥（对方公钥+自己私钥计算得到）】，这三个元素生成最终的会话密钥。\n\n   紧接着再发送开始使用加密（Change Cipher Spec）给服务器端。这个步骤后，后续的传输数据都是加密的。\n\n   发送完（Change Cipher Spec）后，客户端再发送客户端完成（Client Finished），这个 Finished 会带上 Encrypted Handshake Message，这个 message 就是之前发送的所有数据的摘要，并且还用生成的对称加密密钥加密了，传递给服务器端验证，预防握手过程中的握手信息被修改。\n\n4. **服务器发送开始使用加密（Change Cipher Spec）+ 服务器完成（Server Finished）**：同理，服务器也是一样发送（Change Cipher Spec），代表后续要用加密数据传输了，且发送握手摘要给客户端验证，一切正常的话，ECDHE TLS 握手就结束了。\n\n   所以 ECDHE 和 RSA 主要差别在第二次握手，服务端需要发送（Server Key Exchange）。\n\n## HTTPS RSA 算法握手流程\n\nRSA 握手的核心逻辑非常简单，就是客户端和服务端通过三次交换，凑齐了三个随机数，然后用这三个随机数生成了最终的会话密钥。\n\n整个过程也是四次握手：\n\n1. **第一次握手：Client Hello（打招呼）**：客户端说：\"你好，我支持这些加密算法，这是我的随机数 A。\"（此时：客户端有 A，服务端有 A）\n\n2. **第二次握手：Server Hello（亮身份）**：服务端回应：\"你好，我们用这个算法。这是我的随机数 B，还有我的证书（公钥在里面）。\"说完服务端就发了个 ServerHelloDone，表示\"我说完了\"。（此时：双方都有了 A 和 B）\n\n3. **第三次握手：Client Key Exchange（关键一步！）**：客户端先验证证书，确认服务端是正规军。然后，客户端生成第三个随机数（叫 Pre-master Secret）。\n\n   重点来了：客户端用证书里的公钥把这个 Pre-master Secret 加密，发给服务端。因为只有服务端的私钥能解开，所以这个随机数绝对安全。\n\n   发完后，客户端喊话：\"好了，三个随机数齐了，我生成会话密钥了，以后的消息我都加密发！（Change Cipher Spec）\"（此时：双方都凑齐了 A、B、Pre-master，都算出了同样的会话密钥）\n\n4. **第四次握手：Server Finished（确认）**：服务端用私钥解密拿到 Pre-master Secret，也算岀了会话密钥。服务端喊话：\"收到，我也加密了！（Change Cipher Spec）\"双方验证一下刚才握手过程的摘要，没问题就开始加密通信。\n\n### RSA 握手核心：三个随机数召唤\"会话密钥\"\n\n```\n┌─────────────┐                                   ┌─────────────┐\n│ 客户端(Client) │                                   │ 服务端(Server) │\n└─────────────┘                                   └─────────────┘\n      │                                               │\n      │ 随机数 A (Random_C)                           │\n      │───────────────────────1. Client Hello───────────────────────>│\n      │                                               │\n      │                                               │ 随机数 B (Random_S)\n      │                                               │ 证书(含公钥 Public Key)\n      │<──────────────────────2. Server Hello───────────────────────│\n      │                                               │\n      │ 生成随机数 C (Pre-master)                      │\n      │ 并用公钥加密                                  │\n      │                                               │\n      │ 公钥加密后的 Pre-master Secret                │\n      │ Change Cipher Spec (开始加密)                 │\n      │─────────────────────3. Client Key Exchange──────────────────>│\n      │                                               │\n      │                                               │ 用私钥解密得到 Pre-master\n      │                                               │\n      │                                               │ 双方凑齐：随机数A + 随机数B + Pre-master\n      │                                               │ 生成会话密钥 (Session Key)\n      │                                               │\n      │                                               │ Change Cipher Spec\n      │                                               │ Finished (加密摘要)\n      │<──────────────────────4. Server Finished─────────────────────│\n      │                                               │\n      │<──────────────────────加密通信开始─────────────────────────────>│\n```\n\n### RSA 握手详细分析\n\n1. **客户端问候（Client Hello）**：客户端向服务器发送一个 Client Hello 消息，包含：\n\n   - TLS 版本\n   - 加密算法套件（Cipher Suites）\n   - 随机数。\n\n2. **服务器问候（Server Hello）**：服务器接收到 Client Hello 后，会认证 TLS 版本号是否支持，选择一个加密算法套件，保证客户端的随机数，再生成一个随机数。所以 Server Hello 的消息包含：\n\n   - 确认的 TLS 版本\n   - 确认的加密算法套件（Cipher Suite）\n   - 随机数。\n\n   除此之外，服务器还需向客户端发送自己的数字证书，内含公钥，用于证明其身份，这个步骤是服务器证书（Server Certificate）\n\n   最后，服务器会发送服务器完成（Server Hello Done），表示握手的初步阶段结束。\n\n3. **客户端密钥交换（Client Key Exchange）+ 开始使用加密（Change Cipher Spec）+ 客户端完成（Client Finished）**：客户端通过 CA（证书认证机构）验证服务器传递过来的服务器证书可信后，再次生成一个随机数（pre-master），通过证书得到的公钥，加密通过客户端密钥交换（Client Key Exchange）发送给服务端。\n\n   紧接着再发送开始使用加密（Change Cipher Spec）给服务器端。因为此时不论是客户端还是服务端都拿到了三个随机数（第一次客户端给的、第二次服务端给的、第三次客户端的 pre-master）。\n\n   因此这三个随机数就可以作为对称加密的密钥，用户后续传输的加密。这个步骤后，后续的传输数据都是加密的。\n\n   发送完（Change Cipher Spec）后，客户端再发送客户端完成（Client Finished），这个 Finished 会带上 Encrypted Handshake Message，这个 message 就是之前发送的所有数据的摘要，并且还用生成的对称加密密钥加密了，传递给服务器端验证，预防握手过程中的握手信息被修改。\n\n4. **服务器发送开始使用加密（Change Cipher Spec）+ 服务器完成（Server Finished）**：同理，服务器也是一样发送（Change Cipher Spec），代表后续要用加密数据传输了，且发送握手摘要给客户端验证，一切正常的话，RSA TLS 握手就结束了。\n\n### TLS 握手详细流程图\n\n```\n┌─────────────┐                                         ┌─────────────┐\n│  客户端      │                                         │  服务器      │\n└─────────────┘                                         └─────────────┘\n      │                                                     │\n      │  TLS版本号、支持的密码套件、随机数                  │\n      │  ──────────────────────────── ClientHello ────────────────────────> │\n      │                                                     │\n      │  <─────────────────────────────── ACK ───────────────────────────── │\n      │                                                     │\n      │  <─────────────────── ServerHello ─────────────────── │\n      │     确认的TLS版本号、选择的密码套件、随机数          │\n      │                                                     │\n      │  <───────────────── Server Certificate ────────────── │\n      │                 服务器证书                           │\n      │                                                     │\n      │  <──────────────── ServerHelloDone ───────────────── │\n      │               服务器完成                             │\n      │                                                     │\n      │  ┌─────────────────────────────────────────────────────────────────┐\n      │  │ CA（浏览器或操作系统内置）                                      │\n      │  │ 验证服务器证书                                                │\n      │  └─────────────────────────────────────────────────────────────────┘\n      │                                                     │\n      │  <─────────────────────────────── ACK ───────────────────────────── │\n      │                                                     │\n      │  ─────────────────── Change Cipher Spec ─────────────────────────> │\n      │       开始使用加密传输数据                             │\n      │                                                     │\n      │  ────────────────────── Client Finished ──────────────────────────> │\n      │        加密（之前握手数据摘要）                         │\n      │                                                     │\n      │  <─────────────────────────────── ACK ───────────────────────────── │\n      │                                                     │\n      │  <─────────────────── Change Cipher Spec ─────────────────── │\n      │        开始使用加密传输数据                             │\n      │                                                     │\n      │  <───────────────────── Server Finished ────────────────────── │\n      │        加密（之前握手数据摘要）                         │\n      │                                                     │\n      │  <──────────────────── 加密通信开始 ────────────────────────────> │\n```\n\n## HTTPS RSA 和 ECDHE 区别\n\n可以从三个角度来看：\n\n- **安全性**：ECDHE 提供前向安全性，而 RSA 不具备。如果服务器的私钥泄露，基于 ECDHE 的握手不会影响之前的会话，而基于 RSA 的握手会导致之前的通信被解密。\n\n- **计算复杂度**：ECDHE 由于涉及椭圆曲线数学运算，相比 RSA 的操作更复杂，但提供更高的安全性。\n\n- **使用场景**：现代 HTTPS 实践中，ECDHE 已成为首选，因为它能够提供前向安全性，同时结合 RSA 或 ECDSA 用于签名和认证。\n\n## SSL/TLS 协议的演进\n\nHTTPS 使用的加密协议从最初的 SSL 演变为 TLS，目前广泛使用的是 TLS 1.2 和 TLS 1.3。TLS 1.3 引入了更快的握手机制 0-RTT，进一步降低了延迟，QUIC 内嵌使用这个协议。\n\n简单了解下 SSL/TLS 协议的演进之路：\n\n1. **SSL 1.0**：从未公开发布，存在严重的安全漏洞\n\n2. **SSL 2.0**：在 1995 年发布，是第一个公开发布的 SSL 版本，提供了基本的加密和认证功能，但存在多种安全问题，如容易受到截断攻击、缺乏握手完整性保护等\n\n3. **SSL 3.0**：在 1996 年发布，对 SSL 2.0 进行了显著改进，包括引入消息完整性校验、握手的改进以及更强的加密算法，但后来被发现的 POODLE 攻击导致 SSL 3.0 被废弃\n\n4. **TLS 1.0**：在 1999 年发布，是 SSL 3.0 的演进版，改进了加密算法、密钥生成、消息认证码机制，并增加了对握手的保护\n\n5. **TLS 1.1**：在 2006 年发布，引入了对 CBC 模式攻击的保护，改进了消息认证码算法\n\n6. **TLS 1.2**：在 2008 年发布，支持更强的加密算法 AES-GCM，引入更灵活的握手机制，允许使用 SHA-256 进行握手完整性校验\n\n7. **TLS 1.3**：在 2018 年发布，显著简化了握手过程，减少了加密套件的数量，移除了不安全的加密算法如 RSA 密钥交换，采用了 0-RTT 握手以减少连接建立的延迟，并增强了前向保密性",
+    "difficulty": "MEDIUM",
+    "categoryId": 2,
+    "questionType": "TECHNICAL",
+    "primaryJobRoleCode": "java_backend",
+    "skillDimensionSummary": "基础原理、技术深度、表达结构",
+    "keywords": [
+      "Java后端工程师",
+      "HTTP 和 HTTPS 有什么区别",
+      "TECHNICAL",
+      "HTTP",
+      "HTTPS",
+      "有什么区别"
+    ],
+    "standardAnswerPoints": [
+      "HTTP 就好比是在教室里传纸条，纸条上写什么，路过的每个人（路由器、运营商）都能看见，甚至还能偷偷改两笔，或者冒充别人给你传。",
+      "而 HTTPS 则是把纸条放进了上了锁的保险箱，只有手持钥匙的收件人才能打开，既看不见也改不了。",
+      "具体来说，它们的区别主要体现在这四个方面：",
+      "HTTP 是\"裸奔\"的。数据明文传输，这就带来了三大风险：",
+      "被窃听（账号密码泄露）",
+      "被篡改（网页被植入广告）",
+      "被冒充（钓鱼网站）。",
+      "----------------------------+"
+    ],
+    "commonMistakes": [
+      "只背定义，没有结合场景和项目经验",
+      "回答没有结构，重点不清晰",
+      "没有覆盖题目的核心知识点",
+      "忽略边界条件，无法应对进一步追问"
+    ],
+    "followUpPrompts": [
+      "### 提问：HTTPS 能不能防止中间人攻击？",
+      "### 提问：为什么 TLS 1.3 要移除 RSA 密钥交换？",
+      "### 提问：0-RTT 既然能减少延迟，为什么不全用？",
+      "### 提问：自签名证书和 CA 签发的证书有什么区别？",
+      "HTTPS 能不能防止中间人攻击？",
+      "为什么 TLS 1.3 要移除 RSA 密钥交换？",
+      "0-RTT 既然能减少延迟，为什么不全用？",
+      "自签名证书和 CA 签发的证书有什么区别？"
+    ],
+    "scoringPoints": [
+      "原理准确",
+      "表达清晰",
+      "有场景感",
+      "能覆盖关键回答要点",
+      "能结合项目经验"
+    ],
+    "recommendedResources": [
+      "HTTP 和 HTTPS 有什么区别 官方文档或权威资料",
+      "Java后端工程师 岗位相关技术手册"
+    ],
+    "relatedQuestionIds": [],
+    "metadata": {
+      "source": "MD_CONVERTED",
+      "sourceFile": "data/java热门面试题两百道（2）/672. HTTP 和 HTTPS 有什么区别.md",
+      "reviewStatus": "DRAFT"
+    },
+    "isForInterview": true,
+    "isForPractice": true,
+    "interviewFrequency": 8,
+    "sourceType": "CURATED",
+    "isVisible": true,
+    "sortOrder": 0
+  },
+  {
+    "title": "Java后端工程师技术知识题：JVM 由哪些部分组成",
+    "description": "Java后端工程师岗位题目，主题为JVM 由哪些部分组成。",
+    "questionText": "请围绕“JVM 由哪些部分组成”展开回答，先说明核心原理，再结合场景、风险、取舍和项目经验展开。参考知识点：类加载器子系统负责将 `.class` 文件加载到 JVM 中，把 Java 类从文件系统或网络中加载进来，转化为 JVM 能理解的数据结构。",
+    "answerText": "### 类加载器子系统\n\n类加载器子系统负责将 `.class` 文件加载到 JVM 中，把 Java 类从文件系统或网络中加载进来，转化为 JVM 能理解的数据结构。\n\n类加载的主要过程分三步走：\n\n1. **加载阶段**：找到类文件并读取字节流，在方法区创建对应的类元数据\n2. **链接阶段**细分三步：验证字节码格式是否合规、准备阶段给静态变量分配内存并设默认值、解析阶段把符号引用转成直接引用\n3. **初始化阶段**：执行类的静态代码块和静态变量赋值，这时候才真正跑用户的初始化逻辑\n\n类加载采用**双亲委派模型**，加载请求先往上抛给父加载器，父加载器搞不定才自己动手。这样能避免核心类被篡改，比如你自己写个 `java.lang.String` 是加载不进去的。\n\n**关联知识点：**\n- 438. Java 的类加载过程是怎样的?\n- 527. 你了解 Java 的类加载器吗?\n\n### 运行时数据区\n\n运行时数据区是 JVM 内存管理的核心，按照线程是否共享分两类：\n\n**线程私有的区域：**\n1. **程序计数器**：记录当前线程执行到哪条字节码指令了，是唯一不会 OOM 的区域\n2. **虚拟机栈**：每个方法调用会压一个栈帧进去，存局部变量表、操作数栈、方法出口这些信息\n3. **本地方法栈**：跟虚拟机栈差不多，专门给 native 方法用的\n\n**线程共享的区域：**\n1. **堆**：对象实例基本都在这儿分配，也是 GC 的主战场，按分代模型分年轻代和老年代\n2. **方法区**：存类的元数据、常量池、静态变量。JDK 8 之前叫永久代，8 之后改成 Metaspace，直接用本地内存\n\n#### 运行时数据区详细结构\n\n```\n+-----------------------------------------------+\n|               运行时数据区                      |\n+-------------------------+---------------------+\n|                         |                     |\n|  +------------------+    |  +----------------+ |\n|  |  线程私有         |    |  |  线程共享       | |\n|  | (每个线程独立)     |    |  | (所有线程共享)   | |\n|  +------------------+    |  +----------------+ |\n|                         |                     |\n|  +------------------+    |  +----------------+ |\n|  | 程序计数器        |    |  | 堆             | |\n|  | Program Counter  |    |  |                | |\n|  | 当前执行的字节码   |    |  | +------------+ | |\n|  | 指令指示器        |    |  | | 年轻代       | | |\n|  +------------------+    |  | | Eden区      | | |\n|                         |    | | Survivor区  | | |\n|  +------------------+    |  | | S0  S1      | | |\n|  | 虚拟机栈         |    |  | +------------+ | |\n|  | Java Virtual     |    |  | | 老年代       | | |\n|  | Machine Stack    |    |  | |             | | |\n|  | 局部变量表、操作  |    |  | +------------+ | |\n|  | 数栈、方法出口等   |    |  +----------------+ |\n|  +------------------+    |                     |\n|                         |  +----------------+ |\n|  +------------------+    |  | 方法区/       | |\n|  | 本地方法栈       |    |  | Metaspace    | |\n|  | Native Method    |    |  | 类元数据、常   | |\n|  | Stack            |    |  | 量池、静态变量  | |\n|  | 为Native方法服务  |    |  +----------------+ |\n|  +------------------+    |                     |\n+-------------------------+---------------------+\n```\n\n**关联知识点：**\n- 523. JVM 的内存区域是如何划分的?\n\n### 执行引擎\n\n执行引擎负责把字节码转换为机器指令并执行，内部有两个核心组件配合工作：\n\n- **解释器**：负责逐条解释字节码执行，启动速度快但效率一般\n- **JIT 编译器**：会把执行次数超过阈值的热点代码编译成本地机器码缓存起来，下次直接执行机器码，性能提升明显\n\nHotSpot 里有两个 JIT 编译器：C1 编译器做轻量级优化，编译快；C2 编译器做深度优化，编译慢但生成的代码跑得快。JDK 8 默认用分层编译，先让 C1 快速编译，热点代码再让 C2 深度优化。\n\n### 本地方法接口\n\nJNI 允许 Java 程序调用 C/C++ 这类本地代码，也能让本地代码回调 Java。典型场景是访问操作系统级别的功能，比如文件操作底层、网络 socket 底层，或者调用高性能的图形库、加密库。\n\n声明一个 native 方法后，用 javah 生成头文件，再用 C/C++ 实现对应函数，编译成动态链接库，Java 里 System.loadLibrary 加载进来就能调了。",
+    "difficulty": "MEDIUM",
+    "categoryId": 2,
+    "questionType": "TECHNICAL",
+    "primaryJobRoleCode": "java_backend",
+    "skillDimensionSummary": "基础原理、技术深度、表达结构",
+    "keywords": [
+      "Java后端工程师",
+      "JVM 由哪些部分组成",
+      "TECHNICAL",
+      "JVM",
+      "由哪些部分组成"
+    ],
+    "standardAnswerPoints": [
+      "JVM 主要由四个部分组成：类加载器子系统（ClassLoader）、运行时数据区（Runtime Data Area）、执行引擎（Execution Engine），以及本地方法接口（Native Interface，简称 JNI）。",
+      "JVM 就像一个虚拟的\"电脑\"，让 Java 程序在不同操作系统上跑起来，这些部分就是它的核心\"硬件\"。",
+      "写好 Java 代码，编译成 class 文件后，怎么让它运行？",
+      "类加载器负责把 class 文件从磁盘或网络拉进来，放到内存里准备好",
+      "运行时数据区就是内存的\"仓库\"，存放代码、变量这些数据",
+      "执行引擎像个翻译官，把 Java 的字节码转成机器能懂的指令去执行",
+      "如果需要调用 C++ 之类的外部代码，比如访问硬件，JNI 就来帮忙桥接",
+      "----------------------------------------------------------+"
+    ],
+    "commonMistakes": [
+      "只背定义，没有结合场景和项目经验",
+      "回答没有结构，重点不清晰",
+      "没有覆盖题目的核心知识点",
+      "忽略边界条件，无法应对进一步追问"
+    ],
+    "followUpPrompts": [
+      "### 提问：类加载器有哪几种，它们之间是什么关系？",
+      "### 提问：方法区和堆有什么区别？",
+      "### 提问：JIT 编译器是怎么判断哪些代码是热点代码的？",
+      "类加载器有哪几种，它们之间是什么关系？",
+      "方法区和堆有什么区别？",
+      "详细解答可以看：为什么 Java 8 移除了永久代（PermGen）并引入了元空间（Metaspace）？",
+      "JIT 编译器是怎么判断哪些代码是热点代码的？",
+      "详细解答可以看：什么是 Java 中的 JIT（Just-In-Time）？"
+    ],
+    "scoringPoints": [
+      "原理准确",
+      "表达清晰",
+      "有场景感",
+      "能覆盖关键回答要点",
+      "能结合项目经验"
+    ],
+    "recommendedResources": [
+      "JVM 由哪些部分组成 官方文档或权威资料",
+      "Java后端工程师 岗位相关技术手册"
+    ],
+    "relatedQuestionIds": [],
+    "metadata": {
+      "source": "MD_CONVERTED",
+      "sourceFile": "data/java热门面试题两百道（2）/9807. JVM 由哪些部分组成.md",
+      "reviewStatus": "DRAFT"
+    },
+    "isForInterview": true,
+    "isForPractice": true,
+    "interviewFrequency": 8,
+    "sourceType": "CURATED",
+    "isVisible": true,
+    "sortOrder": 0
+  },
+  {
+    "title": "Java后端工程师技术知识题：HTTP版本区别",
+    "description": "Java后端工程师岗位题目，主题为HTTP版本区别。",
+    "questionText": "请围绕“HTTP版本区别”展开回答，说明核心原理、适用场景、常见风险，以及你在真实项目中如何理解和落地这个知识点。",
+    "answerText": "请围绕问题结构化作答，优先说明核心概念、典型场景、边界条件和项目经验。",
+    "difficulty": "MEDIUM",
+    "categoryId": 2,
+    "questionType": "TECHNICAL",
+    "primaryJobRoleCode": "java_backend",
+    "skillDimensionSummary": "基础原理、技术深度、表达结构",
+    "keywords": [
+      "Java后端工程师",
+      "HTTP版本区别",
+      "TECHNICAL"
+    ],
+    "standardAnswerPoints": [
+      "HTTP 的几个版本，其实就是围绕两个核心痛点演进的：",
+      "连接成本（TCP 连接多、慢）",
+      "头部冗余、队首阻塞，传输效率低",
+      "最大的区别是：长连接（Keep-Alive）。",
+      "HTTP 1.0 是短命的，每次请求都要三次握手、四次挥手，效率极低。HTTP 1.1 默认开启长连接，同一个 TCP 连接可以复用，不用频繁建连了。",
+      "除此之外，在 1.0 时代一台服务器只部署一个网站，1.1 引入 Host 头，允许一台物理机部署多个虚拟主机（域名），这是现代云主机的基础。",
+      "主要有四大升级：",
+      "多路复用：HTTP 1.1 虽然有长连接，但请求是串行（出了 Pipeline，但兼容性很差，几乎没用）。如果前面的请求卡住了，后面的都得等，这叫队首阻塞。HTTP 2.0 引入了流（Stream）的概念。它把一个 TCP 连接拆成了无数个逻辑上的流，每个请求打散成二进制帧乱序发送，到了服务端再组装。这就好比：1.1 是单车道，前面车坏了后面全堵死；2.0 是多车道高速公路，互不干扰。"
+    ],
+    "commonMistakes": [
+      "只背定义，没有结合场景和项目经验",
+      "回答没有结构，重点不清晰",
+      "没有覆盖题目的核心知识点",
+      "忽略边界条件，无法应对进一步追问"
+    ],
+    "followUpPrompts": [
+      "问题 1：HTTP/2 的多路复用解决了 HTTP 层的队首阻塞，为什么还有 TCP 层的队首阻塞？",
+      "问题 2：HPACK 和 QPACK 都提到了静态表和动态表，能说说它们的区别和作用吗？",
+      "问题 3：HTTP/2 的服务端推送为什么在 HTTP/3 被废弃了？",
+      "问题 4：QUIC 用 Connection ID 来标识连接，那切换网络后怎么保证请求能路由到正确的服务器？"
+    ],
+    "scoringPoints": [
+      "原理准确",
+      "表达清晰",
+      "有场景感",
+      "能覆盖关键回答要点",
+      "能结合项目经验"
+    ],
+    "recommendedResources": [
+      "HTTP版本区别 官方文档或权威资料",
+      "Java后端工程师 岗位相关技术手册"
+    ],
+    "relatedQuestionIds": [],
+    "metadata": {
+      "source": "MD_CONVERTED",
+      "sourceFile": "data/java热门面试题两百道（2）/HTTP版本区别.md",
+      "reviewStatus": "DRAFT"
+    },
+    "isForInterview": true,
+    "isForPractice": true,
+    "interviewFrequency": 8,
+    "sourceType": "CURATED",
+    "isVisible": true,
+    "sortOrder": 0
+  },
+  {
+    "title": "Java后端工程师技术知识题：线程池拒绝策略",
+    "description": "Java后端工程师岗位题目，主题为线程池拒绝策略。",
+    "questionText": "请围绕“线程池拒绝策略”展开回答，先说明核心原理，再结合场景、风险、取舍和项目经验展开。参考知识点：### 拒绝策略的触发时机",
+    "answerText": "### 拒绝策略的触发时机\n\n很多人以为队列满了就触发拒绝策略，其实不完全对。完整的判断链路是：核心线程满了 → 队列满了 → 最大线程也满了 → 触发拒绝策略。\n\n用 ThreadPoolExecutor 的 execute 方法举例，源码里的逻辑是：\n\n```java\npublic void execute(Runnable command) {\n    int c = ctl.get();\n    // 1. 工作线程数 < corePoolSize，创建核心线程\n    if (workerCountOf(c) < corePoolSize) {\n        if (addWorker(command, true)) return;\n        c = ctl.get();\n    }\n    // 2. 核心线程满了，尝试入队\n    if (isRunning(c) && workQueue.offer(command)) {\n        // 入队成功，再检查一次状态\n        int recheck = ctl.get();\n        if (!isRunning(recheck) && remove(command))\n            reject(command);\n        else if (workerCountOf(recheck) == 0)\n            addWorker(null, false);\n    }\n    // 3. 队列也满了，尝试创建非核心线程\n    else if (!addWorker(command, false))\n        // 4. 都满了，执行拒绝策略\n        reject(command);\n}\n```\n\n### 自定义拒绝策略\n\n生产环境很少直接用内置策略，更多是实现 RejectedExecutionHandler 接口做定制。常见的做法：\n\n```java\npublic class LogAndRetryHandler implements RejectedExecutionHandler {\n    private static final Logger log = LoggerFactory.getLogger(LogAndRetryHandler.class);\n\n    @Override\n    public void rejectedExecution(Runnable r, ThreadPoolExecutor executor) {\n        log.warn(\"任务被拒绝，队列大小：{}，活跃线程：{}\",\n                executor.getQueue().size(), executor.getActiveCount());\n        // 方案1：阻塞等待队列有空位\n        try {\n            executor.getQueue().put(r);\n        } catch (InterruptedException e) {\n            Thread.currentThread().interrupt();\n        }\n    }\n}\n```\n\n## 生产环境常见的自定义拒绝策略\n\n```\n┌─────────────────┐  ┌───────────────────┐  ┌─────────────────────┐\n│    阻塞等待      │  │      日志告警      │   │     降级处理          │\n│                                 │  │                                 │ │                                 │\n│  ┌────────────────┐  │  │  ┌──────────────────┐    ┌───────────────┐ \n│  │ 调用 queue.put() │  │  │  │ 记录详细日志     │  │ 将任务写入消息队列或数据库 │  │\n│  └────────────────┘  │  │  │  触发监控报警         │  │  │  └─────────────|\n│                    │       └──────────────┘  │  │      │     \n│                ▼              │  │              │                │  │       \n│  ┌────────────────┐  │  │                ▼                │  │  ┌──────────────────┐\n│  │ 阻塞直到入队成功  │  │  │ 适合需要人工介入的场景    │  │  │  后续补偿执行               │  │\n│  └─────────────────┘  │  └────────────────────┘  │ └─────────────────────┘  │\n│                │                │                                      │                │                │\n│                ▼                │                                      │                ▼                │\n│  ┌───────────────────────────┐  │                                      │  ┌───────────────────────────┐  │\n│  │  适合不能丢任务的场景       │  │                                      │  │  MQ 或 DB                  │  │\n│  └───────────────────────────┘  │                                      │  └───────────────────────────┘  │\n└─────────────────────────────────┘  └─────────────────────────────────┘  └─────────────────────────────────┘\n```\n\n## 常见坑点\n\n1) CallerRunsPolicy 的陷阱：如果调用者是 Tomcat 的 Worker 线程，任务执行太久会导致 HTTP 请求超时。曾经有个线上事故，接口 P99 从 50ms 飙到 30 秒，最后发现是线程池满了，Tomcat 线程被拉去执行慢任务。\n\n2) DiscardPolicy 和 DiscardOldestPolicy 的坑：任务被静默丢弃，业务上完全感知不到。曾经有团队用 DiscardPolicy 处理消息消费，结果丢了几万条消息，日志里一点痕迹都没有。\n\n3) 拒绝策略抛异常的影响：如果提交任务的地方没有 try-catch，AbortPolicy 抛出的异常可能导致调用链路中断。",
+    "difficulty": "MEDIUM",
+    "categoryId": 2,
+    "questionType": "TECHNICAL",
+    "primaryJobRoleCode": "java_backend",
+    "skillDimensionSummary": "基础原理、技术深度、表达结构",
+    "keywords": [
+      "Java后端工程师",
+      "线程池拒绝策略",
+      "TECHNICAL"
+    ],
+    "standardAnswerPoints": [
+      "线程池的拒绝策略是在任务队列满且线程数达到最大值时触发的兜底机制。JDK 内置了 4 种策略：",
+      "AbortPolicy，直接抛 RejectedExecutionException，这是默认策略。调用方能立即感知任务被拒，适合核心业务场景，比如订单支付必须让上游知道这单没处理。",
+      "CallerRunsPolicy，谁提交的任务谁执行。调用者线程被拉去干活，自然就提交不了新任务，相当于一个反压机制。适合允许短暂阻塞调用线程的场景，比如后台日志异步写入。",
+      "DiscardOldestPolicy，踢掉队列里排队最久的那个任务，把当前任务塞进去。用的时候要小心，老任务可能比新任务更重要。",
+      "DiscardPolicy，静默丢弃，不抛异常也不执行。只适合那些丢了也无所谓的场景，比如埋点上报。",
+      "前提条件：队列已满 + 线程已达最大值",
+      "┌───────────────────────────────────────┐",
+      "│ 前提条件：队列已满 + 线程已达最大值 │"
+    ],
+    "commonMistakes": [
+      "只背定义，没有结合场景和项目经验",
+      "回答没有结构，重点不清晰",
+      "没有覆盖题目的核心知识点",
+      "忽略边界条件，无法应对进一步追问"
+    ],
+    "followUpPrompts": [
+      "### 提问：如果我想在任务被拒绝时把它持久化到 Redis 或数据库，后续再补偿执行，怎么设计？",
+      "### 提问：CallerRunsPolicy 会导致什么问题？",
+      "### 提问：线程池 shutdown 之后再提交任务，走的是什么拒绝策略？",
+      "如果我想在任务被拒绝时把它持久化到 Redis 或数据库，后续再补偿执行，怎么设计？",
+      "CallerRunsPolicy 会导致什么问题？",
+      "线程池 shutdown 之后再提交任务，走的是什么拒绝策略？"
+    ],
+    "scoringPoints": [
+      "原理准确",
+      "表达清晰",
+      "有场景感",
+      "能覆盖关键回答要点",
+      "能结合项目经验"
+    ],
+    "recommendedResources": [
+      "线程池拒绝策略 官方文档或权威资料",
+      "Java后端工程师 岗位相关技术手册"
+    ],
+    "relatedQuestionIds": [],
+    "metadata": {
+      "source": "MD_CONVERTED",
+      "sourceFile": "data/java热门面试题两百道（2）/线程池拒绝策略.md",
+      "reviewStatus": "DRAFT"
+    },
+    "isForInterview": true,
+    "isForPractice": true,
+    "interviewFrequency": 8,
+    "sourceType": "CURATED",
+    "isVisible": true,
+    "sortOrder": 0
+  }
+]

@@ -1,0 +1,698 @@
+﻿[
+    {
+        "id":  1,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "title":  "Java后端工程师岗位知识说明：JVM",
+        "docType":  "ROLE_GUIDE",
+        "topic":  "JVM",
+        "content":  "【定义与重点】JVM 是 Java后端工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。\n\n【高分回答特征】回答 JVM 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。\n\n【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "JVM 在 Java后端工程师 岗位中的核心知识说明，覆盖定义、场景、失分点与回答建议。",
+        "keywords":  [
+                         "Java后端工程师",
+                         "JVM",
+                         "ROLE_GUIDE"
+                     ],
+        "applicableQuestionTypes":  [
+                                        "TECHNICAL",
+                                        "PROJECT",
+                                        "SCENARIO",
+                                        "BEHAVIORAL"
+                                    ],
+        "difficultyLevel":  "MEDIUM",
+        "recommendedExamples":  [
+                                    "用 STAR 或问题拆解结构回答 JVM",
+                                    "回答时同时覆盖原理、场景、取舍与复盘：JVM"
+                                ],
+        "sourceType":  "CURATED",
+        "sourceUrl":  "",
+        "status":  "ACTIVE"
+    },
+    {
+        "id":  2,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "title":  "Java后端工程师技术点讲解文档：并发",
+        "docType":  "TECH_NOTE",
+        "topic":  "并发",
+        "content":  "【定义与重点】并发 是 Java后端工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。\n\n【高分回答特征】回答 并发 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。\n\n【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "并发 在 Java后端工程师 岗位中的核心知识说明，覆盖定义、场景、失分点与回答建议。",
+        "keywords":  [
+                         "Java后端工程师",
+                         "并发",
+                         "TECH_NOTE"
+                     ],
+        "applicableQuestionTypes":  [
+                                        "TECHNICAL",
+                                        "PROJECT",
+                                        "SCENARIO",
+                                        "BEHAVIORAL"
+                                    ],
+        "difficultyLevel":  "MEDIUM",
+        "recommendedExamples":  [
+                                    "用 STAR 或问题拆解结构回答 并发",
+                                    "回答时同时覆盖原理、场景、取舍与复盘：并发"
+                                ],
+        "sourceType":  "CURATED",
+        "sourceUrl":  "",
+        "status":  "ACTIVE"
+    },
+    {
+        "id":  3,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "title":  "Java后端工程师优秀回答范例：Spring",
+        "docType":  "GOOD_ANSWER",
+        "topic":  "Spring",
+        "content":  "【定义与重点】Spring 是 Java后端工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。\n\n【高分回答特征】回答 Spring 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。\n\n【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "Spring 在 Java后端工程师 岗位中的核心知识说明，覆盖定义、场景、失分点与回答建议。",
+        "keywords":  [
+                         "Java后端工程师",
+                         "Spring",
+                         "GOOD_ANSWER"
+                     ],
+        "applicableQuestionTypes":  [
+                                        "TECHNICAL",
+                                        "PROJECT",
+                                        "SCENARIO",
+                                        "BEHAVIORAL"
+                                    ],
+        "difficultyLevel":  "MEDIUM",
+        "recommendedExamples":  [
+                                    "用 STAR 或问题拆解结构回答 Spring",
+                                    "回答时同时覆盖原理、场景、取舍与复盘：Spring"
+                                ],
+        "sourceType":  "CURATED",
+        "sourceUrl":  "",
+        "status":  "ACTIVE"
+    },
+    {
+        "id":  4,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "title":  "Java后端工程师常见错误示例：MySQL",
+        "docType":  "BAD_ANSWER",
+        "topic":  "MySQL",
+        "content":  "【定义与重点】MySQL 是 Java后端工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。\n\n【高分回答特征】回答 MySQL 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。\n\n【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "MySQL 在 Java后端工程师 岗位中的核心知识说明，覆盖定义、场景、失分点与回答建议。",
+        "keywords":  [
+                         "Java后端工程师",
+                         "MySQL",
+                         "BAD_ANSWER"
+                     ],
+        "applicableQuestionTypes":  [
+                                        "TECHNICAL",
+                                        "PROJECT",
+                                        "SCENARIO",
+                                        "BEHAVIORAL"
+                                    ],
+        "difficultyLevel":  "MEDIUM",
+        "recommendedExamples":  [
+                                    "用 STAR 或问题拆解结构回答 MySQL",
+                                    "回答时同时覆盖原理、场景、取舍与复盘：MySQL"
+                                ],
+        "sourceType":  "CURATED",
+        "sourceUrl":  "",
+        "status":  "ACTIVE"
+    },
+    {
+        "id":  5,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "title":  "Java后端工程师面试官评分规则：Redis",
+        "docType":  "SCORING_RULE",
+        "topic":  "Redis",
+        "content":  "【定义与重点】Redis 是 Java后端工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。\n\n【高分回答特征】回答 Redis 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。\n\n【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "Redis 在 Java后端工程师 岗位中的核心知识说明，覆盖定义、场景、失分点与回答建议。",
+        "keywords":  [
+                         "Java后端工程师",
+                         "Redis",
+                         "SCORING_RULE"
+                     ],
+        "applicableQuestionTypes":  [
+                                        "TECHNICAL",
+                                        "PROJECT",
+                                        "SCENARIO",
+                                        "BEHAVIORAL"
+                                    ],
+        "difficultyLevel":  "MEDIUM",
+        "recommendedExamples":  [
+                                    "用 STAR 或问题拆解结构回答 Redis",
+                                    "回答时同时覆盖原理、场景、取舍与复盘：Redis"
+                                ],
+        "sourceType":  "CURATED",
+        "sourceUrl":  "",
+        "status":  "ACTIVE"
+    },
+    {
+        "id":  6,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "title":  "Java后端工程师追问参考语料：微服务",
+        "docType":  "FOLLOW_UP",
+        "topic":  "微服务",
+        "content":  "【定义与重点】微服务 是 Java后端工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。\n\n【高分回答特征】回答 微服务 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。\n\n【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "微服务 在 Java后端工程师 岗位中的核心知识说明，覆盖定义、场景、失分点与回答建议。",
+        "keywords":  [
+                         "Java后端工程师",
+                         "微服务",
+                         "FOLLOW_UP"
+                     ],
+        "applicableQuestionTypes":  [
+                                        "TECHNICAL",
+                                        "PROJECT",
+                                        "SCENARIO",
+                                        "BEHAVIORAL"
+                                    ],
+        "difficultyLevel":  "MEDIUM",
+        "recommendedExamples":  [
+                                    "用 STAR 或问题拆解结构回答 微服务",
+                                    "回答时同时覆盖原理、场景、取舍与复盘：微服务"
+                                ],
+        "sourceType":  "CURATED",
+        "sourceUrl":  "",
+        "status":  "ACTIVE"
+    },
+    {
+        "id":  7,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "title":  "Web前端工程师岗位知识说明：JavaScript",
+        "docType":  "ROLE_GUIDE",
+        "topic":  "JavaScript",
+        "content":  "【定义与重点】JavaScript 是 Web前端工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。\n\n【高分回答特征】回答 JavaScript 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。\n\n【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "JavaScript 在 Web前端工程师 岗位中的核心知识说明，覆盖定义、场景、失分点与回答建议。",
+        "keywords":  [
+                         "Web前端工程师",
+                         "JavaScript",
+                         "ROLE_GUIDE"
+                     ],
+        "applicableQuestionTypes":  [
+                                        "TECHNICAL",
+                                        "PROJECT",
+                                        "SCENARIO",
+                                        "BEHAVIORAL"
+                                    ],
+        "difficultyLevel":  "MEDIUM",
+        "recommendedExamples":  [
+                                    "用 STAR 或问题拆解结构回答 JavaScript",
+                                    "回答时同时覆盖原理、场景、取舍与复盘：JavaScript"
+                                ],
+        "sourceType":  "CURATED",
+        "sourceUrl":  "",
+        "status":  "ACTIVE"
+    },
+    {
+        "id":  8,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "title":  "Web前端工程师技术点讲解文档：TypeScript",
+        "docType":  "TECH_NOTE",
+        "topic":  "TypeScript",
+        "content":  "【定义与重点】TypeScript 是 Web前端工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。\n\n【高分回答特征】回答 TypeScript 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。\n\n【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "TypeScript 在 Web前端工程师 岗位中的核心知识说明，覆盖定义、场景、失分点与回答建议。",
+        "keywords":  [
+                         "Web前端工程师",
+                         "TypeScript",
+                         "TECH_NOTE"
+                     ],
+        "applicableQuestionTypes":  [
+                                        "TECHNICAL",
+                                        "PROJECT",
+                                        "SCENARIO",
+                                        "BEHAVIORAL"
+                                    ],
+        "difficultyLevel":  "MEDIUM",
+        "recommendedExamples":  [
+                                    "用 STAR 或问题拆解结构回答 TypeScript",
+                                    "回答时同时覆盖原理、场景、取舍与复盘：TypeScript"
+                                ],
+        "sourceType":  "CURATED",
+        "sourceUrl":  "",
+        "status":  "ACTIVE"
+    },
+    {
+        "id":  9,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "title":  "Web前端工程师优秀回答范例：Vue / React",
+        "docType":  "GOOD_ANSWER",
+        "topic":  "Vue / React",
+        "content":  "【定义与重点】Vue / React 是 Web前端工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。\n\n【高分回答特征】回答 Vue / React 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。\n\n【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "Vue / React 在 Web前端工程师 岗位中的核心知识说明，覆盖定义、场景、失分点与回答建议。",
+        "keywords":  [
+                         "Web前端工程师",
+                         "Vue / React",
+                         "GOOD_ANSWER"
+                     ],
+        "applicableQuestionTypes":  [
+                                        "TECHNICAL",
+                                        "PROJECT",
+                                        "SCENARIO",
+                                        "BEHAVIORAL"
+                                    ],
+        "difficultyLevel":  "MEDIUM",
+        "recommendedExamples":  [
+                                    "用 STAR 或问题拆解结构回答 Vue / React",
+                                    "回答时同时覆盖原理、场景、取舍与复盘：Vue / React"
+                                ],
+        "sourceType":  "CURATED",
+        "sourceUrl":  "",
+        "status":  "ACTIVE"
+    },
+    {
+        "id":  10,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "title":  "Web前端工程师常见错误示例：浏览器与性能",
+        "docType":  "BAD_ANSWER",
+        "topic":  "浏览器与性能",
+        "content":  "【定义与重点】浏览器与性能 是 Web前端工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。\n\n【高分回答特征】回答 浏览器与性能 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。\n\n【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "浏览器与性能 在 Web前端工程师 岗位中的核心知识说明，覆盖定义、场景、失分点与回答建议。",
+        "keywords":  [
+                         "Web前端工程师",
+                         "浏览器与性能",
+                         "BAD_ANSWER"
+                     ],
+        "applicableQuestionTypes":  [
+                                        "TECHNICAL",
+                                        "PROJECT",
+                                        "SCENARIO",
+                                        "BEHAVIORAL"
+                                    ],
+        "difficultyLevel":  "MEDIUM",
+        "recommendedExamples":  [
+                                    "用 STAR 或问题拆解结构回答 浏览器与性能",
+                                    "回答时同时覆盖原理、场景、取舍与复盘：浏览器与性能"
+                                ],
+        "sourceType":  "CURATED",
+        "sourceUrl":  "",
+        "status":  "ACTIVE"
+    },
+    {
+        "id":  11,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "title":  "Web前端工程师面试官评分规则：工程化",
+        "docType":  "SCORING_RULE",
+        "topic":  "工程化",
+        "content":  "【定义与重点】工程化 是 Web前端工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。\n\n【高分回答特征】回答 工程化 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。\n\n【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "工程化 在 Web前端工程师 岗位中的核心知识说明，覆盖定义、场景、失分点与回答建议。",
+        "keywords":  [
+                         "Web前端工程师",
+                         "工程化",
+                         "SCORING_RULE"
+                     ],
+        "applicableQuestionTypes":  [
+                                        "TECHNICAL",
+                                        "PROJECT",
+                                        "SCENARIO",
+                                        "BEHAVIORAL"
+                                    ],
+        "difficultyLevel":  "MEDIUM",
+        "recommendedExamples":  [
+                                    "用 STAR 或问题拆解结构回答 工程化",
+                                    "回答时同时覆盖原理、场景、取舍与复盘：工程化"
+                                ],
+        "sourceType":  "CURATED",
+        "sourceUrl":  "",
+        "status":  "ACTIVE"
+    },
+    {
+        "id":  12,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "title":  "Web前端工程师追问参考语料：安全",
+        "docType":  "FOLLOW_UP",
+        "topic":  "安全",
+        "content":  "【定义与重点】安全 是 Web前端工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。\n\n【高分回答特征】回答 安全 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。\n\n【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "安全 在 Web前端工程师 岗位中的核心知识说明，覆盖定义、场景、失分点与回答建议。",
+        "keywords":  [
+                         "Web前端工程师",
+                         "安全",
+                         "FOLLOW_UP"
+                     ],
+        "applicableQuestionTypes":  [
+                                        "TECHNICAL",
+                                        "PROJECT",
+                                        "SCENARIO",
+                                        "BEHAVIORAL"
+                                    ],
+        "difficultyLevel":  "MEDIUM",
+        "recommendedExamples":  [
+                                    "用 STAR 或问题拆解结构回答 安全",
+                                    "回答时同时覆盖原理、场景、取舍与复盘：安全"
+                                ],
+        "sourceType":  "CURATED",
+        "sourceUrl":  "",
+        "status":  "ACTIVE"
+    },
+    {
+        "id":  13,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "title":  "Python开发工程师岗位知识说明：Python 语言特性",
+        "docType":  "ROLE_GUIDE",
+        "topic":  "Python 语言特性",
+        "content":  "【定义与重点】Python 语言特性 是 Python开发工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。\n\n【高分回答特征】回答 Python 语言特性 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。\n\n【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "Python 语言特性 在 Python开发工程师 岗位中的核心知识说明，覆盖定义、场景、失分点与回答建议。",
+        "keywords":  [
+                         "Python开发工程师",
+                         "Python 语言特性",
+                         "ROLE_GUIDE"
+                     ],
+        "applicableQuestionTypes":  [
+                                        "TECHNICAL",
+                                        "PROJECT",
+                                        "SCENARIO",
+                                        "BEHAVIORAL"
+                                    ],
+        "difficultyLevel":  "MEDIUM",
+        "recommendedExamples":  [
+                                    "用 STAR 或问题拆解结构回答 Python 语言特性",
+                                    "回答时同时覆盖原理、场景、取舍与复盘：Python 语言特性"
+                                ],
+        "sourceType":  "CURATED",
+        "sourceUrl":  "",
+        "status":  "ACTIVE"
+    },
+    {
+        "id":  14,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "title":  "Python开发工程师技术点讲解文档：框架开发",
+        "docType":  "TECH_NOTE",
+        "topic":  "框架开发",
+        "content":  "【定义与重点】框架开发 是 Python开发工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。\n\n【高分回答特征】回答 框架开发 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。\n\n【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "框架开发 在 Python开发工程师 岗位中的核心知识说明，覆盖定义、场景、失分点与回答建议。",
+        "keywords":  [
+                         "Python开发工程师",
+                         "框架开发",
+                         "TECH_NOTE"
+                     ],
+        "applicableQuestionTypes":  [
+                                        "TECHNICAL",
+                                        "PROJECT",
+                                        "SCENARIO",
+                                        "BEHAVIORAL"
+                                    ],
+        "difficultyLevel":  "MEDIUM",
+        "recommendedExamples":  [
+                                    "用 STAR 或问题拆解结构回答 框架开发",
+                                    "回答时同时覆盖原理、场景、取舍与复盘：框架开发"
+                                ],
+        "sourceType":  "CURATED",
+        "sourceUrl":  "",
+        "status":  "ACTIVE"
+    },
+    {
+        "id":  15,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "title":  "Python开发工程师优秀回答范例：数据处理",
+        "docType":  "GOOD_ANSWER",
+        "topic":  "数据处理",
+        "content":  "【定义与重点】数据处理 是 Python开发工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。\n\n【高分回答特征】回答 数据处理 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。\n\n【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "数据处理 在 Python开发工程师 岗位中的核心知识说明，覆盖定义、场景、失分点与回答建议。",
+        "keywords":  [
+                         "Python开发工程师",
+                         "数据处理",
+                         "GOOD_ANSWER"
+                     ],
+        "applicableQuestionTypes":  [
+                                        "TECHNICAL",
+                                        "PROJECT",
+                                        "SCENARIO",
+                                        "BEHAVIORAL"
+                                    ],
+        "difficultyLevel":  "MEDIUM",
+        "recommendedExamples":  [
+                                    "用 STAR 或问题拆解结构回答 数据处理",
+                                    "回答时同时覆盖原理、场景、取舍与复盘：数据处理"
+                                ],
+        "sourceType":  "CURATED",
+        "sourceUrl":  "",
+        "status":  "ACTIVE"
+    },
+    {
+        "id":  16,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "title":  "Python开发工程师常见错误示例：异步与任务调度",
+        "docType":  "BAD_ANSWER",
+        "topic":  "异步与任务调度",
+        "content":  "【定义与重点】异步与任务调度 是 Python开发工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。\n\n【高分回答特征】回答 异步与任务调度 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。\n\n【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "异步与任务调度 在 Python开发工程师 岗位中的核心知识说明，覆盖定义、场景、失分点与回答建议。",
+        "keywords":  [
+                         "Python开发工程师",
+                         "异步与任务调度",
+                         "BAD_ANSWER"
+                     ],
+        "applicableQuestionTypes":  [
+                                        "TECHNICAL",
+                                        "PROJECT",
+                                        "SCENARIO",
+                                        "BEHAVIORAL"
+                                    ],
+        "difficultyLevel":  "MEDIUM",
+        "recommendedExamples":  [
+                                    "用 STAR 或问题拆解结构回答 异步与任务调度",
+                                    "回答时同时覆盖原理、场景、取舍与复盘：异步与任务调度"
+                                ],
+        "sourceType":  "CURATED",
+        "sourceUrl":  "",
+        "status":  "ACTIVE"
+    },
+    {
+        "id":  17,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "title":  "Python开发工程师面试官评分规则：数据库操作",
+        "docType":  "SCORING_RULE",
+        "topic":  "数据库操作",
+        "content":  "【定义与重点】数据库操作 是 Python开发工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。\n\n【高分回答特征】回答 数据库操作 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。\n\n【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "数据库操作 在 Python开发工程师 岗位中的核心知识说明，覆盖定义、场景、失分点与回答建议。",
+        "keywords":  [
+                         "Python开发工程师",
+                         "数据库操作",
+                         "SCORING_RULE"
+                     ],
+        "applicableQuestionTypes":  [
+                                        "TECHNICAL",
+                                        "PROJECT",
+                                        "SCENARIO",
+                                        "BEHAVIORAL"
+                                    ],
+        "difficultyLevel":  "MEDIUM",
+        "recommendedExamples":  [
+                                    "用 STAR 或问题拆解结构回答 数据库操作",
+                                    "回答时同时覆盖原理、场景、取舍与复盘：数据库操作"
+                                ],
+        "sourceType":  "CURATED",
+        "sourceUrl":  "",
+        "status":  "ACTIVE"
+    },
+    {
+        "id":  18,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "title":  "Python开发工程师追问参考语料：服务部署",
+        "docType":  "FOLLOW_UP",
+        "topic":  "服务部署",
+        "content":  "【定义与重点】服务部署 是 Python开发工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。\n\n【高分回答特征】回答 服务部署 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。\n\n【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "服务部署 在 Python开发工程师 岗位中的核心知识说明，覆盖定义、场景、失分点与回答建议。",
+        "keywords":  [
+                         "Python开发工程师",
+                         "服务部署",
+                         "FOLLOW_UP"
+                     ],
+        "applicableQuestionTypes":  [
+                                        "TECHNICAL",
+                                        "PROJECT",
+                                        "SCENARIO",
+                                        "BEHAVIORAL"
+                                    ],
+        "difficultyLevel":  "MEDIUM",
+        "recommendedExamples":  [
+                                    "用 STAR 或问题拆解结构回答 服务部署",
+                                    "回答时同时覆盖原理、场景、取舍与复盘：服务部署"
+                                ],
+        "sourceType":  "CURATED",
+        "sourceUrl":  "",
+        "status":  "ACTIVE"
+    },
+    {
+        "id":  19,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "title":  "人工智能算法工程师岗位知识说明：机器学习基础",
+        "docType":  "ROLE_GUIDE",
+        "topic":  "机器学习基础",
+        "content":  "【定义与重点】机器学习基础 是 人工智能算法工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。\n\n【高分回答特征】回答 机器学习基础 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。\n\n【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "机器学习基础 在 人工智能算法工程师 岗位中的核心知识说明，覆盖定义、场景、失分点与回答建议。",
+        "keywords":  [
+                         "人工智能算法工程师",
+                         "机器学习基础",
+                         "ROLE_GUIDE"
+                     ],
+        "applicableQuestionTypes":  [
+                                        "TECHNICAL",
+                                        "PROJECT",
+                                        "SCENARIO",
+                                        "BEHAVIORAL"
+                                    ],
+        "difficultyLevel":  "MEDIUM",
+        "recommendedExamples":  [
+                                    "用 STAR 或问题拆解结构回答 机器学习基础",
+                                    "回答时同时覆盖原理、场景、取舍与复盘：机器学习基础"
+                                ],
+        "sourceType":  "CURATED",
+        "sourceUrl":  "",
+        "status":  "ACTIVE"
+    },
+    {
+        "id":  20,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "title":  "人工智能算法工程师技术点讲解文档：监督与无监督学习",
+        "docType":  "TECH_NOTE",
+        "topic":  "监督与无监督学习",
+        "content":  "【定义与重点】监督与无监督学习 是 人工智能算法工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。\n\n【高分回答特征】回答 监督与无监督学习 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。\n\n【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "监督与无监督学习 在 人工智能算法工程师 岗位中的核心知识说明，覆盖定义、场景、失分点与回答建议。",
+        "keywords":  [
+                         "人工智能算法工程师",
+                         "监督与无监督学习",
+                         "TECH_NOTE"
+                     ],
+        "applicableQuestionTypes":  [
+                                        "TECHNICAL",
+                                        "PROJECT",
+                                        "SCENARIO",
+                                        "BEHAVIORAL"
+                                    ],
+        "difficultyLevel":  "MEDIUM",
+        "recommendedExamples":  [
+                                    "用 STAR 或问题拆解结构回答 监督与无监督学习",
+                                    "回答时同时覆盖原理、场景、取舍与复盘：监督与无监督学习"
+                                ],
+        "sourceType":  "CURATED",
+        "sourceUrl":  "",
+        "status":  "ACTIVE"
+    },
+    {
+        "id":  21,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "title":  "人工智能算法工程师优秀回答范例：深度学习网络结构",
+        "docType":  "GOOD_ANSWER",
+        "topic":  "深度学习网络结构",
+        "content":  "【定义与重点】深度学习网络结构 是 人工智能算法工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。\n\n【高分回答特征】回答 深度学习网络结构 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。\n\n【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "深度学习网络结构 在 人工智能算法工程师 岗位中的核心知识说明，覆盖定义、场景、失分点与回答建议。",
+        "keywords":  [
+                         "人工智能算法工程师",
+                         "深度学习网络结构",
+                         "GOOD_ANSWER"
+                     ],
+        "applicableQuestionTypes":  [
+                                        "TECHNICAL",
+                                        "PROJECT",
+                                        "SCENARIO",
+                                        "BEHAVIORAL"
+                                    ],
+        "difficultyLevel":  "MEDIUM",
+        "recommendedExamples":  [
+                                    "用 STAR 或问题拆解结构回答 深度学习网络结构",
+                                    "回答时同时覆盖原理、场景、取舍与复盘：深度学习网络结构"
+                                ],
+        "sourceType":  "CURATED",
+        "sourceUrl":  "",
+        "status":  "ACTIVE"
+    },
+    {
+        "id":  22,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "title":  "人工智能算法工程师常见错误示例：损失函数与评估指标",
+        "docType":  "BAD_ANSWER",
+        "topic":  "损失函数与评估指标",
+        "content":  "【定义与重点】损失函数与评估指标 是 人工智能算法工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。\n\n【高分回答特征】回答 损失函数与评估指标 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。\n\n【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "损失函数与评估指标 在 人工智能算法工程师 岗位中的核心知识说明，覆盖定义、场景、失分点与回答建议。",
+        "keywords":  [
+                         "人工智能算法工程师",
+                         "损失函数与评估指标",
+                         "BAD_ANSWER"
+                     ],
+        "applicableQuestionTypes":  [
+                                        "TECHNICAL",
+                                        "PROJECT",
+                                        "SCENARIO",
+                                        "BEHAVIORAL"
+                                    ],
+        "difficultyLevel":  "MEDIUM",
+        "recommendedExamples":  [
+                                    "用 STAR 或问题拆解结构回答 损失函数与评估指标",
+                                    "回答时同时覆盖原理、场景、取舍与复盘：损失函数与评估指标"
+                                ],
+        "sourceType":  "CURATED",
+        "sourceUrl":  "",
+        "status":  "ACTIVE"
+    },
+    {
+        "id":  23,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "title":  "人工智能算法工程师面试官评分规则：训练流程与调参",
+        "docType":  "SCORING_RULE",
+        "topic":  "训练流程与调参",
+        "content":  "【定义与重点】训练流程与调参 是 人工智能算法工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。\n\n【高分回答特征】回答 训练流程与调参 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。\n\n【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "训练流程与调参 在 人工智能算法工程师 岗位中的核心知识说明，覆盖定义、场景、失分点与回答建议。",
+        "keywords":  [
+                         "人工智能算法工程师",
+                         "训练流程与调参",
+                         "SCORING_RULE"
+                     ],
+        "applicableQuestionTypes":  [
+                                        "TECHNICAL",
+                                        "PROJECT",
+                                        "SCENARIO",
+                                        "BEHAVIORAL"
+                                    ],
+        "difficultyLevel":  "MEDIUM",
+        "recommendedExamples":  [
+                                    "用 STAR 或问题拆解结构回答 训练流程与调参",
+                                    "回答时同时覆盖原理、场景、取舍与复盘：训练流程与调参"
+                                ],
+        "sourceType":  "CURATED",
+        "sourceUrl":  "",
+        "status":  "ACTIVE"
+    },
+    {
+        "id":  24,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "title":  "人工智能算法工程师追问参考语料：RAG、向量库、Embedding",
+        "docType":  "FOLLOW_UP",
+        "topic":  "RAG、向量库、Embedding",
+        "content":  "【定义与重点】RAG、向量库、Embedding 是 人工智能算法工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。\n\n【高分回答特征】回答 RAG、向量库、Embedding 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。\n\n【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "RAG、向量库、Embedding 在 人工智能算法工程师 岗位中的核心知识说明，覆盖定义、场景、失分点与回答建议。",
+        "keywords":  [
+                         "人工智能算法工程师",
+                         "RAG、向量库、Embedding",
+                         "FOLLOW_UP"
+                     ],
+        "applicableQuestionTypes":  [
+                                        "TECHNICAL",
+                                        "PROJECT",
+                                        "SCENARIO",
+                                        "BEHAVIORAL"
+                                    ],
+        "difficultyLevel":  "MEDIUM",
+        "recommendedExamples":  [
+                                    "用 STAR 或问题拆解结构回答 RAG、向量库、Embedding",
+                                    "回答时同时覆盖原理、场景、取舍与复盘：RAG、向量库、Embedding"
+                                ],
+        "sourceType":  "CURATED",
+        "sourceUrl":  "",
+        "status":  "ACTIVE"
+    }
+]

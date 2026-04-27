@@ -1,0 +1,28 @@
+[
+  {
+    "id": 20001,
+    "documentId": 10001,
+    "jobRoleCode": "java_backend",
+    "chunkIndex": 1,
+    "content": "一致性设计首先要明确业务目标。对于库存扣减，最核心的目标不是单次更新成功，而是在高并发下避免超卖、重复扣减和错误回补。",
+    "summary": "先定义库存扣减一致性的核心目标。",
+    "keywords": ["一致性", "超卖", "重复扣减"],
+    "knowledgePoints": ["业务目标", "风险识别"],
+    "tokenCount": 42,
+    "embeddingStatus": "PENDING",
+    "embeddingModel": ""
+  },
+  {
+    "id": 20002,
+    "documentId": 10001,
+    "jobRoleCode": "java_backend",
+    "chunkIndex": 2,
+    "content": "如果库存写入集中在单库单表，可以优先考虑基于条件更新的原子扣减，例如 where stock >= count。若链路跨服务或存在异步回补，需要增加业务幂等键、消息消费去重和失败补偿机制。",
+    "summary": "解释原子扣减、幂等和补偿的组合设计。",
+    "keywords": ["原子扣减", "幂等", "补偿"],
+    "knowledgePoints": ["数据库更新策略", "消息消费去重"],
+    "tokenCount": 58,
+    "embeddingStatus": "PENDING",
+    "embeddingModel": ""
+  }
+]

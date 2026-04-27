@@ -1,0 +1,68 @@
+<!--questionDetail/index.wxml-->
+<view class="container">
+  <!-- 题目信息 -->
+  <view class="question-info">
+    <text class="question-title">{{question.title}}</text>
+    <view class="question-meta">
+      <text class="difficulty {{question.difficulty}}">{{question.difficultyLabel}}</text>
+      <text class="view-count">{{question.viewCount}}浏览</text>
+      <text class="category">{{question.categoryName}}</text>
+    </view>
+    <view class="question-content">
+      <text>{{question.content}}</text>
+    </view>
+  </view>
+
+  <!-- 答案部分 -->
+  <view class="answer-section">
+    <view class="section-title">
+      <text>题解</text>
+      <view class="action-buttons">
+        <button size="mini" bindtap="onCollect" class="action-btn {{isCollected ? 'active' : ''}}">
+          <icon type="star" size="20" color="{{isCollected ? '#faad14' : '#999'}}"></icon>
+          <text>{{isCollected ? '已收藏' : '收藏'}}</text>
+        </button>
+        <button size="mini" bindtap="onShare" class="action-btn">
+          <icon type="share" size="20" color="#999"></icon>
+          <text>分享</text>
+        </button>
+      </view>
+    </view>
+    
+    <!-- 查看答案按钮 -->
+    <view wx:if="{{!showAnswer}}" class="answer-button-container">
+      <button class="answer-button" bindtap="toggleAnswer">点击查看答案</button>
+    </view>
+    
+    <!-- 答案内容 -->
+    <view wx:if="{{showAnswer}}" class="answer-content">
+      <text>{{question.answer}}</text>
+    </view>
+  </view>
+
+  <!-- 相关题目 -->
+  <view class="related-section">
+    <view class="section-title">
+      <text>相关题目</text>
+    </view>
+    <view class="related-list">
+      <block wx:for="{{relatedQuestions}}" wx:key="id">
+        <navigator url="/pages/questionDetail/index?id={{item.id}}" class="related-item">
+          <text class="related-title">{{item.title}}</text>
+          <text class="related-difficulty {{item.difficulty}}">{{item.difficultyLabel}}</text>
+        </navigator>
+      </block>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view wx:if="{{loading}}" class="loading">
+    <text>加载中...</text>
+  </view>
+
+  <!-- 错误状态 -->
+  <view wx:if="{{error}}" class="error">
+    <text>{{error}}</text>
+    <button bindtap="loadQuestion" type="primary" size="mini">重新加载</button>
+  </view>
+</view>

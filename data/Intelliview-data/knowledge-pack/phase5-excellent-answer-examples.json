@@ -1,0 +1,1442 @@
+﻿[
+    {
+        "id":  1,
+        "questionId":  null,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "questionType":  "TECHNICAL",
+        "topic":  "JVM",
+        "questionExample":  "请围绕 JVM 说明你的理解、实战经验和方案取舍。",
+        "title":  "Java后端工程师TECHNICAL优秀回答示例 1",
+        "answerContent":  "优秀回答会先定义 JVM，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 JVM 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  2,
+        "questionId":  null,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "questionType":  "TECHNICAL",
+        "topic":  "并发",
+        "questionExample":  "请围绕 并发 说明你的理解、实战经验和方案取舍。",
+        "title":  "Java后端工程师TECHNICAL优秀回答示例 2",
+        "answerContent":  "优秀回答会先定义 并发，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 并发 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  3,
+        "questionId":  null,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "questionType":  "TECHNICAL",
+        "topic":  "Spring",
+        "questionExample":  "请围绕 Spring 说明你的理解、实战经验和方案取舍。",
+        "title":  "Java后端工程师TECHNICAL优秀回答示例 3",
+        "answerContent":  "优秀回答会先定义 Spring，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 Spring 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  4,
+        "questionId":  null,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "questionType":  "TECHNICAL",
+        "topic":  "MySQL",
+        "questionExample":  "请围绕 MySQL 说明你的理解、实战经验和方案取舍。",
+        "title":  "Java后端工程师TECHNICAL优秀回答示例 4",
+        "answerContent":  "优秀回答会先定义 MySQL，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 MySQL 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  5,
+        "questionId":  null,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "questionType":  "TECHNICAL",
+        "topic":  "Redis",
+        "questionExample":  "请围绕 Redis 说明你的理解、实战经验和方案取舍。",
+        "title":  "Java后端工程师TECHNICAL优秀回答示例 5",
+        "answerContent":  "优秀回答会先定义 Redis，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 Redis 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  6,
+        "questionId":  null,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "questionType":  "PROJECT",
+        "topic":  "JVM",
+        "questionExample":  "请围绕 JVM 说明你的理解、实战经验和方案取舍。",
+        "title":  "Java后端工程师PROJECT优秀回答示例 1",
+        "answerContent":  "优秀回答会先定义 JVM，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 JVM 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  7,
+        "questionId":  null,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "questionType":  "PROJECT",
+        "topic":  "并发",
+        "questionExample":  "请围绕 并发 说明你的理解、实战经验和方案取舍。",
+        "title":  "Java后端工程师PROJECT优秀回答示例 2",
+        "answerContent":  "优秀回答会先定义 并发，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 并发 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  8,
+        "questionId":  null,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "questionType":  "PROJECT",
+        "topic":  "Spring",
+        "questionExample":  "请围绕 Spring 说明你的理解、实战经验和方案取舍。",
+        "title":  "Java后端工程师PROJECT优秀回答示例 3",
+        "answerContent":  "优秀回答会先定义 Spring，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 Spring 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  9,
+        "questionId":  null,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "questionType":  "PROJECT",
+        "topic":  "MySQL",
+        "questionExample":  "请围绕 MySQL 说明你的理解、实战经验和方案取舍。",
+        "title":  "Java后端工程师PROJECT优秀回答示例 4",
+        "answerContent":  "优秀回答会先定义 MySQL，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 MySQL 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  10,
+        "questionId":  null,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "questionType":  "PROJECT",
+        "topic":  "Redis",
+        "questionExample":  "请围绕 Redis 说明你的理解、实战经验和方案取舍。",
+        "title":  "Java后端工程师PROJECT优秀回答示例 5",
+        "answerContent":  "优秀回答会先定义 Redis，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 Redis 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  11,
+        "questionId":  null,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "questionType":  "SCENARIO",
+        "topic":  "JVM",
+        "questionExample":  "请围绕 JVM 说明你的理解、实战经验和方案取舍。",
+        "title":  "Java后端工程师SCENARIO优秀回答示例 1",
+        "answerContent":  "优秀回答会先定义 JVM，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 JVM 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  12,
+        "questionId":  null,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "questionType":  "SCENARIO",
+        "topic":  "并发",
+        "questionExample":  "请围绕 并发 说明你的理解、实战经验和方案取舍。",
+        "title":  "Java后端工程师SCENARIO优秀回答示例 2",
+        "answerContent":  "优秀回答会先定义 并发，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 并发 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  13,
+        "questionId":  null,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "questionType":  "SCENARIO",
+        "topic":  "Spring",
+        "questionExample":  "请围绕 Spring 说明你的理解、实战经验和方案取舍。",
+        "title":  "Java后端工程师SCENARIO优秀回答示例 3",
+        "answerContent":  "优秀回答会先定义 Spring，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 Spring 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  14,
+        "questionId":  null,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "questionType":  "SCENARIO",
+        "topic":  "MySQL",
+        "questionExample":  "请围绕 MySQL 说明你的理解、实战经验和方案取舍。",
+        "title":  "Java后端工程师SCENARIO优秀回答示例 4",
+        "answerContent":  "优秀回答会先定义 MySQL，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 MySQL 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  15,
+        "questionId":  null,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "questionType":  "SCENARIO",
+        "topic":  "Redis",
+        "questionExample":  "请围绕 Redis 说明你的理解、实战经验和方案取舍。",
+        "title":  "Java后端工程师SCENARIO优秀回答示例 5",
+        "answerContent":  "优秀回答会先定义 Redis，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 Redis 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  16,
+        "questionId":  null,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "questionType":  "BEHAVIORAL",
+        "topic":  "JVM",
+        "questionExample":  "请围绕 JVM 说明你的理解、实战经验和方案取舍。",
+        "title":  "Java后端工程师BEHAVIORAL优秀回答示例 1",
+        "answerContent":  "优秀回答会先定义 JVM，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 JVM 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  17,
+        "questionId":  null,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "questionType":  "BEHAVIORAL",
+        "topic":  "并发",
+        "questionExample":  "请围绕 并发 说明你的理解、实战经验和方案取舍。",
+        "title":  "Java后端工程师BEHAVIORAL优秀回答示例 2",
+        "answerContent":  "优秀回答会先定义 并发，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 并发 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  18,
+        "questionId":  null,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "questionType":  "BEHAVIORAL",
+        "topic":  "Spring",
+        "questionExample":  "请围绕 Spring 说明你的理解、实战经验和方案取舍。",
+        "title":  "Java后端工程师BEHAVIORAL优秀回答示例 3",
+        "answerContent":  "优秀回答会先定义 Spring，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 Spring 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  19,
+        "questionId":  null,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "questionType":  "BEHAVIORAL",
+        "topic":  "MySQL",
+        "questionExample":  "请围绕 MySQL 说明你的理解、实战经验和方案取舍。",
+        "title":  "Java后端工程师BEHAVIORAL优秀回答示例 4",
+        "answerContent":  "优秀回答会先定义 MySQL，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 MySQL 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  20,
+        "questionId":  null,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "questionType":  "BEHAVIORAL",
+        "topic":  "Redis",
+        "questionExample":  "请围绕 Redis 说明你的理解、实战经验和方案取舍。",
+        "title":  "Java后端工程师BEHAVIORAL优秀回答示例 5",
+        "answerContent":  "优秀回答会先定义 Redis，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 Redis 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  21,
+        "questionId":  null,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "questionType":  "TECHNICAL",
+        "topic":  "JavaScript",
+        "questionExample":  "请围绕 JavaScript 说明你的理解、实战经验和方案取舍。",
+        "title":  "Web前端工程师TECHNICAL优秀回答示例 1",
+        "answerContent":  "优秀回答会先定义 JavaScript，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 JavaScript 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  22,
+        "questionId":  null,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "questionType":  "TECHNICAL",
+        "topic":  "TypeScript",
+        "questionExample":  "请围绕 TypeScript 说明你的理解、实战经验和方案取舍。",
+        "title":  "Web前端工程师TECHNICAL优秀回答示例 2",
+        "answerContent":  "优秀回答会先定义 TypeScript，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 TypeScript 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  23,
+        "questionId":  null,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "questionType":  "TECHNICAL",
+        "topic":  "Vue / React",
+        "questionExample":  "请围绕 Vue / React 说明你的理解、实战经验和方案取舍。",
+        "title":  "Web前端工程师TECHNICAL优秀回答示例 3",
+        "answerContent":  "优秀回答会先定义 Vue / React，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 Vue / React 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  24,
+        "questionId":  null,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "questionType":  "TECHNICAL",
+        "topic":  "浏览器与性能",
+        "questionExample":  "请围绕 浏览器与性能 说明你的理解、实战经验和方案取舍。",
+        "title":  "Web前端工程师TECHNICAL优秀回答示例 4",
+        "answerContent":  "优秀回答会先定义 浏览器与性能，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 浏览器与性能 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  25,
+        "questionId":  null,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "questionType":  "TECHNICAL",
+        "topic":  "工程化",
+        "questionExample":  "请围绕 工程化 说明你的理解、实战经验和方案取舍。",
+        "title":  "Web前端工程师TECHNICAL优秀回答示例 5",
+        "answerContent":  "优秀回答会先定义 工程化，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 工程化 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  26,
+        "questionId":  null,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "questionType":  "PROJECT",
+        "topic":  "JavaScript",
+        "questionExample":  "请围绕 JavaScript 说明你的理解、实战经验和方案取舍。",
+        "title":  "Web前端工程师PROJECT优秀回答示例 1",
+        "answerContent":  "优秀回答会先定义 JavaScript，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 JavaScript 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  27,
+        "questionId":  null,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "questionType":  "PROJECT",
+        "topic":  "TypeScript",
+        "questionExample":  "请围绕 TypeScript 说明你的理解、实战经验和方案取舍。",
+        "title":  "Web前端工程师PROJECT优秀回答示例 2",
+        "answerContent":  "优秀回答会先定义 TypeScript，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 TypeScript 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  28,
+        "questionId":  null,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "questionType":  "PROJECT",
+        "topic":  "Vue / React",
+        "questionExample":  "请围绕 Vue / React 说明你的理解、实战经验和方案取舍。",
+        "title":  "Web前端工程师PROJECT优秀回答示例 3",
+        "answerContent":  "优秀回答会先定义 Vue / React，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 Vue / React 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  29,
+        "questionId":  null,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "questionType":  "PROJECT",
+        "topic":  "浏览器与性能",
+        "questionExample":  "请围绕 浏览器与性能 说明你的理解、实战经验和方案取舍。",
+        "title":  "Web前端工程师PROJECT优秀回答示例 4",
+        "answerContent":  "优秀回答会先定义 浏览器与性能，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 浏览器与性能 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  30,
+        "questionId":  null,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "questionType":  "PROJECT",
+        "topic":  "工程化",
+        "questionExample":  "请围绕 工程化 说明你的理解、实战经验和方案取舍。",
+        "title":  "Web前端工程师PROJECT优秀回答示例 5",
+        "answerContent":  "优秀回答会先定义 工程化，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 工程化 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  31,
+        "questionId":  null,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "questionType":  "SCENARIO",
+        "topic":  "JavaScript",
+        "questionExample":  "请围绕 JavaScript 说明你的理解、实战经验和方案取舍。",
+        "title":  "Web前端工程师SCENARIO优秀回答示例 1",
+        "answerContent":  "优秀回答会先定义 JavaScript，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 JavaScript 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  32,
+        "questionId":  null,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "questionType":  "SCENARIO",
+        "topic":  "TypeScript",
+        "questionExample":  "请围绕 TypeScript 说明你的理解、实战经验和方案取舍。",
+        "title":  "Web前端工程师SCENARIO优秀回答示例 2",
+        "answerContent":  "优秀回答会先定义 TypeScript，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 TypeScript 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  33,
+        "questionId":  null,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "questionType":  "SCENARIO",
+        "topic":  "Vue / React",
+        "questionExample":  "请围绕 Vue / React 说明你的理解、实战经验和方案取舍。",
+        "title":  "Web前端工程师SCENARIO优秀回答示例 3",
+        "answerContent":  "优秀回答会先定义 Vue / React，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 Vue / React 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  34,
+        "questionId":  null,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "questionType":  "SCENARIO",
+        "topic":  "浏览器与性能",
+        "questionExample":  "请围绕 浏览器与性能 说明你的理解、实战经验和方案取舍。",
+        "title":  "Web前端工程师SCENARIO优秀回答示例 4",
+        "answerContent":  "优秀回答会先定义 浏览器与性能，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 浏览器与性能 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  35,
+        "questionId":  null,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "questionType":  "SCENARIO",
+        "topic":  "工程化",
+        "questionExample":  "请围绕 工程化 说明你的理解、实战经验和方案取舍。",
+        "title":  "Web前端工程师SCENARIO优秀回答示例 5",
+        "answerContent":  "优秀回答会先定义 工程化，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 工程化 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  36,
+        "questionId":  null,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "questionType":  "BEHAVIORAL",
+        "topic":  "JavaScript",
+        "questionExample":  "请围绕 JavaScript 说明你的理解、实战经验和方案取舍。",
+        "title":  "Web前端工程师BEHAVIORAL优秀回答示例 1",
+        "answerContent":  "优秀回答会先定义 JavaScript，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 JavaScript 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  37,
+        "questionId":  null,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "questionType":  "BEHAVIORAL",
+        "topic":  "TypeScript",
+        "questionExample":  "请围绕 TypeScript 说明你的理解、实战经验和方案取舍。",
+        "title":  "Web前端工程师BEHAVIORAL优秀回答示例 2",
+        "answerContent":  "优秀回答会先定义 TypeScript，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 TypeScript 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  38,
+        "questionId":  null,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "questionType":  "BEHAVIORAL",
+        "topic":  "Vue / React",
+        "questionExample":  "请围绕 Vue / React 说明你的理解、实战经验和方案取舍。",
+        "title":  "Web前端工程师BEHAVIORAL优秀回答示例 3",
+        "answerContent":  "优秀回答会先定义 Vue / React，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 Vue / React 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  39,
+        "questionId":  null,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "questionType":  "BEHAVIORAL",
+        "topic":  "浏览器与性能",
+        "questionExample":  "请围绕 浏览器与性能 说明你的理解、实战经验和方案取舍。",
+        "title":  "Web前端工程师BEHAVIORAL优秀回答示例 4",
+        "answerContent":  "优秀回答会先定义 浏览器与性能，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 浏览器与性能 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  40,
+        "questionId":  null,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "questionType":  "BEHAVIORAL",
+        "topic":  "工程化",
+        "questionExample":  "请围绕 工程化 说明你的理解、实战经验和方案取舍。",
+        "title":  "Web前端工程师BEHAVIORAL优秀回答示例 5",
+        "answerContent":  "优秀回答会先定义 工程化，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 工程化 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  41,
+        "questionId":  null,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "questionType":  "TECHNICAL",
+        "topic":  "Python 语言特性",
+        "questionExample":  "请围绕 Python 语言特性 说明你的理解、实战经验和方案取舍。",
+        "title":  "Python开发工程师TECHNICAL优秀回答示例 1",
+        "answerContent":  "优秀回答会先定义 Python 语言特性，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 Python 语言特性 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  42,
+        "questionId":  null,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "questionType":  "TECHNICAL",
+        "topic":  "框架开发",
+        "questionExample":  "请围绕 框架开发 说明你的理解、实战经验和方案取舍。",
+        "title":  "Python开发工程师TECHNICAL优秀回答示例 2",
+        "answerContent":  "优秀回答会先定义 框架开发，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 框架开发 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  43,
+        "questionId":  null,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "questionType":  "TECHNICAL",
+        "topic":  "数据处理",
+        "questionExample":  "请围绕 数据处理 说明你的理解、实战经验和方案取舍。",
+        "title":  "Python开发工程师TECHNICAL优秀回答示例 3",
+        "answerContent":  "优秀回答会先定义 数据处理，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 数据处理 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  44,
+        "questionId":  null,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "questionType":  "TECHNICAL",
+        "topic":  "异步与任务调度",
+        "questionExample":  "请围绕 异步与任务调度 说明你的理解、实战经验和方案取舍。",
+        "title":  "Python开发工程师TECHNICAL优秀回答示例 4",
+        "answerContent":  "优秀回答会先定义 异步与任务调度，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 异步与任务调度 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  45,
+        "questionId":  null,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "questionType":  "TECHNICAL",
+        "topic":  "数据库操作",
+        "questionExample":  "请围绕 数据库操作 说明你的理解、实战经验和方案取舍。",
+        "title":  "Python开发工程师TECHNICAL优秀回答示例 5",
+        "answerContent":  "优秀回答会先定义 数据库操作，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 数据库操作 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  46,
+        "questionId":  null,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "questionType":  "PROJECT",
+        "topic":  "Python 语言特性",
+        "questionExample":  "请围绕 Python 语言特性 说明你的理解、实战经验和方案取舍。",
+        "title":  "Python开发工程师PROJECT优秀回答示例 1",
+        "answerContent":  "优秀回答会先定义 Python 语言特性，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 Python 语言特性 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  47,
+        "questionId":  null,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "questionType":  "PROJECT",
+        "topic":  "框架开发",
+        "questionExample":  "请围绕 框架开发 说明你的理解、实战经验和方案取舍。",
+        "title":  "Python开发工程师PROJECT优秀回答示例 2",
+        "answerContent":  "优秀回答会先定义 框架开发，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 框架开发 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  48,
+        "questionId":  null,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "questionType":  "PROJECT",
+        "topic":  "数据处理",
+        "questionExample":  "请围绕 数据处理 说明你的理解、实战经验和方案取舍。",
+        "title":  "Python开发工程师PROJECT优秀回答示例 3",
+        "answerContent":  "优秀回答会先定义 数据处理，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 数据处理 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  49,
+        "questionId":  null,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "questionType":  "PROJECT",
+        "topic":  "异步与任务调度",
+        "questionExample":  "请围绕 异步与任务调度 说明你的理解、实战经验和方案取舍。",
+        "title":  "Python开发工程师PROJECT优秀回答示例 4",
+        "answerContent":  "优秀回答会先定义 异步与任务调度，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 异步与任务调度 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  50,
+        "questionId":  null,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "questionType":  "PROJECT",
+        "topic":  "数据库操作",
+        "questionExample":  "请围绕 数据库操作 说明你的理解、实战经验和方案取舍。",
+        "title":  "Python开发工程师PROJECT优秀回答示例 5",
+        "answerContent":  "优秀回答会先定义 数据库操作，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 数据库操作 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  51,
+        "questionId":  null,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "questionType":  "SCENARIO",
+        "topic":  "Python 语言特性",
+        "questionExample":  "请围绕 Python 语言特性 说明你的理解、实战经验和方案取舍。",
+        "title":  "Python开发工程师SCENARIO优秀回答示例 1",
+        "answerContent":  "优秀回答会先定义 Python 语言特性，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 Python 语言特性 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  52,
+        "questionId":  null,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "questionType":  "SCENARIO",
+        "topic":  "框架开发",
+        "questionExample":  "请围绕 框架开发 说明你的理解、实战经验和方案取舍。",
+        "title":  "Python开发工程师SCENARIO优秀回答示例 2",
+        "answerContent":  "优秀回答会先定义 框架开发，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 框架开发 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  53,
+        "questionId":  null,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "questionType":  "SCENARIO",
+        "topic":  "数据处理",
+        "questionExample":  "请围绕 数据处理 说明你的理解、实战经验和方案取舍。",
+        "title":  "Python开发工程师SCENARIO优秀回答示例 3",
+        "answerContent":  "优秀回答会先定义 数据处理，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 数据处理 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  54,
+        "questionId":  null,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "questionType":  "SCENARIO",
+        "topic":  "异步与任务调度",
+        "questionExample":  "请围绕 异步与任务调度 说明你的理解、实战经验和方案取舍。",
+        "title":  "Python开发工程师SCENARIO优秀回答示例 4",
+        "answerContent":  "优秀回答会先定义 异步与任务调度，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 异步与任务调度 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  55,
+        "questionId":  null,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "questionType":  "SCENARIO",
+        "topic":  "数据库操作",
+        "questionExample":  "请围绕 数据库操作 说明你的理解、实战经验和方案取舍。",
+        "title":  "Python开发工程师SCENARIO优秀回答示例 5",
+        "answerContent":  "优秀回答会先定义 数据库操作，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 数据库操作 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  56,
+        "questionId":  null,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "questionType":  "BEHAVIORAL",
+        "topic":  "Python 语言特性",
+        "questionExample":  "请围绕 Python 语言特性 说明你的理解、实战经验和方案取舍。",
+        "title":  "Python开发工程师BEHAVIORAL优秀回答示例 1",
+        "answerContent":  "优秀回答会先定义 Python 语言特性，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 Python 语言特性 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  57,
+        "questionId":  null,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "questionType":  "BEHAVIORAL",
+        "topic":  "框架开发",
+        "questionExample":  "请围绕 框架开发 说明你的理解、实战经验和方案取舍。",
+        "title":  "Python开发工程师BEHAVIORAL优秀回答示例 2",
+        "answerContent":  "优秀回答会先定义 框架开发，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 框架开发 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  58,
+        "questionId":  null,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "questionType":  "BEHAVIORAL",
+        "topic":  "数据处理",
+        "questionExample":  "请围绕 数据处理 说明你的理解、实战经验和方案取舍。",
+        "title":  "Python开发工程师BEHAVIORAL优秀回答示例 3",
+        "answerContent":  "优秀回答会先定义 数据处理，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 数据处理 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  59,
+        "questionId":  null,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "questionType":  "BEHAVIORAL",
+        "topic":  "异步与任务调度",
+        "questionExample":  "请围绕 异步与任务调度 说明你的理解、实战经验和方案取舍。",
+        "title":  "Python开发工程师BEHAVIORAL优秀回答示例 4",
+        "answerContent":  "优秀回答会先定义 异步与任务调度，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 异步与任务调度 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  60,
+        "questionId":  null,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "questionType":  "BEHAVIORAL",
+        "topic":  "数据库操作",
+        "questionExample":  "请围绕 数据库操作 说明你的理解、实战经验和方案取舍。",
+        "title":  "Python开发工程师BEHAVIORAL优秀回答示例 5",
+        "answerContent":  "优秀回答会先定义 数据库操作，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 数据库操作 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  61,
+        "questionId":  null,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "questionType":  "TECHNICAL",
+        "topic":  "机器学习基础",
+        "questionExample":  "请围绕 机器学习基础 说明你的理解、实战经验和方案取舍。",
+        "title":  "人工智能算法工程师TECHNICAL优秀回答示例 1",
+        "answerContent":  "优秀回答会先定义 机器学习基础，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 机器学习基础 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  62,
+        "questionId":  null,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "questionType":  "TECHNICAL",
+        "topic":  "监督与无监督学习",
+        "questionExample":  "请围绕 监督与无监督学习 说明你的理解、实战经验和方案取舍。",
+        "title":  "人工智能算法工程师TECHNICAL优秀回答示例 2",
+        "answerContent":  "优秀回答会先定义 监督与无监督学习，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 监督与无监督学习 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  63,
+        "questionId":  null,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "questionType":  "TECHNICAL",
+        "topic":  "深度学习网络结构",
+        "questionExample":  "请围绕 深度学习网络结构 说明你的理解、实战经验和方案取舍。",
+        "title":  "人工智能算法工程师TECHNICAL优秀回答示例 3",
+        "answerContent":  "优秀回答会先定义 深度学习网络结构，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 深度学习网络结构 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  64,
+        "questionId":  null,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "questionType":  "TECHNICAL",
+        "topic":  "损失函数与评估指标",
+        "questionExample":  "请围绕 损失函数与评估指标 说明你的理解、实战经验和方案取舍。",
+        "title":  "人工智能算法工程师TECHNICAL优秀回答示例 4",
+        "answerContent":  "优秀回答会先定义 损失函数与评估指标，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 损失函数与评估指标 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  65,
+        "questionId":  null,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "questionType":  "TECHNICAL",
+        "topic":  "训练流程与调参",
+        "questionExample":  "请围绕 训练流程与调参 说明你的理解、实战经验和方案取舍。",
+        "title":  "人工智能算法工程师TECHNICAL优秀回答示例 5",
+        "answerContent":  "优秀回答会先定义 训练流程与调参，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 训练流程与调参 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  66,
+        "questionId":  null,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "questionType":  "PROJECT",
+        "topic":  "机器学习基础",
+        "questionExample":  "请围绕 机器学习基础 说明你的理解、实战经验和方案取舍。",
+        "title":  "人工智能算法工程师PROJECT优秀回答示例 1",
+        "answerContent":  "优秀回答会先定义 机器学习基础，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 机器学习基础 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  67,
+        "questionId":  null,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "questionType":  "PROJECT",
+        "topic":  "监督与无监督学习",
+        "questionExample":  "请围绕 监督与无监督学习 说明你的理解、实战经验和方案取舍。",
+        "title":  "人工智能算法工程师PROJECT优秀回答示例 2",
+        "answerContent":  "优秀回答会先定义 监督与无监督学习，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 监督与无监督学习 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  68,
+        "questionId":  null,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "questionType":  "PROJECT",
+        "topic":  "深度学习网络结构",
+        "questionExample":  "请围绕 深度学习网络结构 说明你的理解、实战经验和方案取舍。",
+        "title":  "人工智能算法工程师PROJECT优秀回答示例 3",
+        "answerContent":  "优秀回答会先定义 深度学习网络结构，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 深度学习网络结构 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  69,
+        "questionId":  null,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "questionType":  "PROJECT",
+        "topic":  "损失函数与评估指标",
+        "questionExample":  "请围绕 损失函数与评估指标 说明你的理解、实战经验和方案取舍。",
+        "title":  "人工智能算法工程师PROJECT优秀回答示例 4",
+        "answerContent":  "优秀回答会先定义 损失函数与评估指标，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 损失函数与评估指标 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  70,
+        "questionId":  null,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "questionType":  "PROJECT",
+        "topic":  "训练流程与调参",
+        "questionExample":  "请围绕 训练流程与调参 说明你的理解、实战经验和方案取舍。",
+        "title":  "人工智能算法工程师PROJECT优秀回答示例 5",
+        "answerContent":  "优秀回答会先定义 训练流程与调参，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 训练流程与调参 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  71,
+        "questionId":  null,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "questionType":  "SCENARIO",
+        "topic":  "机器学习基础",
+        "questionExample":  "请围绕 机器学习基础 说明你的理解、实战经验和方案取舍。",
+        "title":  "人工智能算法工程师SCENARIO优秀回答示例 1",
+        "answerContent":  "优秀回答会先定义 机器学习基础，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 机器学习基础 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  72,
+        "questionId":  null,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "questionType":  "SCENARIO",
+        "topic":  "监督与无监督学习",
+        "questionExample":  "请围绕 监督与无监督学习 说明你的理解、实战经验和方案取舍。",
+        "title":  "人工智能算法工程师SCENARIO优秀回答示例 2",
+        "answerContent":  "优秀回答会先定义 监督与无监督学习，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 监督与无监督学习 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  73,
+        "questionId":  null,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "questionType":  "SCENARIO",
+        "topic":  "深度学习网络结构",
+        "questionExample":  "请围绕 深度学习网络结构 说明你的理解、实战经验和方案取舍。",
+        "title":  "人工智能算法工程师SCENARIO优秀回答示例 3",
+        "answerContent":  "优秀回答会先定义 深度学习网络结构，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 深度学习网络结构 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  74,
+        "questionId":  null,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "questionType":  "SCENARIO",
+        "topic":  "损失函数与评估指标",
+        "questionExample":  "请围绕 损失函数与评估指标 说明你的理解、实战经验和方案取舍。",
+        "title":  "人工智能算法工程师SCENARIO优秀回答示例 4",
+        "answerContent":  "优秀回答会先定义 损失函数与评估指标，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 损失函数与评估指标 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  75,
+        "questionId":  null,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "questionType":  "SCENARIO",
+        "topic":  "训练流程与调参",
+        "questionExample":  "请围绕 训练流程与调参 说明你的理解、实战经验和方案取舍。",
+        "title":  "人工智能算法工程师SCENARIO优秀回答示例 5",
+        "answerContent":  "优秀回答会先定义 训练流程与调参，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 训练流程与调参 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  76,
+        "questionId":  null,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "questionType":  "BEHAVIORAL",
+        "topic":  "机器学习基础",
+        "questionExample":  "请围绕 机器学习基础 说明你的理解、实战经验和方案取舍。",
+        "title":  "人工智能算法工程师BEHAVIORAL优秀回答示例 1",
+        "answerContent":  "优秀回答会先定义 机器学习基础，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 机器学习基础 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  77,
+        "questionId":  null,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "questionType":  "BEHAVIORAL",
+        "topic":  "监督与无监督学习",
+        "questionExample":  "请围绕 监督与无监督学习 说明你的理解、实战经验和方案取舍。",
+        "title":  "人工智能算法工程师BEHAVIORAL优秀回答示例 2",
+        "answerContent":  "优秀回答会先定义 监督与无监督学习，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 监督与无监督学习 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  78,
+        "questionId":  null,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "questionType":  "BEHAVIORAL",
+        "topic":  "深度学习网络结构",
+        "questionExample":  "请围绕 深度学习网络结构 说明你的理解、实战经验和方案取舍。",
+        "title":  "人工智能算法工程师BEHAVIORAL优秀回答示例 3",
+        "answerContent":  "优秀回答会先定义 深度学习网络结构，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 深度学习网络结构 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  79,
+        "questionId":  null,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "questionType":  "BEHAVIORAL",
+        "topic":  "损失函数与评估指标",
+        "questionExample":  "请围绕 损失函数与评估指标 说明你的理解、实战经验和方案取舍。",
+        "title":  "人工智能算法工程师BEHAVIORAL优秀回答示例 4",
+        "answerContent":  "优秀回答会先定义 损失函数与评估指标，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 损失函数与评估指标 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    },
+    {
+        "id":  80,
+        "questionId":  null,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "questionType":  "BEHAVIORAL",
+        "topic":  "训练流程与调参",
+        "questionExample":  "请围绕 训练流程与调参 说明你的理解、实战经验和方案取舍。",
+        "title":  "人工智能算法工程师BEHAVIORAL优秀回答示例 5",
+        "answerContent":  "优秀回答会先定义 训练流程与调参，再说明项目中的使用场景、关键决策、结果指标和复盘优化，最后补充边界条件与风险控制。",
+        "answerLevel":  "GOOD",
+        "structureTemplate":  "背景 -\u003e 原理/目标 -\u003e 方案 -\u003e 结果 -\u003e 复盘",
+        "highlightPoints":  [
+                                "回答结构清晰，能够围绕 训练流程与调参 展开",
+                                "能结合真实项目或业务场景",
+                                "能主动说明风险、取舍和优化"
+                            ]
+    }
+]

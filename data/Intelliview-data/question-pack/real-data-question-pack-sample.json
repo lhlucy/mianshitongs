@@ -1,0 +1,77 @@
+[
+  {
+    "title": "Java后端工程师项目题：订单系统里如何保证库存扣减一致性",
+    "description": "结合真实项目场景，考察事务、并发控制、幂等与异常处理能力。",
+    "questionText": "请结合一个你做过的订单、预约或抢购类项目，说明你是如何设计库存扣减链路的。重点讲清楚事务边界、并发冲突处理、幂等策略、失败补偿，以及你最后如何验证方案有效。",
+    "answerText": "高质量回答应包含业务背景、核心约束、方案设计、关键取舍、线上指标与复盘结论。",
+    "difficulty": "HARD",
+    "categoryId": 7,
+    "questionType": "PROJECT",
+    "primaryJobRoleCode": "java_backend",
+    "skillDimensionSummary": "事务一致性、并发控制、系统设计、项目表达",
+    "keywords": ["库存扣减", "事务", "并发控制", "幂等", "补偿"],
+    "standardAnswerPoints": [
+      "明确说明业务场景和并发风险",
+      "解释事务边界和数据库更新策略",
+      "说明如何避免超卖和重复扣减",
+      "给出异常回滚或补偿方案",
+      "补充线上监控指标和复盘"
+    ],
+    "commonMistakes": [
+      "只说加锁，不解释锁粒度和副作用",
+      "只讲理论，不结合真实项目链路",
+      "忽略幂等和补偿",
+      "没有验证方案效果"
+    ],
+    "followUpPrompts": [
+      "如果数据库扛不住流量，你会怎么优化？",
+      "如果消息重复消费，怎么避免二次扣减？"
+    ],
+    "scoringPoints": [
+      "是否能说清一致性问题本质",
+      "是否有合理的技术取舍",
+      "是否能结合线上指标证明方案有效",
+      "表达是否结构化"
+    ],
+    "recommendedResources": [
+      "Spring Transaction 官方文档",
+      "MySQL InnoDB 锁机制文档",
+      "幂等设计实践文章"
+    ],
+    "tags": ["Java后端工程师", "PROJECT", "高并发", "数据库"],
+    "keyPoints": [
+      {
+        "key": "consistency",
+        "label": "一致性",
+        "weight": 0.3
+      },
+      {
+        "key": "idempotency",
+        "label": "幂等",
+        "weight": 0.2
+      },
+      {
+        "key": "concurrency",
+        "label": "并发控制",
+        "weight": 0.3
+      },
+      {
+        "key": "communication",
+        "label": "表达结构",
+        "weight": 0.2
+      }
+    ],
+    "relatedQuestionIds": [],
+    "metadata": {
+      "reviewStatus": "DRAFT",
+      "sourceTrace": "project_interview_recap",
+      "createdBy": "manual_curated"
+    },
+    "isForInterview": true,
+    "isForPractice": true,
+    "interviewFrequency": 9,
+    "sourceType": "PROJECT",
+    "isVisible": true,
+    "sortOrder": 0
+  }
+]

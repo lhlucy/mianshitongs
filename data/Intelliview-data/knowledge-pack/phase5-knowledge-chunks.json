@@ -1,0 +1,1586 @@
+﻿[
+    {
+        "id":  1,
+        "documentId":  1,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "chunkIndex":  1,
+        "content":  "【定义与重点】JVM 是 Java后端工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。",
+        "summary":  "JVM - 第 1 段",
+        "keywords":  [
+                         "Java后端工程师",
+                         "JVM",
+                         "ROLE_GUIDE"
+                     ],
+        "knowledgePoints":  [
+                                "JVM",
+                                "岗位知识说明",
+                                "Java后端工程师"
+                            ],
+        "tokenCount":  54,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  2,
+        "documentId":  1,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "chunkIndex":  2,
+        "content":  "【高分回答特征】回答 JVM 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。",
+        "summary":  "JVM - 第 2 段",
+        "keywords":  [
+                         "Java后端工程师",
+                         "JVM",
+                         "ROLE_GUIDE"
+                     ],
+        "knowledgePoints":  [
+                                "JVM",
+                                "岗位知识说明",
+                                "Java后端工程师"
+                            ],
+        "tokenCount":  50,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  3,
+        "documentId":  1,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "chunkIndex":  3,
+        "content":  "【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "JVM - 第 3 段",
+        "keywords":  [
+                         "Java后端工程师",
+                         "JVM",
+                         "ROLE_GUIDE"
+                     ],
+        "knowledgePoints":  [
+                                "JVM",
+                                "岗位知识说明",
+                                "Java后端工程师"
+                            ],
+        "tokenCount":  42,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  4,
+        "documentId":  2,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "chunkIndex":  1,
+        "content":  "【定义与重点】并发 是 Java后端工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。",
+        "summary":  "并发 - 第 1 段",
+        "keywords":  [
+                         "Java后端工程师",
+                         "并发",
+                         "TECH_NOTE"
+                     ],
+        "knowledgePoints":  [
+                                "并发",
+                                "技术点讲解文档",
+                                "Java后端工程师"
+                            ],
+        "tokenCount":  53,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  5,
+        "documentId":  2,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "chunkIndex":  2,
+        "content":  "【高分回答特征】回答 并发 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。",
+        "summary":  "并发 - 第 2 段",
+        "keywords":  [
+                         "Java后端工程师",
+                         "并发",
+                         "TECH_NOTE"
+                     ],
+        "knowledgePoints":  [
+                                "并发",
+                                "技术点讲解文档",
+                                "Java后端工程师"
+                            ],
+        "tokenCount":  49,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  6,
+        "documentId":  2,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "chunkIndex":  3,
+        "content":  "【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "并发 - 第 3 段",
+        "keywords":  [
+                         "Java后端工程师",
+                         "并发",
+                         "TECH_NOTE"
+                     ],
+        "knowledgePoints":  [
+                                "并发",
+                                "技术点讲解文档",
+                                "Java后端工程师"
+                            ],
+        "tokenCount":  42,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  7,
+        "documentId":  3,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "chunkIndex":  1,
+        "content":  "【定义与重点】Spring 是 Java后端工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。",
+        "summary":  "Spring - 第 1 段",
+        "keywords":  [
+                         "Java后端工程师",
+                         "Spring",
+                         "GOOD_ANSWER"
+                     ],
+        "knowledgePoints":  [
+                                "Spring",
+                                "优秀回答范例",
+                                "Java后端工程师"
+                            ],
+        "tokenCount":  57,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  8,
+        "documentId":  3,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "chunkIndex":  2,
+        "content":  "【高分回答特征】回答 Spring 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。",
+        "summary":  "Spring - 第 2 段",
+        "keywords":  [
+                         "Java后端工程师",
+                         "Spring",
+                         "GOOD_ANSWER"
+                     ],
+        "knowledgePoints":  [
+                                "Spring",
+                                "优秀回答范例",
+                                "Java后端工程师"
+                            ],
+        "tokenCount":  53,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  9,
+        "documentId":  3,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "chunkIndex":  3,
+        "content":  "【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "Spring - 第 3 段",
+        "keywords":  [
+                         "Java后端工程师",
+                         "Spring",
+                         "GOOD_ANSWER"
+                     ],
+        "knowledgePoints":  [
+                                "Spring",
+                                "优秀回答范例",
+                                "Java后端工程师"
+                            ],
+        "tokenCount":  42,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  10,
+        "documentId":  4,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "chunkIndex":  1,
+        "content":  "【定义与重点】MySQL 是 Java后端工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。",
+        "summary":  "MySQL - 第 1 段",
+        "keywords":  [
+                         "Java后端工程师",
+                         "MySQL",
+                         "BAD_ANSWER"
+                     ],
+        "knowledgePoints":  [
+                                "MySQL",
+                                "常见错误示例",
+                                "Java后端工程师"
+                            ],
+        "tokenCount":  56,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  11,
+        "documentId":  4,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "chunkIndex":  2,
+        "content":  "【高分回答特征】回答 MySQL 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。",
+        "summary":  "MySQL - 第 2 段",
+        "keywords":  [
+                         "Java后端工程师",
+                         "MySQL",
+                         "BAD_ANSWER"
+                     ],
+        "knowledgePoints":  [
+                                "MySQL",
+                                "常见错误示例",
+                                "Java后端工程师"
+                            ],
+        "tokenCount":  52,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  12,
+        "documentId":  4,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "chunkIndex":  3,
+        "content":  "【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "MySQL - 第 3 段",
+        "keywords":  [
+                         "Java后端工程师",
+                         "MySQL",
+                         "BAD_ANSWER"
+                     ],
+        "knowledgePoints":  [
+                                "MySQL",
+                                "常见错误示例",
+                                "Java后端工程师"
+                            ],
+        "tokenCount":  42,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  13,
+        "documentId":  5,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "chunkIndex":  1,
+        "content":  "【定义与重点】Redis 是 Java后端工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。",
+        "summary":  "Redis - 第 1 段",
+        "keywords":  [
+                         "Java后端工程师",
+                         "Redis",
+                         "SCORING_RULE"
+                     ],
+        "knowledgePoints":  [
+                                "Redis",
+                                "面试官评分规则",
+                                "Java后端工程师"
+                            ],
+        "tokenCount":  56,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  14,
+        "documentId":  5,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "chunkIndex":  2,
+        "content":  "【高分回答特征】回答 Redis 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。",
+        "summary":  "Redis - 第 2 段",
+        "keywords":  [
+                         "Java后端工程师",
+                         "Redis",
+                         "SCORING_RULE"
+                     ],
+        "knowledgePoints":  [
+                                "Redis",
+                                "面试官评分规则",
+                                "Java后端工程师"
+                            ],
+        "tokenCount":  52,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  15,
+        "documentId":  5,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "chunkIndex":  3,
+        "content":  "【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "Redis - 第 3 段",
+        "keywords":  [
+                         "Java后端工程师",
+                         "Redis",
+                         "SCORING_RULE"
+                     ],
+        "knowledgePoints":  [
+                                "Redis",
+                                "面试官评分规则",
+                                "Java后端工程师"
+                            ],
+        "tokenCount":  42,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  16,
+        "documentId":  6,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "chunkIndex":  1,
+        "content":  "【定义与重点】微服务 是 Java后端工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。",
+        "summary":  "微服务 - 第 1 段",
+        "keywords":  [
+                         "Java后端工程师",
+                         "微服务",
+                         "FOLLOW_UP"
+                     ],
+        "knowledgePoints":  [
+                                "微服务",
+                                "追问参考语料",
+                                "Java后端工程师"
+                            ],
+        "tokenCount":  54,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  17,
+        "documentId":  6,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "chunkIndex":  2,
+        "content":  "【高分回答特征】回答 微服务 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。",
+        "summary":  "微服务 - 第 2 段",
+        "keywords":  [
+                         "Java后端工程师",
+                         "微服务",
+                         "FOLLOW_UP"
+                     ],
+        "knowledgePoints":  [
+                                "微服务",
+                                "追问参考语料",
+                                "Java后端工程师"
+                            ],
+        "tokenCount":  50,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  18,
+        "documentId":  6,
+        "jobRoleId":  1,
+        "jobRoleCode":  "java_backend",
+        "chunkIndex":  3,
+        "content":  "【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "微服务 - 第 3 段",
+        "keywords":  [
+                         "Java后端工程师",
+                         "微服务",
+                         "FOLLOW_UP"
+                     ],
+        "knowledgePoints":  [
+                                "微服务",
+                                "追问参考语料",
+                                "Java后端工程师"
+                            ],
+        "tokenCount":  42,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  19,
+        "documentId":  7,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "chunkIndex":  1,
+        "content":  "【定义与重点】JavaScript 是 Web前端工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。",
+        "summary":  "JavaScript - 第 1 段",
+        "keywords":  [
+                         "Web前端工程师",
+                         "JavaScript",
+                         "ROLE_GUIDE"
+                     ],
+        "knowledgePoints":  [
+                                "JavaScript",
+                                "岗位知识说明",
+                                "Web前端工程师"
+                            ],
+        "tokenCount":  60,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  20,
+        "documentId":  7,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "chunkIndex":  2,
+        "content":  "【高分回答特征】回答 JavaScript 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。",
+        "summary":  "JavaScript - 第 2 段",
+        "keywords":  [
+                         "Web前端工程师",
+                         "JavaScript",
+                         "ROLE_GUIDE"
+                     ],
+        "knowledgePoints":  [
+                                "JavaScript",
+                                "岗位知识说明",
+                                "Web前端工程师"
+                            ],
+        "tokenCount":  57,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  21,
+        "documentId":  7,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "chunkIndex":  3,
+        "content":  "【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "JavaScript - 第 3 段",
+        "keywords":  [
+                         "Web前端工程师",
+                         "JavaScript",
+                         "ROLE_GUIDE"
+                     ],
+        "knowledgePoints":  [
+                                "JavaScript",
+                                "岗位知识说明",
+                                "Web前端工程师"
+                            ],
+        "tokenCount":  42,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  22,
+        "documentId":  8,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "chunkIndex":  1,
+        "content":  "【定义与重点】TypeScript 是 Web前端工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。",
+        "summary":  "TypeScript - 第 1 段",
+        "keywords":  [
+                         "Web前端工程师",
+                         "TypeScript",
+                         "TECH_NOTE"
+                     ],
+        "knowledgePoints":  [
+                                "TypeScript",
+                                "技术点讲解文档",
+                                "Web前端工程师"
+                            ],
+        "tokenCount":  60,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  23,
+        "documentId":  8,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "chunkIndex":  2,
+        "content":  "【高分回答特征】回答 TypeScript 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。",
+        "summary":  "TypeScript - 第 2 段",
+        "keywords":  [
+                         "Web前端工程师",
+                         "TypeScript",
+                         "TECH_NOTE"
+                     ],
+        "knowledgePoints":  [
+                                "TypeScript",
+                                "技术点讲解文档",
+                                "Web前端工程师"
+                            ],
+        "tokenCount":  57,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  24,
+        "documentId":  8,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "chunkIndex":  3,
+        "content":  "【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "TypeScript - 第 3 段",
+        "keywords":  [
+                         "Web前端工程师",
+                         "TypeScript",
+                         "TECH_NOTE"
+                     ],
+        "knowledgePoints":  [
+                                "TypeScript",
+                                "技术点讲解文档",
+                                "Web前端工程师"
+                            ],
+        "tokenCount":  42,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  25,
+        "documentId":  9,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "chunkIndex":  1,
+        "content":  "【定义与重点】Vue / React 是 Web前端工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。",
+        "summary":  "Vue / React - 第 1 段",
+        "keywords":  [
+                         "Web前端工程师",
+                         "Vue / React",
+                         "GOOD_ANSWER"
+                     ],
+        "knowledgePoints":  [
+                                "Vue / React",
+                                "优秀回答范例",
+                                "Web前端工程师"
+                            ],
+        "tokenCount":  61,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  26,
+        "documentId":  9,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "chunkIndex":  2,
+        "content":  "【高分回答特征】回答 Vue / React 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。",
+        "summary":  "Vue / React - 第 2 段",
+        "keywords":  [
+                         "Web前端工程师",
+                         "Vue / React",
+                         "GOOD_ANSWER"
+                     ],
+        "knowledgePoints":  [
+                                "Vue / React",
+                                "优秀回答范例",
+                                "Web前端工程师"
+                            ],
+        "tokenCount":  58,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  27,
+        "documentId":  9,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "chunkIndex":  3,
+        "content":  "【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "Vue / React - 第 3 段",
+        "keywords":  [
+                         "Web前端工程师",
+                         "Vue / React",
+                         "GOOD_ANSWER"
+                     ],
+        "knowledgePoints":  [
+                                "Vue / React",
+                                "优秀回答范例",
+                                "Web前端工程师"
+                            ],
+        "tokenCount":  42,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  28,
+        "documentId":  10,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "chunkIndex":  1,
+        "content":  "【定义与重点】浏览器与性能 是 Web前端工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。",
+        "summary":  "浏览器与性能 - 第 1 段",
+        "keywords":  [
+                         "Web前端工程师",
+                         "浏览器与性能",
+                         "BAD_ANSWER"
+                     ],
+        "knowledgePoints":  [
+                                "浏览器与性能",
+                                "常见错误示例",
+                                "Web前端工程师"
+                            ],
+        "tokenCount":  56,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  29,
+        "documentId":  10,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "chunkIndex":  2,
+        "content":  "【高分回答特征】回答 浏览器与性能 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。",
+        "summary":  "浏览器与性能 - 第 2 段",
+        "keywords":  [
+                         "Web前端工程师",
+                         "浏览器与性能",
+                         "BAD_ANSWER"
+                     ],
+        "knowledgePoints":  [
+                                "浏览器与性能",
+                                "常见错误示例",
+                                "Web前端工程师"
+                            ],
+        "tokenCount":  53,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  30,
+        "documentId":  10,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "chunkIndex":  3,
+        "content":  "【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "浏览器与性能 - 第 3 段",
+        "keywords":  [
+                         "Web前端工程师",
+                         "浏览器与性能",
+                         "BAD_ANSWER"
+                     ],
+        "knowledgePoints":  [
+                                "浏览器与性能",
+                                "常见错误示例",
+                                "Web前端工程师"
+                            ],
+        "tokenCount":  42,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  31,
+        "documentId":  11,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "chunkIndex":  1,
+        "content":  "【定义与重点】工程化 是 Web前端工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。",
+        "summary":  "工程化 - 第 1 段",
+        "keywords":  [
+                         "Web前端工程师",
+                         "工程化",
+                         "SCORING_RULE"
+                     ],
+        "knowledgePoints":  [
+                                "工程化",
+                                "面试官评分规则",
+                                "Web前端工程师"
+                            ],
+        "tokenCount":  53,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  32,
+        "documentId":  11,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "chunkIndex":  2,
+        "content":  "【高分回答特征】回答 工程化 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。",
+        "summary":  "工程化 - 第 2 段",
+        "keywords":  [
+                         "Web前端工程师",
+                         "工程化",
+                         "SCORING_RULE"
+                     ],
+        "knowledgePoints":  [
+                                "工程化",
+                                "面试官评分规则",
+                                "Web前端工程师"
+                            ],
+        "tokenCount":  50,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  33,
+        "documentId":  11,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "chunkIndex":  3,
+        "content":  "【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "工程化 - 第 3 段",
+        "keywords":  [
+                         "Web前端工程师",
+                         "工程化",
+                         "SCORING_RULE"
+                     ],
+        "knowledgePoints":  [
+                                "工程化",
+                                "面试官评分规则",
+                                "Web前端工程师"
+                            ],
+        "tokenCount":  42,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  34,
+        "documentId":  12,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "chunkIndex":  1,
+        "content":  "【定义与重点】安全 是 Web前端工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。",
+        "summary":  "安全 - 第 1 段",
+        "keywords":  [
+                         "Web前端工程师",
+                         "安全",
+                         "FOLLOW_UP"
+                     ],
+        "knowledgePoints":  [
+                                "安全",
+                                "追问参考语料",
+                                "Web前端工程师"
+                            ],
+        "tokenCount":  52,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  35,
+        "documentId":  12,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "chunkIndex":  2,
+        "content":  "【高分回答特征】回答 安全 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。",
+        "summary":  "安全 - 第 2 段",
+        "keywords":  [
+                         "Web前端工程师",
+                         "安全",
+                         "FOLLOW_UP"
+                     ],
+        "knowledgePoints":  [
+                                "安全",
+                                "追问参考语料",
+                                "Web前端工程师"
+                            ],
+        "tokenCount":  49,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  36,
+        "documentId":  12,
+        "jobRoleId":  2,
+        "jobRoleCode":  "frontend",
+        "chunkIndex":  3,
+        "content":  "【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "安全 - 第 3 段",
+        "keywords":  [
+                         "Web前端工程师",
+                         "安全",
+                         "FOLLOW_UP"
+                     ],
+        "knowledgePoints":  [
+                                "安全",
+                                "追问参考语料",
+                                "Web前端工程师"
+                            ],
+        "tokenCount":  42,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  37,
+        "documentId":  13,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "chunkIndex":  1,
+        "content":  "【定义与重点】Python 语言特性 是 Python开发工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。",
+        "summary":  "Python 语言特性 - 第 1 段",
+        "keywords":  [
+                         "Python开发工程师",
+                         "Python 语言特性",
+                         "ROLE_GUIDE"
+                     ],
+        "knowledgePoints":  [
+                                "Python 语言特性",
+                                "岗位知识说明",
+                                "Python开发工程师"
+                            ],
+        "tokenCount":  64,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  38,
+        "documentId":  13,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "chunkIndex":  2,
+        "content":  "【高分回答特征】回答 Python 语言特性 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。",
+        "summary":  "Python 语言特性 - 第 2 段",
+        "keywords":  [
+                         "Python开发工程师",
+                         "Python 语言特性",
+                         "ROLE_GUIDE"
+                     ],
+        "knowledgePoints":  [
+                                "Python 语言特性",
+                                "岗位知识说明",
+                                "Python开发工程师"
+                            ],
+        "tokenCount":  58,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  39,
+        "documentId":  13,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "chunkIndex":  3,
+        "content":  "【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "Python 语言特性 - 第 3 段",
+        "keywords":  [
+                         "Python开发工程师",
+                         "Python 语言特性",
+                         "ROLE_GUIDE"
+                     ],
+        "knowledgePoints":  [
+                                "Python 语言特性",
+                                "岗位知识说明",
+                                "Python开发工程师"
+                            ],
+        "tokenCount":  42,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  40,
+        "documentId":  14,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "chunkIndex":  1,
+        "content":  "【定义与重点】框架开发 是 Python开发工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。",
+        "summary":  "框架开发 - 第 1 段",
+        "keywords":  [
+                         "Python开发工程师",
+                         "框架开发",
+                         "TECH_NOTE"
+                     ],
+        "knowledgePoints":  [
+                                "框架开发",
+                                "技术点讲解文档",
+                                "Python开发工程师"
+                            ],
+        "tokenCount":  57,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  41,
+        "documentId":  14,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "chunkIndex":  2,
+        "content":  "【高分回答特征】回答 框架开发 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。",
+        "summary":  "框架开发 - 第 2 段",
+        "keywords":  [
+                         "Python开发工程师",
+                         "框架开发",
+                         "TECH_NOTE"
+                     ],
+        "knowledgePoints":  [
+                                "框架开发",
+                                "技术点讲解文档",
+                                "Python开发工程师"
+                            ],
+        "tokenCount":  51,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  42,
+        "documentId":  14,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "chunkIndex":  3,
+        "content":  "【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "框架开发 - 第 3 段",
+        "keywords":  [
+                         "Python开发工程师",
+                         "框架开发",
+                         "TECH_NOTE"
+                     ],
+        "knowledgePoints":  [
+                                "框架开发",
+                                "技术点讲解文档",
+                                "Python开发工程师"
+                            ],
+        "tokenCount":  42,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  43,
+        "documentId":  15,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "chunkIndex":  1,
+        "content":  "【定义与重点】数据处理 是 Python开发工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。",
+        "summary":  "数据处理 - 第 1 段",
+        "keywords":  [
+                         "Python开发工程师",
+                         "数据处理",
+                         "GOOD_ANSWER"
+                     ],
+        "knowledgePoints":  [
+                                "数据处理",
+                                "优秀回答范例",
+                                "Python开发工程师"
+                            ],
+        "tokenCount":  57,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  44,
+        "documentId":  15,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "chunkIndex":  2,
+        "content":  "【高分回答特征】回答 数据处理 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。",
+        "summary":  "数据处理 - 第 2 段",
+        "keywords":  [
+                         "Python开发工程师",
+                         "数据处理",
+                         "GOOD_ANSWER"
+                     ],
+        "knowledgePoints":  [
+                                "数据处理",
+                                "优秀回答范例",
+                                "Python开发工程师"
+                            ],
+        "tokenCount":  51,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  45,
+        "documentId":  15,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "chunkIndex":  3,
+        "content":  "【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "数据处理 - 第 3 段",
+        "keywords":  [
+                         "Python开发工程师",
+                         "数据处理",
+                         "GOOD_ANSWER"
+                     ],
+        "knowledgePoints":  [
+                                "数据处理",
+                                "优秀回答范例",
+                                "Python开发工程师"
+                            ],
+        "tokenCount":  42,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  46,
+        "documentId":  16,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "chunkIndex":  1,
+        "content":  "【定义与重点】异步与任务调度 是 Python开发工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。",
+        "summary":  "异步与任务调度 - 第 1 段",
+        "keywords":  [
+                         "Python开发工程师",
+                         "异步与任务调度",
+                         "BAD_ANSWER"
+                     ],
+        "knowledgePoints":  [
+                                "异步与任务调度",
+                                "常见错误示例",
+                                "Python开发工程师"
+                            ],
+        "tokenCount":  60,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  47,
+        "documentId":  16,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "chunkIndex":  2,
+        "content":  "【高分回答特征】回答 异步与任务调度 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。",
+        "summary":  "异步与任务调度 - 第 2 段",
+        "keywords":  [
+                         "Python开发工程师",
+                         "异步与任务调度",
+                         "BAD_ANSWER"
+                     ],
+        "knowledgePoints":  [
+                                "异步与任务调度",
+                                "常见错误示例",
+                                "Python开发工程师"
+                            ],
+        "tokenCount":  54,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  48,
+        "documentId":  16,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "chunkIndex":  3,
+        "content":  "【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "异步与任务调度 - 第 3 段",
+        "keywords":  [
+                         "Python开发工程师",
+                         "异步与任务调度",
+                         "BAD_ANSWER"
+                     ],
+        "knowledgePoints":  [
+                                "异步与任务调度",
+                                "常见错误示例",
+                                "Python开发工程师"
+                            ],
+        "tokenCount":  42,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  49,
+        "documentId":  17,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "chunkIndex":  1,
+        "content":  "【定义与重点】数据库操作 是 Python开发工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。",
+        "summary":  "数据库操作 - 第 1 段",
+        "keywords":  [
+                         "Python开发工程师",
+                         "数据库操作",
+                         "SCORING_RULE"
+                     ],
+        "knowledgePoints":  [
+                                "数据库操作",
+                                "面试官评分规则",
+                                "Python开发工程师"
+                            ],
+        "tokenCount":  58,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  50,
+        "documentId":  17,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "chunkIndex":  2,
+        "content":  "【高分回答特征】回答 数据库操作 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。",
+        "summary":  "数据库操作 - 第 2 段",
+        "keywords":  [
+                         "Python开发工程师",
+                         "数据库操作",
+                         "SCORING_RULE"
+                     ],
+        "knowledgePoints":  [
+                                "数据库操作",
+                                "面试官评分规则",
+                                "Python开发工程师"
+                            ],
+        "tokenCount":  52,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  51,
+        "documentId":  17,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "chunkIndex":  3,
+        "content":  "【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "数据库操作 - 第 3 段",
+        "keywords":  [
+                         "Python开发工程师",
+                         "数据库操作",
+                         "SCORING_RULE"
+                     ],
+        "knowledgePoints":  [
+                                "数据库操作",
+                                "面试官评分规则",
+                                "Python开发工程师"
+                            ],
+        "tokenCount":  42,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  52,
+        "documentId":  18,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "chunkIndex":  1,
+        "content":  "【定义与重点】服务部署 是 Python开发工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。",
+        "summary":  "服务部署 - 第 1 段",
+        "keywords":  [
+                         "Python开发工程师",
+                         "服务部署",
+                         "FOLLOW_UP"
+                     ],
+        "knowledgePoints":  [
+                                "服务部署",
+                                "追问参考语料",
+                                "Python开发工程师"
+                            ],
+        "tokenCount":  57,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  53,
+        "documentId":  18,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "chunkIndex":  2,
+        "content":  "【高分回答特征】回答 服务部署 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。",
+        "summary":  "服务部署 - 第 2 段",
+        "keywords":  [
+                         "Python开发工程师",
+                         "服务部署",
+                         "FOLLOW_UP"
+                     ],
+        "knowledgePoints":  [
+                                "服务部署",
+                                "追问参考语料",
+                                "Python开发工程师"
+                            ],
+        "tokenCount":  51,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  54,
+        "documentId":  18,
+        "jobRoleId":  3,
+        "jobRoleCode":  "python",
+        "chunkIndex":  3,
+        "content":  "【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "服务部署 - 第 3 段",
+        "keywords":  [
+                         "Python开发工程师",
+                         "服务部署",
+                         "FOLLOW_UP"
+                     ],
+        "knowledgePoints":  [
+                                "服务部署",
+                                "追问参考语料",
+                                "Python开发工程师"
+                            ],
+        "tokenCount":  42,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  55,
+        "documentId":  19,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "chunkIndex":  1,
+        "content":  "【定义与重点】机器学习基础 是 人工智能算法工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。",
+        "summary":  "机器学习基础 - 第 1 段",
+        "keywords":  [
+                         "人工智能算法工程师",
+                         "机器学习基础",
+                         "ROLE_GUIDE"
+                     ],
+        "knowledgePoints":  [
+                                "机器学习基础",
+                                "岗位知识说明",
+                                "人工智能算法工程师"
+                            ],
+        "tokenCount":  57,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  56,
+        "documentId":  19,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "chunkIndex":  2,
+        "content":  "【高分回答特征】回答 机器学习基础 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。",
+        "summary":  "机器学习基础 - 第 2 段",
+        "keywords":  [
+                         "人工智能算法工程师",
+                         "机器学习基础",
+                         "ROLE_GUIDE"
+                     ],
+        "knowledgePoints":  [
+                                "机器学习基础",
+                                "岗位知识说明",
+                                "人工智能算法工程师"
+                            ],
+        "tokenCount":  53,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  57,
+        "documentId":  19,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "chunkIndex":  3,
+        "content":  "【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "机器学习基础 - 第 3 段",
+        "keywords":  [
+                         "人工智能算法工程师",
+                         "机器学习基础",
+                         "ROLE_GUIDE"
+                     ],
+        "knowledgePoints":  [
+                                "机器学习基础",
+                                "岗位知识说明",
+                                "人工智能算法工程师"
+                            ],
+        "tokenCount":  42,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  58,
+        "documentId":  20,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "chunkIndex":  1,
+        "content":  "【定义与重点】监督与无监督学习 是 人工智能算法工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。",
+        "summary":  "监督与无监督学习 - 第 1 段",
+        "keywords":  [
+                         "人工智能算法工程师",
+                         "监督与无监督学习",
+                         "TECH_NOTE"
+                     ],
+        "knowledgePoints":  [
+                                "监督与无监督学习",
+                                "技术点讲解文档",
+                                "人工智能算法工程师"
+                            ],
+        "tokenCount":  59,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  59,
+        "documentId":  20,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "chunkIndex":  2,
+        "content":  "【高分回答特征】回答 监督与无监督学习 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。",
+        "summary":  "监督与无监督学习 - 第 2 段",
+        "keywords":  [
+                         "人工智能算法工程师",
+                         "监督与无监督学习",
+                         "TECH_NOTE"
+                     ],
+        "knowledgePoints":  [
+                                "监督与无监督学习",
+                                "技术点讲解文档",
+                                "人工智能算法工程师"
+                            ],
+        "tokenCount":  55,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  60,
+        "documentId":  20,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "chunkIndex":  3,
+        "content":  "【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "监督与无监督学习 - 第 3 段",
+        "keywords":  [
+                         "人工智能算法工程师",
+                         "监督与无监督学习",
+                         "TECH_NOTE"
+                     ],
+        "knowledgePoints":  [
+                                "监督与无监督学习",
+                                "技术点讲解文档",
+                                "人工智能算法工程师"
+                            ],
+        "tokenCount":  42,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  61,
+        "documentId":  21,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "chunkIndex":  1,
+        "content":  "【定义与重点】深度学习网络结构 是 人工智能算法工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。",
+        "summary":  "深度学习网络结构 - 第 1 段",
+        "keywords":  [
+                         "人工智能算法工程师",
+                         "深度学习网络结构",
+                         "GOOD_ANSWER"
+                     ],
+        "knowledgePoints":  [
+                                "深度学习网络结构",
+                                "优秀回答范例",
+                                "人工智能算法工程师"
+                            ],
+        "tokenCount":  59,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  62,
+        "documentId":  21,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "chunkIndex":  2,
+        "content":  "【高分回答特征】回答 深度学习网络结构 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。",
+        "summary":  "深度学习网络结构 - 第 2 段",
+        "keywords":  [
+                         "人工智能算法工程师",
+                         "深度学习网络结构",
+                         "GOOD_ANSWER"
+                     ],
+        "knowledgePoints":  [
+                                "深度学习网络结构",
+                                "优秀回答范例",
+                                "人工智能算法工程师"
+                            ],
+        "tokenCount":  55,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  63,
+        "documentId":  21,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "chunkIndex":  3,
+        "content":  "【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "深度学习网络结构 - 第 3 段",
+        "keywords":  [
+                         "人工智能算法工程师",
+                         "深度学习网络结构",
+                         "GOOD_ANSWER"
+                     ],
+        "knowledgePoints":  [
+                                "深度学习网络结构",
+                                "优秀回答范例",
+                                "人工智能算法工程师"
+                            ],
+        "tokenCount":  42,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  64,
+        "documentId":  22,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "chunkIndex":  1,
+        "content":  "【定义与重点】损失函数与评估指标 是 人工智能算法工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。",
+        "summary":  "损失函数与评估指标 - 第 1 段",
+        "keywords":  [
+                         "人工智能算法工程师",
+                         "损失函数与评估指标",
+                         "BAD_ANSWER"
+                     ],
+        "knowledgePoints":  [
+                                "损失函数与评估指标",
+                                "常见错误示例",
+                                "人工智能算法工程师"
+                            ],
+        "tokenCount":  60,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  65,
+        "documentId":  22,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "chunkIndex":  2,
+        "content":  "【高分回答特征】回答 损失函数与评估指标 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。",
+        "summary":  "损失函数与评估指标 - 第 2 段",
+        "keywords":  [
+                         "人工智能算法工程师",
+                         "损失函数与评估指标",
+                         "BAD_ANSWER"
+                     ],
+        "knowledgePoints":  [
+                                "损失函数与评估指标",
+                                "常见错误示例",
+                                "人工智能算法工程师"
+                            ],
+        "tokenCount":  56,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  66,
+        "documentId":  22,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "chunkIndex":  3,
+        "content":  "【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "损失函数与评估指标 - 第 3 段",
+        "keywords":  [
+                         "人工智能算法工程师",
+                         "损失函数与评估指标",
+                         "BAD_ANSWER"
+                     ],
+        "knowledgePoints":  [
+                                "损失函数与评估指标",
+                                "常见错误示例",
+                                "人工智能算法工程师"
+                            ],
+        "tokenCount":  42,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  67,
+        "documentId":  23,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "chunkIndex":  1,
+        "content":  "【定义与重点】训练流程与调参 是 人工智能算法工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。",
+        "summary":  "训练流程与调参 - 第 1 段",
+        "keywords":  [
+                         "人工智能算法工程师",
+                         "训练流程与调参",
+                         "SCORING_RULE"
+                     ],
+        "knowledgePoints":  [
+                                "训练流程与调参",
+                                "面试官评分规则",
+                                "人工智能算法工程师"
+                            ],
+        "tokenCount":  58,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  68,
+        "documentId":  23,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "chunkIndex":  2,
+        "content":  "【高分回答特征】回答 训练流程与调参 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。",
+        "summary":  "训练流程与调参 - 第 2 段",
+        "keywords":  [
+                         "人工智能算法工程师",
+                         "训练流程与调参",
+                         "SCORING_RULE"
+                     ],
+        "knowledgePoints":  [
+                                "训练流程与调参",
+                                "面试官评分规则",
+                                "人工智能算法工程师"
+                            ],
+        "tokenCount":  54,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  69,
+        "documentId":  23,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "chunkIndex":  3,
+        "content":  "【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "训练流程与调参 - 第 3 段",
+        "keywords":  [
+                         "人工智能算法工程师",
+                         "训练流程与调参",
+                         "SCORING_RULE"
+                     ],
+        "knowledgePoints":  [
+                                "训练流程与调参",
+                                "面试官评分规则",
+                                "人工智能算法工程师"
+                            ],
+        "tokenCount":  42,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  70,
+        "documentId":  24,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "chunkIndex":  1,
+        "content":  "【定义与重点】RAG、向量库、Embedding 是 人工智能算法工程师 岗位的高频考点，需要从概念、场景、风险和实践经验四个层面说明。",
+        "summary":  "RAG、向量库、Embedding - 第 1 段",
+        "keywords":  [
+                         "人工智能算法工程师",
+                         "RAG、向量库、Embedding",
+                         "FOLLOW_UP"
+                     ],
+        "knowledgePoints":  [
+                                "RAG、向量库、Embedding",
+                                "追问参考语料",
+                                "人工智能算法工程师"
+                            ],
+        "tokenCount":  68,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  71,
+        "documentId":  24,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "chunkIndex":  2,
+        "content":  "【高分回答特征】回答 RAG、向量库、Embedding 时，建议先交代核心概念，再说明适用场景、方案权衡、线上经验与复盘结论。",
+        "summary":  "RAG、向量库、Embedding - 第 2 段",
+        "keywords":  [
+                         "人工智能算法工程师",
+                         "RAG、向量库、Embedding",
+                         "FOLLOW_UP"
+                     ],
+        "knowledgePoints":  [
+                                "RAG、向量库、Embedding",
+                                "追问参考语料",
+                                "人工智能算法工程师"
+                            ],
+        "tokenCount":  64,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    },
+    {
+        "id":  72,
+        "documentId":  24,
+        "jobRoleId":  4,
+        "jobRoleCode":  "algorithm",
+        "chunkIndex":  3,
+        "content":  "【失分点】只背概念、不讲项目、不讲边界条件、无法解释为什么这样做，都会明显影响评分。",
+        "summary":  "RAG、向量库、Embedding - 第 3 段",
+        "keywords":  [
+                         "人工智能算法工程师",
+                         "RAG、向量库、Embedding",
+                         "FOLLOW_UP"
+                     ],
+        "knowledgePoints":  [
+                                "RAG、向量库、Embedding",
+                                "追问参考语料",
+                                "人工智能算法工程师"
+                            ],
+        "tokenCount":  42,
+        "embeddingStatus":  "PENDING",
+        "embeddingModel":  ""
+    }
+]
