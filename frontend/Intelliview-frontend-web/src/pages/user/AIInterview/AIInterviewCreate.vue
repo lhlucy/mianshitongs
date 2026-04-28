@@ -1,60 +1,110 @@
 <template>
   <div class="interview-create-page">
-    <aside class="app-sidebar">
-      <router-link to="/user" class="brand">
-        <span>AI</span>
-        <strong>数智面聘</strong>
+    <header class="studio-header">
+      <router-link to="/user" class="studio-brand" aria-label="数智面聘首页">
+        <span class="studio-brand-mark" aria-hidden="true">
+          <i></i>
+          <b></b>
+        </span>
+        <span class="studio-brand-copy">
+          <strong>数智面聘</strong>
+          <small>AI Interview Studio</small>
+        </span>
       </router-link>
 
-      <nav class="side-nav" aria-label="模拟面试导航">
-        <router-link v-for="item in navItems" :key="item.path" :to="item.path" :class="{ active: item.path === '/user/interview/ai/create' }">
+      <nav class="studio-nav" aria-label="模拟面试导航">
+        <router-link v-for="item in navItems" :key="item.path" :to="item.path">
           <el-icon><component :is="item.icon" /></el-icon>
-          {{ item.label }}
+          <span>{{ item.label }}</span>
         </router-link>
       </nav>
-    </aside>
+
+      <div class="studio-actions">
+        <router-link class="ghost-link" to="/user/history">查看复盘</router-link>
+        <button type="button" class="ink-link" @click="startInterview">
+          <el-icon><VideoPlay /></el-icon>
+          开始面试
+        </button>
+      </div>
+    </header>
 
     <main class="create-main">
-      <div class="create-shell">
-        <section class="create-hero">
-          <span class="eyebrow">AI INTERVIEW</span>
-          <h1>开始模拟面试</h1>
-          <p>选择岗位、技术栈和简历后，进入一场更贴近真实场景的岗位化模拟面试。</p>
+      <section class="create-hero" aria-labelledby="create-title">
+        <div class="hero-copy">
+          <span class="section-kicker">AI Mock Interview</span>
+          <h1 id="create-title">把面试准备，压缩成一场真实追问</h1>
+          <p>
+            选择岗位、技术栈和简历后，系统会生成一场岗位化模拟面试。这里强调当前任务、下一步动作和可复盘记录，减少无关装饰。
+          </p>
+        </div>
 
-          <div class="stage-preview">
-            <div class="stage-head">
-              <span></span>
-              <strong>{{ selectedRoleName }}</strong>
-            </div>
-            <div class="stage-dialog">
-              <i>AI</i>
-              <p>{{ previewQuestion }}</p>
-            </div>
-            <div class="stage-tags">
-              <span v-for="tech in form.techStacks.slice(0, 4)" :key="tech">{{ tech }}</span>
-              <span v-if="!form.techStacks.length">待选择技术栈</span>
-            </div>
+        <aside class="interview-orb" aria-label="模拟面试启动控件">
+          <button type="button" class="orb-trigger" @click="startInterview" aria-label="开始模拟面试">
+            <span class="orb-rings" aria-hidden="true">
+              <i></i>
+              <i></i>
+              <i></i>
+            </span>
+            <span class="orb-core">
+              <el-icon><VideoPlay /></el-icon>
+            </span>
+            <span class="orb-wave" aria-hidden="true">
+              <b v-for="bar in 12" :key="bar" :style="{ '--bar': bar }"></b>
+            </span>
+          </button>
+
+          <div class="orb-copy">
+            <span>{{ selectedRoleName }}</span>
+            <strong>{{ techSummary }}</strong>
+            <p>{{ previewQuestion }}</p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="setup-layout" aria-label="模拟面试配置">
+        <aside class="readiness-panel">
+          <div class="readiness-head">
+            <span>Readiness</span>
+            <strong>{{ readinessScore }}</strong>
           </div>
 
-          <div class="hero-metrics">
-            <article><strong>{{ roleBanks.length || 0 }}</strong><span>岗位方向</span></article>
-            <article><strong>{{ currentTechOptions.length }}</strong><span>可选技术</span></article>
-            <article><strong>{{ resumes.length }}</strong><span>已存简历</span></article>
+          <div class="readiness-meter" aria-hidden="true">
+            <i :style="{ width: `${readinessScore}%` }"></i>
           </div>
-        </section>
 
-        <section class="setup-card">
-          <div class="card-head">
+          <div class="signal-grid">
+            <article>
+              <strong>{{ roleBanks.length || 0 }}</strong>
+              <span>岗位方向</span>
+            </article>
+            <article>
+              <strong>{{ currentTechOptions.length }}</strong>
+              <span>可选技术</span>
+            </article>
+            <article>
+              <strong>{{ resumes.length }}</strong>
+              <span>已存简历</span>
+            </article>
+          </div>
+
+          <div class="interviewer-note">
+            <span>AI 追问预览</span>
+            <p>{{ previewQuestion }}</p>
+          </div>
+        </aside>
+
+        <section class="setup-panel" aria-labelledby="setup-title">
+          <div class="panel-head">
             <div>
-              <span>配置面试</span>
-              <h2>{{ selectedRoleName }}</h2>
+              <span>Interview Setup</span>
+              <h2 id="setup-title">配置本次面试</h2>
             </div>
-            <small>{{ techSummary }}</small>
+            <small>{{ selectedRoleName }}</small>
           </div>
 
-          <div class="field">
+          <div class="field-block">
             <strong>目标岗位</strong>
-            <div class="pill-row">
+            <div class="role-strip">
               <button
                 v-for="role in roleBanks"
                 :key="role.code"
@@ -67,17 +117,17 @@
             </div>
           </div>
 
-          <div class="field">
+          <div class="field-block">
             <strong>面试名称</strong>
             <el-input
               v-model="form.interviewName"
               maxlength="100"
               show-word-limit
-              placeholder="例如：字节前端一面模拟、Java 后端查漏补缺"
+              placeholder="例如：前端工程师二面模拟、Java 后端查漏补缺"
             />
           </div>
 
-          <div class="field">
+          <div class="field-block">
             <strong>技术选择</strong>
             <div class="tech-grid">
               <button
@@ -93,10 +143,10 @@
             </div>
           </div>
 
-          <div class="resume-row">
-            <div>
+          <section class="resume-section" aria-label="简历配置">
+            <div class="resume-copy">
               <strong>简历（可选）</strong>
-              <p>可上传新简历，也可选择个人中心已有简历</p>
+              <p>选择已有简历或上传新简历，AI 会结合经历进行追问与评估。</p>
             </div>
             <div class="resume-actions">
               <el-select v-model="selectedResumeId" clearable placeholder="选择已有简历" class="resume-select">
@@ -114,27 +164,42 @@
                 </el-button>
               </el-upload>
             </div>
-          </div>
+          </section>
 
           <div v-if="selectedResume" class="resume-preview">
-            <strong>{{ selectedResume.originalFileName }}</strong>
-            <p>{{ selectedResume.summary || '已选择简历，将用于面试评估。' }}</p>
             <div>
-              <span>岗位：{{ selectedResume.intentionJob || '-' }}</span>
-              <span>类型：{{ selectedResume.recruitmentType || '-' }}</span>
-              <span>城市：{{ selectedResume.intentionCity || '-' }}</span>
-              <span>薪资：{{ selectedResume.expectedSalary || '-' }}</span>
+              <strong>{{ selectedResume.originalFileName }}</strong>
+              <p>{{ selectedResume.summary || '已选择简历，将用于面试评估。' }}</p>
             </div>
+            <dl>
+              <div>
+                <dt>岗位</dt>
+                <dd>{{ selectedResume.intentionJob || '-' }}</dd>
+              </div>
+              <div>
+                <dt>类型</dt>
+                <dd>{{ selectedResume.recruitmentType || '-' }}</dd>
+              </div>
+              <div>
+                <dt>城市</dt>
+                <dd>{{ selectedResume.intentionCity || '-' }}</dd>
+              </div>
+              <div>
+                <dt>薪资</dt>
+                <dd>{{ selectedResume.expectedSalary || '-' }}</dd>
+              </div>
+            </dl>
           </div>
 
           <div class="start-row">
-            <el-button type="primary" class="start-btn" @click="startInterview">
+            <button type="button" class="primary-action" @click="startInterview">
               <el-icon><VideoPlay /></el-icon>
-              开始面试
-            </el-button>
+              开始一场真实节奏的模拟面试
+            </button>
+            <router-link class="secondary-action" to="/user/history">查看历史复盘</router-link>
           </div>
         </section>
-      </div>
+      </section>
     </main>
   </div>
 </template>
@@ -184,6 +249,14 @@ const selectedResume = computed(() => resumes.value.find((resume) => resume.id =
 const selectedRole = computed(() => roleBanks.value.find((item) => item.code === form.role))
 const selectedRoleName = computed(() => selectedRole.value?.name || '岗位化模拟面试')
 const techSummary = computed(() => form.techStacks.length ? `${form.techStacks.length} 项技术已选` : '请选择技术栈')
+const readinessScore = computed(() => {
+  let score = 24
+  if (form.role) score += 24
+  if (form.interviewName.trim()) score += 20
+  score += Math.min(24, form.techStacks.length * 8)
+  if (selectedResume.value) score += 8
+  return Math.min(100, score)
+})
 const previewQuestion = computed(() => {
   const focus = currentRoleConfig.value?.role?.interviewFocus || selectedRole.value?.interviewFocus || []
   if (focus.length) {
@@ -301,362 +374,582 @@ onMounted(async () => {
 <style scoped>
 .interview-create-page {
   min-height: 100vh;
-  background:
-    linear-gradient(135deg, rgba(255, 90, 42, 0.08) 0%, rgba(255, 255, 255, 0) 34%),
-    linear-gradient(180deg, #fff8f4 0%, #f7f8fb 52%, #ffffff 100%);
-  color: #242733;
+  --ink: #151712;
+  --ink-2: #30342b;
+  --muted: #6e7569;
+  --paper: #f4ecd9;
+  --paper-2: #fffaf0;
+  --line: rgba(21, 23, 18, 0.12);
+  --orange: #ff6b35;
+  --orange-dark: #cf4119;
+  --teal: #0e9f8f;
+  --green-soft: #d8efe4;
+  --panel: rgba(255, 252, 244, 0.86);
+  background: #f6eddb;
+  color: var(--ink);
 }
 
-.interview-create-page::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(255, 90, 42, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 90, 42, 0.06) 1px, transparent 1px);
-  background-size: 42px 42px;
-  mask-image: linear-gradient(90deg, transparent 0, #000 20%, #000 78%, transparent 100%);
+.studio-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  min-height: 64px;
+  padding: 10px clamp(18px, 4vw, 48px);
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto minmax(190px, 1fr);
+  align-items: center;
+  gap: 20px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 250, 240, 0.86);
+  backdrop-filter: blur(18px);
 }
 
-.app-sidebar {
-  position: fixed;
-  inset: 0 auto 0 0;
-  width: 200px;
-  border-right: 1px solid #edf0f5;
-  background: #ffffff;
-}
-
-.brand,
-.side-nav a {
+.studio-brand,
+.studio-nav a,
+.studio-actions a {
   text-decoration: none;
 }
 
-.brand {
-  height: 66px;
-  padding: 0 18px;
-  display: flex;
+.studio-brand {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  min-width: 0;
 }
 
-.brand span {
-  width: 30px;
-  height: 30px;
+.studio-brand-mark {
+  position: relative;
+  width: 40px;
+  height: 40px;
   display: grid;
   place-items: center;
-  border-radius: 7px;
-  background: #ff5a2a;
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 900;
-}
-
-.brand strong {
-  color: #252936;
-  font-size: 16px;
-  font-weight: 900;
-}
-
-.side-nav {
-  padding: 18px 12px;
-  display: grid;
-  gap: 8px;
-}
-
-.side-nav a {
-  height: 42px;
-  padding: 0 14px;
-  display: flex;
-  align-items: center;
-  gap: 11px;
+  border: 1px solid rgba(21, 23, 18, 0.18);
   border-radius: 8px;
-  color: #747d90;
-  font-size: 14px;
-  font-weight: 800;
+  background: var(--ink);
+  box-shadow: 6px 6px 0 var(--orange);
 }
 
-.side-nav a.active,
-.side-nav a.router-link-active {
-  color: #ff5a2a;
-  background: #fff1eb;
-}
-
-.create-main {
-  min-height: 100vh;
-  margin-left: 200px;
-  padding: 54px 36px;
-}
-
-.create-shell {
-  width: min(1180px, 100%);
-  min-height: calc(100vh - 108px);
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: minmax(320px, 0.92fr) minmax(520px, 1.08fr);
-  align-items: center;
-  gap: 34px;
-}
-
-.create-hero {
-  position: relative;
-  display: grid;
-  gap: 18px;
-}
-
-.eyebrow {
-  width: fit-content;
-  padding: 6px 10px;
-  border: 1px solid #ffd9ca;
+.studio-brand-mark i,
+.studio-brand-mark b {
+  position: absolute;
+  display: block;
   border-radius: 999px;
-  color: #ff5a2a;
-  background: rgba(255, 255, 255, 0.72);
-  font-size: 11px;
+  background: var(--paper-2);
+}
+
+.studio-brand-mark i {
+  width: 20px;
+  height: 4px;
+  transform: rotate(-35deg);
+}
+
+.studio-brand-mark b {
+  width: 4px;
+  height: 20px;
+  transform: rotate(-35deg);
+}
+
+.studio-brand-copy {
+  display: grid;
+  gap: 2px;
+}
+
+.studio-brand-copy strong {
+  color: var(--ink);
+  font-size: 17px;
   font-weight: 900;
   letter-spacing: 0;
 }
 
-.create-hero h1 {
-  color: #242733;
-  font-size: 42px;
-  line-height: 1.15;
-  font-weight: 900;
+.studio-brand-copy small {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-.create-hero p {
-  max-width: 460px;
-  color: #687286;
-  font-size: 15px;
-  line-height: 1.8;
-}
-
-.stage-preview {
-  width: min(440px, 100%);
-  margin-top: 8px;
-  padding: 18px;
-  display: grid;
-  gap: 14px;
-  border: 1px solid rgba(255, 151, 106, 0.34);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.82);
-  box-shadow: 0 22px 52px rgba(255, 90, 42, 0.14);
-  backdrop-filter: blur(14px);
-}
-
-.stage-head {
+.studio-nav {
+  min-width: max-content;
   display: flex;
+  justify-content: center;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+  gap: 8px;
 }
 
-.stage-head span {
-  width: 42px;
-  height: 8px;
+.studio-nav a {
+  min-height: 36px;
+  padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid transparent;
   border-radius: 999px;
-  background: #ff5a2a;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 850;
+  white-space: nowrap;
+  transition: color 0.22s ease, background 0.22s ease, border-color 0.22s ease;
 }
 
-.stage-head strong {
-  color: #242733;
+.studio-nav a:hover,
+.studio-nav a.router-link-active {
+  color: var(--orange-dark);
+  border-color: rgba(255, 107, 53, 0.26);
+  background: rgba(255, 107, 53, 0.1);
+}
+
+.studio-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+}
+
+.ghost-link,
+.ink-link {
+  min-height: 38px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 8px;
   font-size: 13px;
   font-weight: 900;
+  cursor: pointer;
 }
 
-.stage-dialog {
-  min-height: 96px;
-  padding: 14px;
+.ghost-link {
+  border: 1px solid rgba(21, 23, 18, 0.14);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.52);
+}
+
+.ink-link {
+  border: 1px solid var(--ink);
+  color: #ffffff;
+  background: var(--ink);
+  box-shadow: 4px 4px 0 var(--teal);
+}
+
+.create-main {
+  width: min(1180px, calc(100% - 36px));
+  margin: 0 auto;
+  padding: clamp(38px, 6vw, 74px) 0 76px;
+}
+
+.create-hero {
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr);
-  gap: 10px;
-  border-radius: 12px;
-  background: #fff5ef;
+  grid-template-columns: minmax(0, 1.05fr) minmax(330px, 0.74fr);
+  align-items: center;
+  gap: clamp(34px, 6vw, 82px);
 }
 
-.stage-dialog i {
-  width: 34px;
-  height: 34px;
+.hero-copy {
+  display: grid;
+  gap: 18px;
+}
+
+.section-kicker {
+  color: var(--orange-dark);
+  font-size: 12px;
+  font-weight: 950;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.hero-copy h1 {
+  max-width: 780px;
+  color: var(--ink);
+  font-size: clamp(42px, 7vw, 80px);
+  line-height: 0.98;
+  font-weight: 950;
+  letter-spacing: 0;
+}
+
+.hero-copy p {
+  max-width: 650px;
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.9;
+  font-weight: 650;
+}
+
+.interview-orb {
+  min-height: 450px;
+  padding: 28px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 24px;
+  border: 1px solid rgba(21, 23, 18, 0.14);
+  border-radius: 8px;
+  background: rgba(255, 250, 240, 0.58);
+  box-shadow: 18px 18px 0 rgba(21, 23, 18, 0.07);
+  overflow: hidden;
+}
+
+.orb-trigger {
+  position: relative;
+  width: min(250px, 70vw);
+  aspect-ratio: 1;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.orb-rings,
+.orb-rings i,
+.orb-core,
+.orb-wave {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.orb-rings i {
+  border: 1px solid rgba(21, 23, 18, 0.2);
+  transform: scale(calc(0.58 + var(--ring, 0) * 0.18));
+  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.32s ease;
+}
+
+.orb-rings i:nth-child(1) {
+  --ring: 0;
+}
+
+.orb-rings i:nth-child(2) {
+  --ring: 1;
+}
+
+.orb-rings i:nth-child(3) {
+  --ring: 2;
+}
+
+.orb-core {
+  inset: 29%;
   display: grid;
   place-items: center;
-  border-radius: 50%;
+  background: var(--ink);
   color: #ffffff;
-  background: #ff5a2a;
-  font-style: normal;
-  font-size: 12px;
-  font-weight: 900;
+  font-size: 38px;
+  box-shadow: 8px 8px 0 var(--orange);
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.28s ease;
 }
 
-.stage-dialog p {
-  max-width: none;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  color: #4a5362;
-  font-size: 13px;
-  line-height: 1.7;
-}
-
-.stage-tags,
-.hero-metrics {
+.orb-wave {
+  inset: 12%;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.stage-tags span {
-  padding: 5px 9px;
-  border-radius: 999px;
-  color: #ff5a2a;
-  background: #fff1eb;
-  font-size: 12px;
-  font-weight: 900;
-}
-
-.hero-metrics {
-  width: min(440px, 100%);
-  margin-top: 4px;
-}
-
-.hero-metrics article {
-  min-width: 118px;
-  padding: 12px 14px;
-  display: grid;
-  gap: 4px;
-  border: 1px solid rgba(255, 151, 106, 0.22);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.66);
-}
-
-.hero-metrics strong {
-  color: #242733;
-  font-size: 22px;
-  line-height: 1;
-}
-
-.hero-metrics span {
-  color: #8892a3;
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.setup-card {
-  position: relative;
-  width: 100%;
-  padding: 24px;
-  display: grid;
-  gap: 20px;
-  border: 1px solid rgba(232, 237, 245, 0.9);
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 24px 70px rgba(27, 36, 56, 0.09);
-}
-
-.card-head {
-  padding-bottom: 16px;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 18px;
-  border-bottom: 1px solid #edf0f5;
-}
-
-.card-head span,
-.card-head small {
-  color: #98a2b3;
-  font-size: 12px;
-  font-weight: 900;
-}
-
-.card-head h2 {
-  margin-top: 5px;
-  color: #242733;
-  font-size: 20px;
-  font-weight: 900;
-}
-
-.card-head small {
-  padding: 6px 10px;
-  border-radius: 999px;
-  color: #ff5a2a;
-  background: #fff1eb;
-  white-space: nowrap;
-}
-
-.field {
-  display: grid;
-  gap: 10px;
-}
-
-.field strong,
-.resume-row strong {
-  color: #252936;
-  font-size: 14px;
-  font-weight: 900;
-}
-
-.pill-row,
-.tech-grid {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.pill-row button,
-.tech-grid button {
-  border: 1px solid #e5e9f0;
-  color: #687286;
-  background: #ffffff;
-  cursor: pointer;
-  font-weight: 800;
-}
-
-.pill-row button {
-  height: 32px;
-  padding: 0 14px;
-  border-radius: 7px;
-  font-size: 13px;
-}
-
-.tech-grid button {
-  width: auto;
-  min-width: 0;
-  height: 32px;
-  padding: 0 10px;
-  display: inline-flex;
-  flex-direction: row;
   align-items: center;
   justify-content: center;
   gap: 5px;
-  border-radius: 7px;
+  transform: rotate(-16deg);
+  opacity: 0.86;
+}
+
+.orb-wave b {
+  width: 5px;
+  height: calc(14px + (var(--bar) % 6) * 8px);
+  border-radius: 999px;
+  background: var(--teal);
+  animation: wavePulse 1.6s ease-in-out infinite;
+  animation-delay: calc(var(--bar) * 55ms);
+}
+
+.orb-trigger:hover .orb-core,
+.orb-trigger:focus-visible .orb-core {
+  transform: scale(1.06);
+  box-shadow: 12px 12px 0 var(--teal);
+}
+
+.orb-trigger:hover .orb-rings i,
+.orb-trigger:focus-visible .orb-rings i {
+  border-color: rgba(255, 107, 53, 0.5);
+  transform: scale(calc(0.64 + var(--ring, 0) * 0.22));
+}
+
+.orb-trigger:focus-visible {
+  outline: 3px solid rgba(255, 107, 53, 0.4);
+  outline-offset: 8px;
+}
+
+.orb-copy {
+  max-width: 380px;
+  display: grid;
+  gap: 9px;
+  text-align: center;
+}
+
+.orb-copy span {
+  color: var(--orange-dark);
   font-size: 12px;
+  font-weight: 950;
 }
 
-.tech-grid button .el-icon {
-  font-size: 13px;
+.orb-copy strong {
+  color: var(--ink);
+  font-size: 28px;
+  line-height: 1.14;
+  font-weight: 950;
 }
 
-.pill-row button.active,
-.tech-grid button.active {
-  border-color: #ff5a2a;
-  color: #ff5a2a;
-  background: #fff1eb;
-  box-shadow: inset 0 0 0 1px #ff5a2a;
+.orb-copy p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+  font-weight: 700;
 }
 
-.resume-row {
-  padding: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+@keyframes wavePulse {
+  0%,
+  100% {
+    transform: scaleY(0.52);
+    opacity: 0.55;
+  }
+
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.setup-layout {
+  margin-top: 38px;
+  display: grid;
+  grid-template-columns: minmax(280px, 0.42fr) minmax(0, 1fr);
   gap: 18px;
-  border: 1px solid #edf0f5;
-  border-radius: 12px;
-  background: #fbfcfe;
+  align-items: start;
+}
+
+.readiness-panel,
+.setup-panel {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.readiness-panel {
+  position: sticky;
+  top: 88px;
+  padding: 22px;
+  display: grid;
+  gap: 20px;
+  box-shadow: 12px 12px 0 rgba(21, 23, 18, 0.05);
+}
+
+.readiness-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.readiness-head span,
+.interviewer-note span,
+.panel-head span {
+  color: var(--orange-dark);
+  font-size: 12px;
+  font-weight: 950;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.readiness-head strong {
+  font-family: "DIN Alternate", "Avenir Next", sans-serif;
+  color: var(--ink);
+  font-size: 52px;
+  line-height: 0.9;
+  font-weight: 900;
+}
+
+.readiness-meter,
+.readiness-meter i {
+  height: 8px;
+  border-radius: 999px;
+}
+
+.readiness-meter {
+  overflow: hidden;
+  background: rgba(21, 23, 18, 0.1);
+}
+
+.readiness-meter i {
+  display: block;
+  background: linear-gradient(90deg, var(--teal), var(--orange));
+}
+
+.signal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.signal-grid article {
+  min-width: 0;
+  padding: 14px 10px;
+  display: grid;
+  gap: 4px;
+  border-right: 1px solid var(--line);
+}
+
+.signal-grid article:last-child {
+  border-right: none;
+}
+
+.signal-grid strong {
+  font-family: "DIN Alternate", "Avenir Next", sans-serif;
+  color: var(--ink);
+  font-size: 28px;
+  line-height: 1;
+  font-weight: 900;
+}
+
+.signal-grid span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.interviewer-note {
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+  border: 1px dashed rgba(21, 23, 18, 0.18);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.interviewer-note p {
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.8;
+  font-weight: 650;
+}
+
+.setup-panel {
+  padding: 24px;
+  display: grid;
+  gap: 22px;
+}
+
+.panel-head {
+  padding-bottom: 18px;
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.panel-head h2 {
+  margin-top: 8px;
+  color: var(--ink);
+  font-size: 28px;
+  line-height: 1.18;
+  font-weight: 950;
+}
+
+.panel-head small {
+  padding: 7px 11px;
+  border-radius: 999px;
+  color: #096f66;
+  background: rgba(14, 159, 143, 0.12);
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.field-block {
+  display: grid;
+  gap: 11px;
+}
+
+.field-block strong,
+.resume-copy strong {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 950;
+}
+
+.role-strip,
+.tech-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.role-strip button,
+.tech-grid button {
+  min-height: 36px;
+  border: 1px solid rgba(21, 23, 18, 0.13);
+  border-radius: 8px;
+  color: var(--ink-2);
+  background: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 850;
+  transition: transform 0.22s ease, background 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+}
+
+.role-strip button {
+  padding: 0 15px;
+}
+
+.tech-grid button {
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.role-strip button:hover,
+.tech-grid button:hover {
+  transform: translateY(-2px);
+}
+
+.role-strip button.active,
+.tech-grid button.active {
+  border-color: var(--ink);
+  color: #ffffff;
+  background: var(--ink);
+  box-shadow: 4px 4px 0 var(--orange);
+}
+
+:deep(.el-input__wrapper),
+:deep(.resume-select .el-select__wrapper) {
+  min-height: 44px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.64);
+  box-shadow: 0 0 0 1px rgba(21, 23, 18, 0.12) inset;
+}
+
+.resume-section {
+  padding: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.resume-copy {
+  display: grid;
+  gap: 7px;
+}
+
+.resume-copy p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+  font-weight: 650;
 }
 
 .resume-actions {
-  min-width: 310px;
+  min-width: 330px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -664,123 +957,182 @@ onMounted(async () => {
 }
 
 .resume-select {
-  width: 180px;
+  width: 190px;
 }
 
-.resume-preview {
-  padding: 14px;
-  display: grid;
-  gap: 8px;
-  border: 1px solid #e8edf5;
-  border-radius: 9px;
-  background: #fbfcfe;
-}
-
-.resume-preview strong {
-  color: #252936;
-  font-size: 13px;
+:deep(.upload-btn.el-button) {
+  min-height: 44px;
+  border-radius: 8px;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.5);
+  border-color: rgba(21, 23, 18, 0.14);
   font-weight: 900;
 }
 
+.resume-preview {
+  padding: 18px;
+  display: grid;
+  gap: 16px;
+  border: 1px solid rgba(14, 159, 143, 0.24);
+  border-radius: 8px;
+  background: rgba(216, 239, 228, 0.48);
+}
+
+.resume-preview strong {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 950;
+}
+
 .resume-preview p {
+  margin-top: 7px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  color: #7b8495;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.7;
+  font-weight: 650;
+}
+
+.resume-preview dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.resume-preview dl div {
+  min-width: 0;
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.58);
+}
+
+.resume-preview dt,
+.resume-preview dd {
+  margin: 0;
+}
+
+.resume-preview dt {
+  color: var(--muted);
   font-size: 12px;
-  line-height: 1.6;
+  font-weight: 850;
 }
 
-.resume-preview div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-.resume-preview span {
-  padding: 4px 8px;
-  border-radius: 6px;
-  color: #5f6879;
-  background: #eef2f7;
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.resume-row p {
-  margin-top: 6px;
-  color: #8f98aa;
-  font-size: 12px;
-}
-
-:deep(.upload-btn.el-button) {
-  height: 34px;
-  border-radius: 7px;
-  color: #687286;
-  background: #f8f9fb;
-  border-color: #e6eaf1;
-  font-weight: 800;
+.resume-preview dd {
+  margin-top: 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 900;
 }
 
 .start-row {
-  display: grid;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
 }
 
-:deep(.start-btn.el-button--primary) {
-  height: 48px;
-  border: none;
-  border-radius: 10px;
-  background: #ff5a2a;
+.primary-action,
+.secondary-action {
+  min-height: 50px;
+  padding: 0 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 8px;
   font-size: 15px;
-  font-weight: 900;
-  box-shadow: 0 14px 24px rgba(255, 90, 42, 0.24);
+  font-weight: 950;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.primary-action {
+  border: 1px solid var(--ink);
+  color: #ffffff;
+  background: var(--ink);
+  box-shadow: 6px 6px 0 var(--orange);
+}
+
+.secondary-action {
+  border: 1px solid rgba(21, 23, 18, 0.16);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.52);
+}
+
+.primary-action:hover,
+.secondary-action:hover {
+  transform: translateY(-2px);
+}
+
+@media (max-width: 1180px) {
+  .studio-header {
+    grid-template-columns: 1fr auto;
+  }
+
+  .studio-nav {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
 }
 
 @media (max-width: 1080px) {
-  .create-shell {
+  .create-hero,
+  .setup-layout {
     grid-template-columns: 1fr;
-    align-items: start;
   }
 
-  .create-hero {
-    justify-items: start;
+  .readiness-panel {
+    position: static;
+  }
+
+  .interview-orb {
+    max-width: 680px;
   }
 }
 
-@media (max-width: 900px) {
-  .app-sidebar {
-    position: static;
-    width: 100%;
+@media (max-width: 760px) {
+  .studio-header {
+    padding-inline: 14px;
+  }
+
+  .studio-nav a span,
+  .studio-brand-copy small,
+  .ghost-link {
+    display: none;
   }
 
   .create-main {
-    margin-left: 0;
-    align-content: start;
-    padding: 32px 18px;
+    width: min(100% - 28px, 1180px);
+    padding-top: 38px;
   }
 
-  .create-shell {
-    min-height: auto;
-  }
-}
-
-@media (max-width: 640px) {
-  .create-hero h1 {
-    font-size: 32px;
+  .hero-copy h1 {
+    font-size: 42px;
   }
 
-  .setup-card {
-    padding: 18px;
+  .resume-section,
+  .resume-preview dl,
+  .signal-grid {
+    grid-template-columns: 1fr;
   }
 
-  .card-head,
-  .resume-row {
-    align-items: stretch;
-    flex-direction: column;
+  .signal-grid article {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
   }
 
-  .resume-row {
-    padding: 14px;
+  .signal-grid article:last-child {
+    border-bottom: none;
   }
 
   .resume-actions {
@@ -791,6 +1143,32 @@ onMounted(async () => {
 
   .resume-select {
     width: 100%;
+  }
+
+  .setup-panel,
+  .readiness-panel {
+    padding: 18px;
+  }
+
+  .panel-head,
+  .start-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .primary-action,
+  .secondary-action {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
   }
 }
 </style>

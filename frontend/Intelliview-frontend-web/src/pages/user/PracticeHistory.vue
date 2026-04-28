@@ -1,118 +1,175 @@
 <template>
   <div class="history-page">
-    <aside class="app-sidebar">
-      <router-link to="/user" class="brand">
-        <span>AI</span>
-        <strong>数智面聘</strong>
+    <header class="history-header">
+      <router-link to="/user" class="history-brand" aria-label="数智面聘首页">
+        <span class="history-brand-mark" aria-hidden="true">
+          <i></i>
+          <b></b>
+        </span>
+        <span class="history-brand-copy">
+          <strong>数智面聘</strong>
+          <small>AI Interview Studio</small>
+        </span>
       </router-link>
 
-      <nav class="side-nav" aria-label="历史记录导航">
-        <router-link v-for="item in navItems" :key="item.path" :to="item.path" :class="{ active: item.path === '/user/history' }">
+      <nav class="history-nav" aria-label="历史记录导航">
+        <router-link v-for="item in navItems" :key="item.path" :to="item.path">
           <el-icon><component :is="item.icon" /></el-icon>
-          {{ item.label }}
+          <span>{{ item.label }}</span>
         </router-link>
       </nav>
-    </aside>
+
+      <div class="history-actions">
+        <router-link class="ghost-link" to="/user/practice">继续刷题</router-link>
+        <router-link class="ink-link" to="/user/interview/ai/create">
+          <el-icon><Monitor /></el-icon>
+          模拟面试
+        </router-link>
+      </div>
+    </header>
 
     <main class="history-main">
-      <div class="history-tabs">
-        <button type="button" :class="{ active: activeTab === 'interview' }" @click="activeTab = 'interview'">面试记录</button>
-        <button type="button" :class="{ active: activeTab === 'practice' }" @click="activeTab = 'practice'">刷题记录</button>
-      </div>
+      <section class="history-hero" aria-labelledby="history-title">
+        <div class="hero-copy">
+          <span class="section-kicker">Review Console</span>
+          <h1 id="history-title">把每次练习，变成下一步行动</h1>
+          <p>历史记录页负责快速扫描、继续未完成任务、查看报告和删除无效记录。它不是成绩墙，而是面试训练的复盘台。</p>
+        </div>
 
-      <div v-if="loading" class="loading-wrap">
-        <el-skeleton :rows="6" animated />
-      </div>
+        <aside class="summary-panel" aria-label="训练统计">
+          <article>
+            <strong>{{ interviewHistory.length }}</strong>
+            <span>面试记录</span>
+          </article>
+          <article>
+            <strong>{{ completedInterviewCount }}</strong>
+            <span>已完成面试</span>
+          </article>
+          <article>
+            <strong>{{ practiceCards.length }}</strong>
+            <span>刷题记录</span>
+          </article>
+          <article>
+            <strong>{{ averageInterviewScore }}</strong>
+            <span>平均得分</span>
+          </article>
+        </aside>
+      </section>
 
-      <template v-else>
-        <section v-if="activeTab === 'interview'" class="history-panel">
-          <div class="history-toolbar">
-            <div>
-              <strong>面试历史</strong>
-              <p>支持自定义命名、查看最终报告，也可以删除不需要的记录。</p>
+      <section class="history-workbench" aria-label="历史记录工作区">
+        <div class="review-tabs" role="tablist" aria-label="历史类型">
+          <button type="button" :class="{ active: activeTab === 'interview' }" @click="activeTab = 'interview'">
+            面试记录
+            <span>{{ interviewHistory.length }}</span>
+          </button>
+          <button type="button" :class="{ active: activeTab === 'practice' }" @click="activeTab = 'practice'">
+            刷题记录
+            <span>{{ practiceCards.length }}</span>
+          </button>
+        </div>
+
+        <div v-if="loading" class="loading-wrap">
+          <el-skeleton :rows="7" animated />
+        </div>
+
+        <template v-else>
+          <section v-if="activeTab === 'interview'" class="review-section" aria-labelledby="interview-history-title">
+            <div class="section-head">
+              <div>
+                <span>Interview Timeline</span>
+                <h2 id="interview-history-title">面试复盘</h2>
+              </div>
+              <small>共 {{ interviewHistory.length }} 场</small>
             </div>
-            <span class="history-count">共 {{ interviewHistory.length }} 场</span>
-          </div>
 
-          <div class="history-scroll">
-            <article v-for="item in pagedInterviewCards" :key="item.id" class="history-card">
-              <div class="history-icon" :class="item.theme">
-                <el-icon><VideoCamera /></el-icon>
-              </div>
-
-              <div class="history-copy">
-                <h2>{{ item.title }}</h2>
-                <p>{{ item.time }}　时长 {{ item.duration }}　{{ item.questions }} 道题　{{ item.statusText }}</p>
-              </div>
-
-              <div class="metric-row interview-metrics">
-                <div v-for="metric in item.metrics" :key="metric.label">
-                  <span>{{ metric.label }}</span>
-                  <i><b :style="{ width: `${metric.value}%`, background: metric.color }"></b></i>
-                  <strong>{{ metric.value }}</strong>
+            <div class="record-list">
+              <article v-for="item in pagedInterviewCards" :key="item.id" class="interview-record">
+                <div class="record-index">
+                  <span>{{ item.order }}</span>
+                  <i :class="item.completed ? 'done' : 'live'"></i>
                 </div>
-              </div>
 
-              <div class="score-box">
-                <strong :class="item.theme">{{ item.score }}</strong>
-                <span>综合评分</span>
-                <div class="card-actions">
+                <div class="record-copy">
+                  <div class="record-title-row">
+                    <span class="status-badge" :class="item.completed ? 'completed' : 'progress'">{{ item.statusText }}</span>
+                    <h3>{{ item.title }}</h3>
+                  </div>
+                  <p>{{ item.time }} · 时长 {{ item.duration }} · {{ item.questions }} 道题</p>
+                  <div class="tech-tags">
+                    <span v-for="tech in item.techStacks" :key="tech">{{ tech }}</span>
+                    <span v-if="!item.techStacks.length">未记录技术栈</span>
+                  </div>
+                </div>
+
+                <div class="metric-grid">
+                  <div v-for="metric in item.metrics" :key="metric.label">
+                    <span>{{ metric.label }}</span>
+                    <i><b :style="{ width: `${metric.value}%` }"></b></i>
+                    <strong>{{ metric.valueLabel }}</strong>
+                  </div>
+                </div>
+
+                <div class="score-panel">
+                  <strong>{{ item.score }}</strong>
+                  <span>综合评分</span>
                   <button type="button" @click="openInterviewAction(item)">
                     {{ item.completed ? '查看报告' : '继续面试' }}
                   </button>
                   <button type="button" class="danger-btn" @click="deleteInterviewRecord(item.id)">删除记录</button>
                 </div>
-              </div>
-            </article>
+              </article>
 
-            <el-empty v-if="!interviewCards.length" description="暂无面试记录" />
-          </div>
-
-          <div v-if="interviewPageCount > 1" class="pagination-wrap">
-            <el-pagination
-              v-model:current-page="interviewPage"
-              :page-size="interviewPageSize"
-              layout="prev, pager, next"
-              :total="interviewHistory.length"
-              background
-            />
-          </div>
-        </section>
-
-        <section v-else class="history-list">
-          <article v-for="item in practiceCards" :key="item.id" class="history-card">
-            <div class="history-icon teal">
-              <el-icon><Collection /></el-icon>
+              <el-empty v-if="!interviewCards.length" description="暂无面试记录">
+                <el-button type="primary" @click="router.push('/user/interview/ai/create')">开始模拟面试</el-button>
+              </el-empty>
             </div>
 
-            <div class="history-copy">
-              <h2>{{ item.title }}</h2>
-              <p>{{ item.time }}　{{ item.completedText }}</p>
+            <div v-if="interviewPageCount > 1" class="pagination-wrap">
+              <el-pagination
+                v-model:current-page="interviewPage"
+                :page-size="interviewPageSize"
+                layout="prev, pager, next"
+                :total="interviewHistory.length"
+                background
+              />
             </div>
+          </section>
 
-            <div class="metric-row practice-metrics">
+          <section v-else class="review-section" aria-labelledby="practice-history-title">
+            <div class="section-head">
               <div>
-                <span>完成状态</span>
-                <i><b :style="{ width: item.completed ? '100%' : '55%', background: item.completed ? '#26b96d' : '#ffb547' }"></b></i>
-                <strong>{{ item.completed ? '已完成' : '未完成' }}</strong>
+                <span>Practice Timeline</span>
+                <h2 id="practice-history-title">刷题复盘</h2>
               </div>
-              <div>
-                <span>查看答案</span>
-                <i><b :style="{ width: item.viewAnswer ? '100%' : '45%', background: item.viewAnswer ? '#416ee6' : '#c9d2e3' }"></b></i>
-                <strong>{{ item.viewAnswer ? '已查看' : '未查看' }}</strong>
-              </div>
+              <small>共 {{ practiceCards.length }} 条</small>
             </div>
 
-            <div class="score-box practice-box">
-              <strong class="teal">{{ item.viewAnswer ? '已看答案' : '继续练习' }}</strong>
-              <span>刷题状态</span>
-              <button type="button" @click="openPracticeQuestion(item.questionId)">继续练习</button>
-            </div>
-          </article>
+            <div class="practice-list">
+              <article v-for="item in practiceCards" :key="item.id" class="practice-record">
+                <div class="practice-mark">
+                  <el-icon><Collection /></el-icon>
+                </div>
+                <div class="practice-copy">
+                  <h3>{{ item.title }}</h3>
+                  <p>{{ item.time }} · {{ item.completedText }}</p>
+                </div>
+                <div class="practice-state">
+                  <span :class="{ active: item.completed }">{{ item.completed ? '已完成' : '未完成' }}</span>
+                  <span :class="{ active: item.viewAnswer }">{{ item.viewAnswer ? '已查看答案' : '未查看答案' }}</span>
+                </div>
+                <button type="button" @click="openPracticeQuestion(item.questionId)">
+                  继续练习
+                  <el-icon><ArrowRight /></el-icon>
+                </button>
+              </article>
 
-          <el-empty v-if="!practiceCards.length" description="暂无刷题记录" />
-        </section>
-      </template>
+              <el-empty v-if="!practiceCards.length" description="暂无刷题记录">
+                <el-button type="primary" @click="router.push('/user/practice')">开始岗位刷题</el-button>
+              </el-empty>
+            </div>
+          </section>
+        </template>
+      </section>
     </main>
   </div>
 </template>
@@ -120,7 +177,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Clock, Collection, House, Monitor, Star, User, VideoCamera } from '@element-plus/icons-vue'
+import { ArrowRight, Clock, Collection, House, Monitor, Star, User } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import aiInterviewApi, { type AIInterviewHistoryItem } from '@/api/aiInterview'
 import practiceHistoryApi from '@/api/practiceHistory'
@@ -163,13 +220,22 @@ const formatDuration = (seconds?: number) => {
   return remainSeconds ? `${minutes} 分 ${remainSeconds} 秒` : `${minutes} 分钟`
 }
 
+const completedInterviewCount = computed(() => interviewHistory.value.filter((item) => item.status === 'COMPLETED').length)
+const averageInterviewScore = computed(() => {
+  const scored = interviewHistory.value.map((item) => Number(item.totalScore || 0)).filter((score) => score > 0)
+  if (!scored.length) return '待生成'
+  return Math.round(scored.reduce((total, score) => total + score, 0) / scored.length)
+})
+
 const interviewCards = computed(() =>
   interviewHistory.value.map((item, index: number) => {
     const score = Number(item.totalScore || 0)
     const progress = Math.min(100, Math.round(((item.answeredCount || 0) / Math.max(item.questionCount || 1, 1)) * 100))
     const completed = item.status === 'COMPLETED'
+    const coverage = Math.min(100, (item.questionCount || 0) * 10)
     return {
       id: item.interviewId,
+      order: `${index + 1}`.padStart(2, '0'),
       title: item.title || item.targetPosition || '模拟面试',
       time: formatDateTime(item.createdAt),
       duration: formatDuration(item.duration || 0),
@@ -178,12 +244,11 @@ const interviewCards = computed(() =>
       completed,
       status: item.status,
       statusText: completed ? '已生成报告' : '进行中',
-      theme: index % 2 === 0 ? 'orange' : 'blue',
+      techStacks: item.techStacks?.slice(0, 4) || [],
       metrics: [
-        { label: '答题进度', value: progress, color: '#ff5a2a' },
-        { label: '综合得分', value: Math.min(100, score), color: '#416ee6' },
-        { label: '题量覆盖', value: Math.min(100, (item.questionCount || 0) * 10), color: '#26b96d' },
-        { label: '完成状态', value: completed ? 100 : Math.max(35, progress), color: '#8b48e8' }
+        { label: '答题进度', value: progress, valueLabel: `${progress}%` },
+        { label: '综合得分', value: Math.min(100, score), valueLabel: score ? `${score}` : '待生成' },
+        { label: '题量覆盖', value: coverage, valueLabel: `${item.questionCount || 0} 题` }
       ]
     }
   })
@@ -287,324 +352,596 @@ onMounted(loadHistoryData)
 <style scoped>
 .history-page {
   min-height: 100vh;
-  background: #f6f7f9;
-  color: #242733;
+  --ink: #151712;
+  --ink-2: #30342b;
+  --muted: #6e7569;
+  --paper: #f4ecd9;
+  --paper-2: #fffaf0;
+  --line: rgba(21, 23, 18, 0.12);
+  --orange: #ff6b35;
+  --orange-dark: #cf4119;
+  --teal: #0e9f8f;
+  --green-soft: #d8efe4;
+  --panel: rgba(255, 252, 244, 0.86);
+  background: #f6eddb;
+  color: var(--ink);
 }
 
-.app-sidebar {
-  position: fixed;
-  inset: 0 auto 0 0;
-  width: 200px;
-  border-right: 1px solid #edf0f5;
-  background: #ffffff;
+.history-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  min-height: 64px;
+  padding: 10px clamp(18px, 4vw, 48px);
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto minmax(190px, 1fr);
+  align-items: center;
+  gap: 20px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 250, 240, 0.86);
+  backdrop-filter: blur(18px);
 }
 
-.brand,
-.side-nav a {
+.history-brand,
+.history-nav a,
+.history-actions a {
   text-decoration: none;
 }
 
-.brand {
-  height: 66px;
-  padding: 0 18px;
+.history-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.history-brand-mark {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(21, 23, 18, 0.18);
+  border-radius: 8px;
+  background: var(--ink);
+  box-shadow: 6px 6px 0 var(--orange);
+}
+
+.history-brand-mark i,
+.history-brand-mark b {
+  position: absolute;
+  display: block;
+  border-radius: 999px;
+  background: var(--paper-2);
+}
+
+.history-brand-mark i {
+  width: 20px;
+  height: 4px;
+  transform: rotate(-35deg);
+}
+
+.history-brand-mark b {
+  width: 4px;
+  height: 20px;
+  transform: rotate(-35deg);
+}
+
+.history-brand-copy {
+  display: grid;
+  gap: 2px;
+}
+
+.history-brand-copy strong {
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 0;
+}
+
+.history-brand-copy small {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.history-nav {
+  min-width: max-content;
   display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.history-nav a {
+  min-height: 36px;
+  padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 850;
+  white-space: nowrap;
+  transition: color 0.22s ease, background 0.22s ease, border-color 0.22s ease;
+}
+
+.history-nav a:hover,
+.history-nav a.router-link-active {
+  color: var(--orange-dark);
+  border-color: rgba(255, 107, 53, 0.26);
+  background: rgba(255, 107, 53, 0.1);
+}
+
+.history-actions {
+  display: flex;
+  justify-content: flex-end;
   align-items: center;
   gap: 10px;
 }
 
-.brand span {
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-  border-radius: 7px;
-  background: #ff5a2a;
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 900;
-}
-
-.brand strong {
-  color: #252936;
-  font-size: 16px;
-  font-weight: 900;
-}
-
-.side-nav {
-  padding: 18px 12px;
-  display: grid;
-  gap: 8px;
-}
-
-.side-nav a {
-  height: 42px;
-  padding: 0 14px;
-  display: flex;
+.ghost-link,
+.ink-link {
+  min-height: 38px;
+  padding: 0 16px;
+  display: inline-flex;
   align-items: center;
-  gap: 11px;
+  justify-content: center;
+  gap: 7px;
   border-radius: 8px;
-  color: #747d90;
-  font-size: 14px;
-  font-weight: 800;
+  font-size: 13px;
+  font-weight: 900;
 }
 
-.side-nav a.active,
-.side-nav a.router-link-active {
-  color: #ff5a2a;
-  background: #fff1eb;
+.ghost-link {
+  border: 1px solid rgba(21, 23, 18, 0.14);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.52);
+}
+
+.ink-link {
+  border: 1px solid var(--ink);
+  color: #ffffff;
+  background: var(--ink);
+  box-shadow: 4px 4px 0 var(--teal);
 }
 
 .history-main {
-  margin-left: 200px;
-  padding: 0 30px 70px;
+  width: min(1180px, calc(100% - 36px));
+  margin: 0 auto;
+  padding: clamp(38px, 6vw, 72px) 0 76px;
 }
 
-.history-tabs {
-  height: 52px;
-  display: flex;
-  align-items: stretch;
-  gap: 34px;
-  border-bottom: 1px solid #e8edf5;
-  background: #ffffff;
-  margin: 0 -30px 30px;
-  padding-left: 30px;
-}
-
-.history-tabs button {
-  border: none;
-  border-bottom: 2px solid transparent;
-  color: #99a3b6;
-  background: transparent;
-  font-size: 14px;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.history-tabs button.active {
-  color: #ff5a2a;
-  border-bottom-color: #ff5a2a;
-}
-
-.loading-wrap {
-  padding: 24px;
-  border: 1px solid #e8edf5;
-  border-radius: 12px;
-  background: #ffffff;
-}
-
-.history-panel {
+.history-hero {
   display: grid;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 0.72fr);
+  gap: clamp(30px, 5vw, 70px);
+  align-items: end;
 }
 
-.history-toolbar {
-  padding: 20px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  border: 1px solid #e8edf5;
-  border-radius: 12px;
-  background: #ffffff;
-}
-
-.history-toolbar strong {
-  color: #242733;
-  font-size: 18px;
-  font-weight: 900;
-}
-
-.history-toolbar p {
-  margin-top: 6px;
-  color: #8f98aa;
-  font-size: 13px;
-}
-
-.history-count {
-  flex-shrink: 0;
-  padding: 8px 14px;
-  border-radius: 999px;
-  color: #ff5a2a;
-  background: #fff1eb;
-  font-size: 12px;
-  font-weight: 900;
-}
-
-.history-scroll {
-  max-height: calc(100vh - 260px);
-  overflow-y: auto;
-  padding-right: 4px;
+.hero-copy {
   display: grid;
-  gap: 16px;
-}
-
-.history-list {
-  display: grid;
-  gap: 16px;
-}
-
-.history-card {
-  padding: 24px;
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) 160px;
-  grid-template-areas:
-    "icon copy score"
-    "icon metrics score";
-  column-gap: 22px;
-  row-gap: 18px;
-  align-items: start;
-  border: 1px solid #e8edf5;
-  border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0 10px 24px rgba(27, 36, 56, 0.025);
-}
-
-.history-icon {
-  grid-area: icon;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: 9px;
-}
-
-.history-icon.orange {
-  color: #416ee6;
-  background: #eef3ff;
-}
-
-.history-icon.blue {
-  color: #26b96d;
-  background: #ecfbf2;
-}
-
-.history-icon.teal {
-  color: #ff8a00;
-  background: #fff4e6;
-}
-
-.history-copy h2 {
-  color: #242733;
-  font-size: 17px;
-  font-weight: 900;
-  line-height: 1.35;
-}
-
-.history-copy p {
-  margin-top: 6px;
-  color: #8f98aa;
-  font-size: 13px;
-  line-height: 1.7;
-}
-
-.history-copy {
-  grid-area: copy;
-  min-width: 0;
-}
-
-.metric-row {
-  grid-area: metrics;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
-  min-width: 0;
 }
 
-.metric-row div {
-  min-width: 0;
+.section-kicker,
+.section-head span {
+  color: var(--orange-dark);
+  font-size: 12px;
+  font-weight: 950;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.hero-copy h1 {
+  max-width: 780px;
+  color: var(--ink);
+  font-size: clamp(42px, 7vw, 76px);
+  line-height: 0.98;
+  font-weight: 950;
+  letter-spacing: 0;
+}
+
+.hero-copy p {
+  max-width: 650px;
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.9;
+  font-weight: 650;
+}
+
+.summary-panel {
   display: grid;
-  gap: 7px;
-}
-
-.metric-row span {
-  color: #8f98aa;
-  font-size: 12px;
-}
-
-.metric-row i {
-  height: 4px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: #eef1f6;
-}
-
-.metric-row b {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-}
-
-.metric-row strong {
-  color: #252936;
-  font-size: 12px;
-}
-
-.practice-metrics {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 250, 240, 0.58);
+  box-shadow: 12px 12px 0 rgba(21, 23, 18, 0.05);
+  overflow: hidden;
 }
 
-.score-box {
-  grid-area: score;
-  align-self: stretch;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  justify-items: center;
-  gap: 5px;
-  padding-left: 8px;
-  border-left: 1px solid #edf0f5;
+.summary-panel article {
+  min-width: 0;
+  padding: 20px;
+  display: grid;
+  gap: 6px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
-.score-box strong {
-  font-size: 32px;
+.summary-panel article:nth-child(2n) {
+  border-right: none;
+}
+
+.summary-panel article:nth-last-child(-n + 2) {
+  border-bottom: none;
+}
+
+.summary-panel strong {
+  font-family: "DIN Alternate", "Avenir Next", sans-serif;
+  color: var(--ink);
+  font-size: 36px;
   line-height: 1;
   font-weight: 900;
 }
 
-.score-box strong.orange {
-  color: #ff5a2a;
+.summary-panel span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 850;
 }
 
-.score-box strong.blue {
-  color: #416ee6;
+.history-workbench {
+  margin-top: 38px;
+  display: grid;
+  gap: 18px;
 }
 
-.score-box strong.teal {
-  color: #18a999;
+.review-tabs {
+  padding: 10px;
+  display: flex;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 250, 240, 0.58);
 }
 
-.score-box span {
-  color: #9aa3b6;
+.review-tabs button {
+  min-height: 44px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--ink-2);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 950;
+  cursor: pointer;
+  transition: transform 0.22s ease, background 0.22s ease, color 0.22s ease;
+}
+
+.review-tabs button:hover {
+  transform: translateY(-2px);
+}
+
+.review-tabs button.active {
+  color: #ffffff;
+  border-color: var(--ink);
+  background: var(--ink);
+  box-shadow: 4px 4px 0 var(--orange);
+}
+
+.review-tabs span {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 7px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
   font-size: 12px;
 }
 
-.score-box button {
-  height: 34px;
-  padding: 0 16px;
-  border: none;
-  border-radius: 7px;
-  color: #ffffff;
-  background: #ff5a2a;
+.loading-wrap,
+.review-section {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.loading-wrap {
+  padding: 24px;
+}
+
+.review-section {
+  padding: 22px;
+  display: grid;
+  gap: 18px;
+}
+
+.section-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.section-head h2 {
+  margin-top: 8px;
+  color: var(--ink);
+  font-size: 30px;
+  line-height: 1.14;
+  font-weight: 950;
+}
+
+.section-head small {
+  padding: 7px 11px;
+  border-radius: 999px;
+  color: #096f66;
+  background: rgba(14, 159, 143, 0.12);
   font-size: 12px;
   font-weight: 900;
+  white-space: nowrap;
+}
+
+.record-list,
+.practice-list {
+  display: grid;
+  gap: 14px;
+}
+
+.interview-record {
+  min-width: 0;
+  padding: 18px;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) minmax(240px, 0.72fr) 148px;
+  gap: 18px;
+  align-items: center;
+  border: 1px solid rgba(21, 23, 18, 0.12);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.52);
+  transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+}
+
+.interview-record:hover,
+.practice-record:hover {
+  transform: translateY(-4px);
+  border-color: rgba(21, 23, 18, 0.28);
+  box-shadow: 10px 10px 0 rgba(255, 107, 53, 0.13);
+}
+
+.record-index {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+
+.record-index span {
+  font-family: "DIN Alternate", "Avenir Next", sans-serif;
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.record-index i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 0 6px rgba(255, 107, 53, 0.12);
+}
+
+.record-index i.done {
+  background: var(--teal);
+  box-shadow: 0 0 0 6px rgba(14, 159, 143, 0.12);
+}
+
+.record-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.status-badge {
+  min-height: 26px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.status-badge.completed {
+  color: #096f66;
+  background: rgba(14, 159, 143, 0.12);
+}
+
+.status-badge.progress {
+  color: var(--orange-dark);
+  background: rgba(255, 107, 53, 0.12);
+}
+
+.record-copy h3,
+.practice-copy h3 {
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1.35;
+  font-weight: 950;
+}
+
+.record-copy p,
+.practice-copy p {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+  font-weight: 700;
+}
+
+.tech-tags {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tech-tags span {
+  min-height: 27px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 6px;
+  color: var(--ink-2);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(21, 23, 18, 0.08);
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.metric-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.metric-grid div {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 70px minmax(70px, 1fr) 58px;
+  align-items: center;
+  gap: 10px;
+}
+
+.metric-grid span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.metric-grid i {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(21, 23, 18, 0.1);
+}
+
+.metric-grid b {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--teal), var(--orange));
+}
+
+.metric-grid strong {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 950;
+  text-align: right;
+}
+
+.score-panel {
+  min-height: 164px;
+  padding-left: 18px;
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  border-left: 1px solid var(--line);
+}
+
+.score-panel strong {
+  font-family: "DIN Alternate", "Avenir Next", sans-serif;
+  color: var(--ink);
+  font-size: 42px;
+  line-height: 0.9;
+  font-weight: 900;
+}
+
+.score-panel span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.score-panel button,
+.practice-record button {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid var(--ink);
+  color: #ffffff;
+  background: var(--ink);
+  font-size: 12px;
+  font-weight: 950;
   cursor: pointer;
 }
 
-.practice-box button {
-  background: #18a999;
+.score-panel .danger-btn {
+  color: #b73434;
+  border-color: rgba(183, 52, 52, 0.2);
+  background: rgba(183, 52, 52, 0.08);
 }
 
-.card-actions {
-  margin-top: 7px;
+.practice-record {
+  min-width: 0;
+  padding: 18px;
   display: grid;
-  gap: 8px;
-  width: 100%;
+  grid-template-columns: 48px minmax(0, 1fr) minmax(210px, auto) auto;
+  gap: 16px;
+  align-items: center;
+  border: 1px solid rgba(21, 23, 18, 0.12);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.52);
+  transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
 }
 
-.score-box .danger-btn {
-  color: #d94c4c;
-  background: #fff1f1;
+.practice-mark {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: #096f66;
+  background: rgba(14, 159, 143, 0.12);
+  font-size: 21px;
+}
+
+.practice-state {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.practice-state span {
+  min-height: 28px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  color: var(--orange-dark);
+  background: rgba(255, 107, 53, 0.1);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.practice-state span.active {
+  color: #096f66;
+  background: rgba(14, 159, 143, 0.12);
+}
+
+.practice-record button {
+  min-width: 112px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 4px 4px 0 var(--orange);
 }
 
 .pagination-wrap {
@@ -612,52 +949,102 @@ onMounted(loadHistoryData)
   justify-content: flex-end;
 }
 
-@media (max-width: 960px) {
-  .app-sidebar {
-    position: static;
-    width: 100%;
+@media (max-width: 1180px) {
+  .history-header {
+    grid-template-columns: 1fr auto;
   }
 
-  .history-main {
-    margin-left: 0;
+  .history-nav {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    min-width: 0;
+    flex-wrap: wrap;
   }
 
-  .history-toolbar {
-    align-items: flex-start;
-    flex-direction: column;
+  .history-hero,
+  .interview-record {
+    grid-template-columns: 1fr;
   }
 
-  .history-scroll {
-    max-height: none;
-  }
-
-  .metric-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .score-panel {
+    min-height: auto;
+    padding-left: 0;
+    padding-top: 16px;
+    border-left: none;
+    border-top: 1px solid var(--line);
   }
 }
 
-@media (max-width: 700px) {
-  .history-card {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "icon"
-      "copy"
-      "metrics"
-      "score";
+@media (max-width: 760px) {
+  .history-header {
+    padding-inline: 14px;
   }
 
-  .score-box {
-    align-items: flex-start;
-    justify-items: start;
-    padding-left: 0;
-    border-left: none;
-    border-top: 1px solid #edf0f5;
-    padding-top: 16px;
+  .history-nav a span,
+  .history-brand-copy small,
+  .ghost-link {
+    display: none;
   }
 
-  .practice-metrics,
-  .metric-row {
+  .history-main {
+    width: min(100% - 28px, 1180px);
+    padding-top: 38px;
+  }
+
+  .hero-copy h1 {
+    font-size: 42px;
+  }
+
+  .summary-panel,
+  .practice-record {
     grid-template-columns: 1fr;
+  }
+
+  .summary-panel article,
+  .summary-panel article:nth-child(2n),
+  .summary-panel article:nth-last-child(-n + 2) {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .summary-panel article:last-child {
+    border-bottom: none;
+  }
+
+  .review-section {
+    padding: 16px;
+  }
+
+  .review-tabs {
+    flex-direction: column;
+  }
+
+  .section-head {
+    align-items: start;
+    flex-direction: column;
+  }
+
+  .metric-grid div {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .metric-grid strong {
+    text-align: left;
+  }
+
+  .practice-record button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
   }
 }
 </style>
