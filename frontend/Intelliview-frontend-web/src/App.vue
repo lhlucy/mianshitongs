@@ -112,4 +112,204 @@ textarea {
   opacity: 0;
   transform: translateY(8px);
 }
+
+/* User pages compact display layer: smaller presentation type, more visible modules. */
+:where(
+  .home-page,
+  .favorites-page,
+  .profile-page,
+  .history-page,
+  .practice-page,
+  .bank-page,
+  .studio-page,
+  .rank-page,
+  .question-detail-container,
+  .interview-create-page,
+  .loading-page
+) :where(.hero-copy h1, .profile-identity h1, .page-brief h1, .hero-title, .question-title) {
+  font-size: clamp(30px, 5vw, 58px) !important;
+  line-height: 1.06 !important;
+}
+
+:where(
+  .home-page,
+  .favorites-page,
+  .profile-page,
+  .history-page,
+  .practice-page,
+  .bank-page,
+  .studio-page,
+  .rank-page,
+  .question-detail-container,
+  .interview-create-page
+) :where(.section-heading h2, .visual-copy h2, .panel-title h2, .info-panel h2, .training-panel h2, .resume-panel h2, .review-title h2) {
+  font-size: clamp(22px, 2.8vw, 34px) !important;
+  line-height: 1.15 !important;
+}
+
+:where(
+  .home-page,
+  .favorites-page,
+  .profile-page,
+  .history-page,
+  .practice-page,
+  .bank-page,
+  .studio-page,
+  .rank-page,
+  .question-detail-container,
+  .interview-create-page
+) :where(.hero-desc, .hero-copy p, .section-heading p, .visual-copy p, .page-brief p, .profile-identity p, .panel-title p) {
+  font-size: 14px !important;
+  line-height: 1.68 !important;
+}
+
+.home-page :where(.hero-section, .path-section, .resource-section),
+.favorites-page :where(.favorites-hero, .favorites-content),
+.profile-page :where(.profile-hero, .profile-grid),
+.history-page :where(.history-hero, .history-content),
+.studio-page :where(.page-brief, .studio-grid),
+.bank-page :where(.bank-hero, .bank-content),
+.rank-page :where(.rank-hero, .ranking-shell),
+.interview-create-page :where(.create-hero, .create-content) {
+  padding-top: clamp(24px, 4vw, 44px) !important;
+}
+
+.home-page .hero-section {
+  padding-bottom: 28px !important;
+}
+
+.home-page .hero-grid {
+  gap: clamp(22px, 4vw, 48px) !important;
+  align-items: start !important;
+}
+
+.home-page .hero-copy h1 {
+  margin-top: 14px !important;
+}
+
+.home-page .hero-desc,
+.home-page .hero-actions,
+.home-page .stats {
+  margin-top: 18px !important;
+}
+
+.home-page .stats article {
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
+}
+
+.home-page .stats strong {
+  font-size: 24px !important;
+}
+
+.home-page .interview-orb {
+  min-height: 390px !important;
+  padding: 22px !important;
+  gap: 18px !important;
+}
+
+.home-page .orb-trigger {
+  width: min(220px, 54vw) !important;
+}
+
+.home-page .orb-core {
+  font-size: 30px !important;
+}
+
+.home-page .orb-copy strong {
+  font-size: clamp(20px, 2.2vw, 28px) !important;
+}
+
+.home-page .orb-copy p {
+  font-size: 13px !important;
+  line-height: 1.6 !important;
+}
+
+.home-page .path-section {
+  padding-bottom: 24px !important;
+}
+
+.home-page .path-grid {
+  margin-top: 16px !important;
+}
+
+.home-page .path-card {
+  min-height: 136px !important;
+  padding: 18px !important;
+  gap: 9px !important;
+}
+
+.home-page .path-icon,
+.home-page .role-icon {
+  width: 38px !important;
+  height: 38px !important;
+  font-size: 18px !important;
+}
+
+.home-page .path-card strong,
+.home-page .role-card h3 {
+  font-size: 16px !important;
+}
+
+.home-page .path-card p,
+.home-page .role-card p,
+.home-page .question-card p {
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+}
+
+.home-page .resource-inner {
+  gap: 32px !important;
+}
+
+.home-page .visual-section {
+  padding: 22px !important;
+}
+
+.home-page .interview-record-card,
+.home-page .interview-empty-card {
+  margin-top: 18px !important;
+  padding: 16px !important;
+}
+
+.home-page .question-grid,
+.home-page .role-grid {
+  margin-top: 16px !important;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)) !important;
+  gap: 12px !important;
+}
+
+.home-page .question-card {
+  min-height: 128px !important;
+  padding: 16px !important;
+  gap: 8px !important;
+}
+
+.home-page .question-card h3 {
+  font-size: 14px !important;
+  line-height: 1.45 !important;
+}
+
+.home-page .role-card {
+  min-height: 168px !important;
+  padding: 16px !important;
+  gap: 9px !important;
+}
+
+@media (max-width: 680px) {
+  :where(
+    .home-page,
+    .favorites-page,
+    .profile-page,
+    .history-page,
+    .practice-page,
+    .bank-page,
+    .studio-page,
+    .rank-page,
+    .question-detail-container,
+    .interview-create-page
+  ) :where(.hero-copy h1, .profile-identity h1, .page-brief h1, .hero-title, .question-title) {
+    font-size: clamp(28px, 10vw, 40px) !important;
+  }
+}
 </style>
