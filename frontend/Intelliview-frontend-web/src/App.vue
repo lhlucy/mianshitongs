@@ -312,4 +312,155 @@ textarea {
     font-size: clamp(28px, 10vw, 40px) !important;
   }
 }
+
+/* Stronger density pass: remove page-level blank bands and fixed hero bulk. */
+:where(
+  .create-main,
+  .favorites-main,
+  .history-main,
+  .profile-main,
+  .studio-main,
+  .bank-main,
+  .rank-main,
+  .detail-main
+) {
+  padding-top: 14px !important;
+  padding-bottom: 46px !important;
+}
+
+:where(.create-hero, .favorites-hero, .history-hero, .profile-hero, .question-hero) {
+  align-items: start !important;
+  gap: clamp(18px, 3vw, 38px) !important;
+  margin-top: 0 !important;
+}
+
+:where(.hero-copy, .profile-identity, .page-brief) {
+  align-content: start !important;
+  gap: 10px !important;
+  padding-top: 0 !important;
+}
+
+:where(.hero-copy h1, .profile-identity h1, .page-brief h1) {
+  margin-top: 8px !important;
+  max-width: 720px !important;
+}
+
+:where(.hero-copy p, .profile-identity p, .page-brief p) {
+  max-width: 680px !important;
+}
+
+.interview-create-page .create-main {
+  padding-top: 10px !important;
+}
+
+.interview-create-page .create-hero {
+  grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.62fr) !important;
+}
+
+.interview-create-page .interview-orb {
+  min-height: 292px !important;
+  padding: 18px !important;
+  gap: 12px !important;
+  align-content: center !important;
+}
+
+.interview-create-page .orb-trigger {
+  width: min(168px, 40vw) !important;
+}
+
+.interview-create-page .orb-copy {
+  gap: 5px !important;
+}
+
+.interview-create-page .orb-copy strong {
+  font-size: 22px !important;
+}
+
+.interview-create-page .orb-copy p {
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+}
+
+.interview-create-page .setup-layout {
+  margin-top: 16px !important;
+  grid-template-columns: minmax(250px, 0.32fr) minmax(0, 1fr) !important;
+  gap: 14px !important;
+}
+
+.interview-create-page .readiness-panel,
+.interview-create-page .setup-panel {
+  padding: 16px !important;
+}
+
+.interview-create-page .setup-panel {
+  gap: 14px !important;
+}
+
+.interview-create-page .panel-head {
+  padding-bottom: 12px !important;
+}
+
+.interview-create-page .field-block {
+  gap: 8px !important;
+}
+
+.interview-create-page .resume-section,
+.interview-create-page .resume-preview {
+  padding: 12px !important;
+}
+
+:where(.favorites-page, .history-page, .profile-page, .studio-page, .bank-page, .rank-page) :where(.stat-card, .hero-stat, .summary-card, .profile-card, .rank-card) {
+  min-height: auto !important;
+  padding: 14px !important;
+}
+
+:where(.favorites-page, .history-page, .profile-page, .studio-page, .bank-page, .rank-page) :where(.favorites-content, .review-shell, .profile-grid, .studio-layout, .bank-content, .ranking-shell) {
+  margin-top: 16px !important;
+}
+
+.profile-page .profile-grid {
+  margin-top: 18px !important;
+}
+
+.profile-page .resume-panel {
+  min-height: 420px !important;
+}
+
+.home-page .hero-section {
+  padding-top: 16px !important;
+}
+
+.home-page .interview-orb {
+  min-height: 320px !important;
+}
+
+.home-page .resource-section {
+  padding-top: 12px !important;
+}
+
+@media (max-width: 1180px) {
+  .interview-create-page .create-hero,
+  :where(.favorites-hero, .history-hero, .profile-hero) {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 680px) {
+  :where(
+    .create-main,
+    .favorites-main,
+    .history-main,
+    .profile-main,
+    .studio-main,
+    .bank-main,
+    .rank-main,
+    .detail-main
+  ) {
+    padding-top: 10px !important;
+  }
+
+  .interview-create-page .interview-orb {
+    min-height: 240px !important;
+  }
+}
 </style>
