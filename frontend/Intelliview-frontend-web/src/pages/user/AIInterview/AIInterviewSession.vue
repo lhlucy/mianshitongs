@@ -2674,4 +2674,235 @@ onUnmounted(() => {
     flex-direction: column;
   }
 }
+/* Layout reset for the interview room: fixed interviewer rail, readable report canvas. */
+.session-page {
+  grid-template-columns: 368px minmax(0, 1fr);
+}
+
+.interviewer-panel {
+  padding: 24px 24px 22px;
+  align-items: stretch;
+}
+
+.left-panel-section {
+  margin-top: 22px;
+}
+
+.avatar-stage {
+  flex: 0 1 auto;
+  min-height: 360px;
+  max-height: min(520px, calc(100vh - 300px));
+  padding: 10px 0 6px;
+}
+
+.avatar-stage :deep(.avatar-shell) {
+  max-height: min(500px, calc(100vh - 320px));
+  border-radius: 8px;
+}
+
+.avatar-stage :deep(.avatar-canvas),
+.avatar-stage :deep(.avatar-overlay) {
+  border-radius: 6px;
+}
+
+.interviewer-panel h1,
+.interviewer-panel p {
+  text-align: center;
+}
+
+.avatar-status {
+  width: fit-content;
+  align-self: center;
+  border-radius: 6px;
+}
+
+.interviewer-action-row {
+  margin-top: 18px;
+}
+
+.dialog-panel {
+  grid-template-rows: minmax(64px, auto) 46px minmax(0, 1fr) auto;
+  border-left: 1px solid var(--card-border);
+}
+
+.dialog-head {
+  min-height: 64px;
+  padding: 12px 28px;
+  align-items: center;
+}
+
+.dialog-head h2 {
+  font-size: 18px;
+}
+
+.dialog-head span,
+.theme-toggle {
+  height: 28px;
+  border-radius: 6px;
+}
+
+.content-tabs {
+  padding: 7px 28px;
+  border-bottom: 1px solid var(--card-border);
+}
+
+.content-tabs button {
+  height: 32px;
+  border-radius: 8px;
+}
+
+.report-page {
+  padding: 24px 28px 44px;
+  gap: 14px;
+  align-content: start;
+}
+
+.report-page > * {
+  width: min(100%, 1280px);
+  justify-self: center;
+}
+
+.report-hero {
+  grid-template-columns: minmax(320px, 0.72fr) minmax(520px, 1fr);
+  gap: 14px;
+}
+
+.report-score-panel {
+  min-height: 210px;
+  padding: 24px 28px;
+  align-content: center;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: #ff6b35;
+  box-shadow: 8px 8px 0 rgba(21, 23, 18, 0.08);
+}
+
+.report-score-panel strong {
+  font-size: 64px;
+}
+
+.report-score-panel p {
+  max-width: 520px;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.report-overview-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.report-overview-grid article {
+  min-height: 96px;
+  padding: 18px;
+  border-radius: 8px;
+}
+
+.report-overview-grid strong {
+  font-size: 30px;
+}
+
+.report-meta-row {
+  grid-template-columns: 1.1fr 1.35fr 0.8fr 0.75fr;
+  gap: 10px;
+}
+
+.report-meta-row div,
+.report-section-card,
+.review-card {
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.report-meta-row div {
+  padding: 14px 16px;
+}
+
+.report-meta-row div::after,
+.report-section-card::after,
+.review-card::after {
+  display: none;
+}
+
+.report-section-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.report-section-card {
+  min-height: 172px;
+  padding: 18px 20px;
+}
+
+.report-section-card h3 {
+  font-size: 17px;
+}
+
+.report-section-card li {
+  line-height: 1.72;
+}
+
+.question-review-section {
+  margin-top: 2px;
+}
+
+.section-head {
+  padding: 2px 0 4px;
+}
+
+.review-card {
+  padding: 18px 20px;
+}
+
+@media (min-width: 1440px) {
+  .session-page {
+    grid-template-columns: 392px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1120px) {
+  .session-page {
+    grid-template-columns: 330px minmax(0, 1fr);
+  }
+
+  .report-hero,
+  .report-section-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .report-meta-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .interviewer-panel {
+    min-height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  .avatar-stage {
+    min-height: 280px;
+    max-height: 360px;
+  }
+
+  .dialog-panel {
+    border-left: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .dialog-head,
+  .content-tabs,
+  .report-page {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .report-meta-row,
+  .report-overview-grid {
+    grid-template-columns: 1fr;
+  }
+}
 </style>
