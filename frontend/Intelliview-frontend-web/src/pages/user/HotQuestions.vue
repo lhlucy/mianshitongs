@@ -3,7 +3,7 @@
     <header class="studio-nav">
       <router-link to="/user" class="brand-mark" aria-label="返回用户首页">
         <span>AI</span>
-        <strong>数智面聘</strong>
+        <strong>面试通</strong>
       </router-link>
       <nav aria-label="用户端页面导航">
         <router-link to="/user">首页</router-link>
@@ -525,3 +525,4 @@ onMounted(fetchHotQuestions)
   }
 }
 </style>
+

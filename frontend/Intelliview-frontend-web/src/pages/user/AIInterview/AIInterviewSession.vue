@@ -22,7 +22,7 @@
           />
         </div>
         <h1>AI 面试官</h1>
-        <p>数智面聘 · {{ currentTechLabel }}</p>
+        <p>面试通 · {{ currentTechLabel }}</p>
         <span class="avatar-status" :class="{ online: avatarSession?.connected && !avatarError }">
           {{ avatarStatusText }}
         </span>
@@ -3226,3 +3226,4 @@ onUnmounted(() => {
   }
 }
 </style>
+

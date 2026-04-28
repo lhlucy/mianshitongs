@@ -4,7 +4,7 @@
       <router-link to="/admin" class="brand">
         <span class="brand-mark">管</span>
         <div v-if="!collapsed" class="brand-copy">
-          <strong>Intelliview Admin</strong>
+          <strong>面试通 Admin</strong>
           <small>Admin Console</small>
         </div>
       </router-link>
@@ -347,3 +347,4 @@ const handleLogout = () => {
   }
 }
 </style>
+

@@ -3,9 +3,9 @@
     <div class="footer-container">
       <div class="footer-brand">
         <div class="footer-logo">
-          <div class="logo-mark">L</div>
+          <div class="logo-mark">面</div>
           <div>
-            <h3>Intelliview</h3>
+            <h3>面试通</h3>
             <p>围绕目标岗位，把选岗、刷题和复盘串成一条清晰的准备路径。</p>
           </div>
         </div>
@@ -29,8 +29,8 @@
 
         <section>
           <h4>平台支持</h4>
-          <a href="mailto:support@intelliview.ai">题目反馈</a>
-          <a href="mailto:contact@intelliview.ai">联系我们</a>
+          <a href="mailto:support@mianshitong.ai">题目反馈</a>
+          <a href="mailto:contact@mianshitong.ai">联系我们</a>
           <span>用户协议</span>
           <span>隐私说明</span>
         </section>
@@ -53,7 +53,7 @@
     </div>
 
     <div class="footer-bottom">
-      <span>© 2026 Intelliview. 保留所有权利。</span>
+      <span>© 2026 面试通. 保留所有权利。</span>
       <span>浅色 / 深色双主题，面向真实岗位准备场景</span>
     </div>
   </footer>
@@ -235,3 +235,4 @@ const userRole = computed(() => localStorage.getItem('userRole') || 'user')
   }
 }
 </style>
+

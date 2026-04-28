@@ -2,7 +2,7 @@
   <div class="loading-page">
     <div class="loading-shell">
       <section class="loading-hero">
-        <span class="eyebrow">INTELLIVIEW INTERVIEW</span>
+        <span class="eyebrow">MIANSHITONG INTERVIEW</span>
         <h1>AI 正在搭建你的模拟面试现场</h1>
         <p>加载页会直接完成岗位理解、题目生成和面试启动，不再只是播放一个占位动画。</p>
 

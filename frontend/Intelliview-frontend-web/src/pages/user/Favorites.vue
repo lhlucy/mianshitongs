@@ -1,13 +1,13 @@
 <template>
   <div class="favorites-page">
     <header class="studio-header">
-      <router-link to="/user" class="studio-brand" aria-label="数智面聘首页">
+      <router-link to="/user" class="studio-brand" aria-label="面试通首页">
         <span class="studio-brand-mark" aria-hidden="true">
           <i></i>
           <b></b>
         </span>
         <span class="studio-brand-copy">
-          <strong>数智面聘</strong>
+          <strong>面试通</strong>
           <small>AI Interview Studio</small>
         </span>
       </router-link>
@@ -241,29 +241,50 @@ onMounted(loadFavorites)
   display: grid;
   place-items: center;
   border: 1px solid rgba(21, 23, 18, 0.18);
-  border-radius: 8px;
-  background: var(--ink);
-  box-shadow: 6px 6px 0 var(--orange);
+  border-radius: 10px;
+  background: var(--paper-2);
+  box-shadow: 5px 5px 0 var(--orange);
 }
 
 .studio-brand-mark i,
 .studio-brand-mark b {
   position: absolute;
   display: block;
-  border-radius: 999px;
-  background: var(--paper-2);
+  transform: none;
 }
 
 .studio-brand-mark i {
-  width: 20px;
-  height: 4px;
-  transform: rotate(-35deg);
+  left: 8px;
+  top: 9px;
+  width: 22px;
+  height: 15px;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  background: transparent;
+}
+
+.studio-brand-mark i::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  bottom: -8px;
+  width: 8px;
+  height: 8px;
+  border-left: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+  border-bottom-left-radius: 3px;
+  background: var(--paper-2);
 }
 
 .studio-brand-mark b {
-  width: 4px;
-  height: 20px;
-  transform: rotate(-35deg);
+  right: 7px;
+  bottom: 8px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--paper-2);
+  border-radius: 999px;
+  background: var(--teal);
+  box-shadow: 0 0 0 2px var(--ink);
 }
 
 .studio-brand-copy {
@@ -692,3 +713,4 @@ onMounted(loadFavorites)
   }
 }
 </style>
+
