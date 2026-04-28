@@ -25,6 +25,7 @@ backend/**/logs/
 .env.production.local
 
 # IDE 和编辑器文件
+.codex/
 .vscode/
 .idea/
 .trae/

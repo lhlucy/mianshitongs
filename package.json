@@ -1,7 +1,0 @@
-{
-  "name": "Intelliview",
-  "private": true,
-  "dependencies": {
-    "md-editor-v3": "^6.3.1"
-  }
-}
