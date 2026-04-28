@@ -420,4 +420,77 @@ const handleLogin = async () => {
     padding: 24px 18px;
   }
 }
+
+.auth-page {
+  background: #f6eddb;
+  color: #151712;
+}
+
+.brand-side {
+  background: rgba(255, 252, 244, 0.86);
+  border-right: 1px solid rgba(21, 23, 18, 0.12);
+}
+
+.brand span {
+  color: #fffaf0;
+  background: #151712;
+  box-shadow: 5px 5px 0 #ff6b35;
+}
+
+.brand strong,
+.brand-copy h1,
+.feature-list strong,
+.auth-head h2 {
+  color: #151712;
+}
+
+.brand-copy p,
+.auth-head span,
+.form-row a,
+.auth-footer a,
+.login-switch a {
+  color: #ff6b35;
+}
+
+.brand-copy span,
+.feature-list span,
+.auth-head p,
+.auth-footer p,
+.login-switch span {
+  color: #6e7569;
+}
+
+.feature-list article,
+.auth-card,
+.login-switch {
+  border: 1px solid rgba(21, 23, 18, 0.12);
+  border-radius: 8px;
+  background: rgba(255, 252, 244, 0.86);
+}
+
+.feature-list .el-icon {
+  color: #0e9f8f;
+  background: rgba(14, 159, 143, 0.12);
+}
+
+.auth-card {
+  box-shadow: 12px 12px 0 rgba(255, 107, 53, 0.13);
+}
+
+.auth-form :deep(.el-input__wrapper) {
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.42);
+  box-shadow: 0 0 0 1px rgba(21, 23, 18, 0.12) inset;
+}
+
+.auth-form :deep(.el-input__wrapper.is-focus) {
+  box-shadow: 0 0 0 1px #ff6b35 inset, 0 0 0 4px rgba(255, 107, 53, 0.12);
+}
+
+:deep(.submit-btn.el-button--primary) {
+  border: 1px solid #151712;
+  color: #fffaf0;
+  background: #151712;
+  box-shadow: 6px 6px 0 #ff6b35;
+}
 </style>

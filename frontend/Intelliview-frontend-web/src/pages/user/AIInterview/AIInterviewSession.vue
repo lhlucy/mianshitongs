@@ -1038,36 +1038,37 @@ onUnmounted(() => {
 
 <style scoped>
 .session-page {
-  --page-bg: #fff7f3;
-  --panel-bg: #ffffff;
-  --side-bg: #ffffff;
-  --card-bg: #fff2ec;
-  --card-border: #ffd8c8;
-  --primary-text: #242733;
-  --muted-text: #7a8496;
-  --soft-text: #96a0af;
-  --accent: #ff5a2a;
-  --accent-soft: #fff1eb;
-  --bot-icon-bg: #fff1eb;
-  --bot-bubble-bg: #ffffff;
-  --user-bubble-bg: #ff5a2a;
-  --input-bg: #ffffff;
-  --input-border: #f1d9ce;
-  --success: #24a865;
-  --success-bg: #eafaf1;
-  --report-card-bg: #fbfcfe;
-  --report-card-border: #e7ebf3;
-  --report-divider: rgba(36, 39, 51, 0.08);
-  --report-shadow: 0 10px 24px rgba(27, 36, 56, 0.035);
-  --report-muted-bg: #ffffff;
-  --report-text: #4f5968;
-  --report-hero-shadow: 0 24px 48px rgba(255, 90, 42, 0.22);
+  --page-bg: #f6eddb;
+  --panel-bg: rgba(255, 252, 244, 0.9);
+  --side-bg: rgba(255, 252, 244, 0.92);
+  --card-bg: rgba(255, 255, 255, 0.36);
+  --card-border: rgba(21, 23, 18, 0.12);
+  --primary-text: #151712;
+  --muted-text: #6e7569;
+  --soft-text: #7b8276;
+  --accent: #ff6b35;
+  --accent-soft: rgba(255, 107, 53, 0.1);
+  --bot-icon-bg: rgba(14, 159, 143, 0.12);
+  --bot-bubble-bg: rgba(255, 252, 244, 0.92);
+  --user-bubble-bg: #151712;
+  --input-bg: rgba(255, 252, 244, 0.92);
+  --input-border: rgba(21, 23, 18, 0.14);
+  --success: #0e9f8f;
+  --success-bg: rgba(14, 159, 143, 0.12);
+  --report-card-bg: rgba(255, 252, 244, 0.86);
+  --report-card-border: rgba(21, 23, 18, 0.12);
+  --report-divider: rgba(21, 23, 18, 0.12);
+  --report-shadow: 10px 10px 0 rgba(255, 107, 53, 0.13);
+  --report-muted-bg: rgba(255, 255, 255, 0.36);
+  --report-text: #30342b;
+  --report-hero-shadow: 10px 10px 0 rgba(255, 107, 53, 0.16);
   height: 100vh;
   display: grid;
   grid-template-columns: minmax(360px, 38.2%) minmax(0, 61.8%);
   overflow: hidden;
   background: var(--page-bg);
   color: var(--primary-text);
+  font-family: "Avenir Next", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
 }
 
 .theme-dark {

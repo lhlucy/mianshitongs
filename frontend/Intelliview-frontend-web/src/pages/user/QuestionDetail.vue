@@ -1,196 +1,136 @@
 <template>
   <div class="question-detail-container">
-    <!-- 头部组件 -->
-    <Header />
-    <!-- 顶部渐变背景 -->
-    <div class="top-gradient"></div>
-    
-    <!-- 主内容区 -->
-    <div class="main-content">
-      <!-- 左侧内容 -->
-      <div class="left-content">
-        <!-- 题目详情 -->
-        <div v-if="loading" class="loading-state">
-          <el-skeleton :rows="10" animated />
-        </div>
-        
-        <!-- 错误状态 -->
-        <div v-else-if="error" class="error-state">
-          <el-empty>
-            <template #description>
-              <p>{{ error }}</p>
-              <el-button type="primary" size="small" @click="fetchQuestion">重试</el-button>
-            </template>
-          </el-empty>
-        </div>
-        
-        <!-- 题目内容 -->
-        <div v-else-if="question" class="question-content">
-          <!-- 顶部导航 -->
-          <div class="top-nav">
-            <el-page-header @back="goBack" content="题目详情" />
-          </div>
-          
-          <!-- 题目标题 -->
-          <div class="question-header">
-            <div class="title-section">
-              <h1 class="question-title">{{ question.id }}. {{ question.title }}</h1>
-              <div class="question-tags">
-                <el-tag type="warning" class="difficulty-tag">
-                  {{ question.difficultyLabel || (question.difficulty === 'EASY' ? '简单' : question.difficulty === 'MEDIUM' ? '中等' : '困难') }}
-                </el-tag>
-                <template v-for="tag in question.tags" :key="tag?.id">
-                  <el-tag v-if="tag" class="category-tag">
-                    {{ tag.name }}
-                  </el-tag>
-                </template>
-              </div>
-            </div>
-            
-            <!-- 题目元信息 -->
-            <div class="question-meta">
-              <el-button 
-                size="small" 
-                class="meta-btn favorite-btn" 
-                :class="{ 'favorited': question.isFavorited }"
-                @click="toggleFavorite"
-              >
-                <el-icon v-if="question.isFavorited"><StarFilled /></el-icon>
-                <el-icon v-else><Star /></el-icon> {{ question.isFavorited ? '已收藏' : '收藏' }}
-              </el-button>
-              <el-button size="small" class="meta-btn" @click="shareQuestion">
-                <el-icon><Share /></el-icon> 分享
-              </el-button>
-              <el-button size="small" class="meta-btn" @click="toggleLike">
-                <i class="fas fa-thumbs-up"></i> {{ question.likeCount }}
-              </el-button>
-              <el-button size="small" class="meta-btn">
-                <el-icon><View /></el-icon> {{ question.viewCount }}
-              </el-button>
+    <header class="studio-nav">
+      <router-link to="/user" class="brand-mark">
+        <span>AI</span>
+        <strong>数智面聘</strong>
+      </router-link>
+      <nav aria-label="用户端页面导航">
+        <router-link to="/user">首页</router-link>
+        <router-link to="/user/practice">岗位刷题</router-link>
+        <router-link to="/user/favorites">我的收藏</router-link>
+        <router-link to="/user/history">历史记录</router-link>
+      </nav>
+      <button class="ghost-action" type="button" @click="fetchQuestion">
+        <i class="fa-solid fa-rotate-right"></i>
+        重新加载
+      </button>
+    </header>
+
+    <main class="detail-main">
+      <section v-if="loading" class="state-panel">
+        <el-skeleton :rows="10" animated />
+      </section>
+
+      <section v-else-if="error" class="state-panel empty-panel">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <h1>{{ error }}</h1>
+        <button class="primary-action" type="button" @click="fetchQuestion">重试</button>
+      </section>
+
+      <template v-else-if="question">
+        <section class="question-hero">
+          <button class="back-link" type="button" @click="goBack">
+            <i class="fa-solid fa-arrow-left"></i>
+            返回首页
+          </button>
+          <div class="hero-copy">
+            <p class="eyebrow">QUESTION DETAIL</p>
+            <h1>{{ question.title }}</h1>
+            <div class="tag-line">
+              <span class="difficulty-tag">
+                {{ question.difficultyLabel || (question.difficulty === 'EASY' ? '简单' : question.difficulty === 'MEDIUM' ? '中等' : '困难') }}
+              </span>
+              <span v-if="question.category?.name">{{ question.category.name }}</span>
+              <span v-for="tag in question.tags" :key="tag?.id">{{ tag?.name }}</span>
             </div>
           </div>
-          
-          <!-- 题目描述 -->
-          <h2 class="section-title">题目描述</h2>
-          <div class="question-text" v-if="question.questionText">
-            <div class="markdown-preview" v-html="formattedQuestionText"></div>
-          </div>
-          
-          <!-- 功能按钮 -->
-          <div class="action-buttons">
-            <div class="all-buttons">
-              <el-button type="primary" plain class="action-btn active">推荐答案</el-button>
-              <el-button class="action-btn">视频讲解</el-button>
-              <el-button class="action-btn">测试一下</el-button>
-              <el-button class="action-btn">面试问答</el-button>
-              <el-button class="action-btn">开始面试</el-button>
-              <div class="right-buttons">
-                <el-button size="small" class="action-btn">
-                  <el-icon><Microphone /></el-icon> 语音朗读
-                </el-button>
-                <el-button size="small" class="action-btn" @click="showAnswer = !showAnswer">
-                  <el-icon><View /></el-icon> {{ showAnswer ? '隐藏答案' : '展示答案' }}
-                </el-button>
+        </section>
+
+        <section class="toolbar-strip">
+          <button type="button" :class="{ active: question.isFavorited }" @click="toggleFavorite">
+            <el-icon v-if="question.isFavorited"><StarFilled /></el-icon>
+            <el-icon v-else><Star /></el-icon>
+            {{ question.isFavorited ? '已收藏' : '收藏' }}
+          </button>
+          <button type="button" :class="{ active: question.isLiked }" @click="toggleLike">
+            <i class="fa-solid fa-thumbs-up"></i>
+            {{ question.likeCount || 0 }}
+          </button>
+          <button type="button" @click="shareQuestion">
+            <el-icon><Share /></el-icon>
+            分享
+          </button>
+          <button type="button" @click="showAnswer = !showAnswer">
+            <el-icon v-if="showAnswer"><Hide /></el-icon>
+            <el-icon v-else><View /></el-icon>
+            {{ showAnswer ? '隐藏答案' : '展示答案' }}
+          </button>
+        </section>
+
+        <section class="detail-layout">
+          <article class="content-column">
+            <section class="reading-panel">
+              <div class="section-head">
+                <p class="eyebrow">PROMPT</p>
+                <h2>题目描述</h2>
               </div>
-            </div>
-          </div>
-          
-          <!-- 答案区域 -->
-          <div class="answer-section">
-            <h2 class="section-title">题目答案</h2>
-            <!-- 答案隐藏状态 -->
-            <div v-if="!showAnswer" class="answer-hidden">
-              <div class="hidden-icon">
-                <el-icon class="hide-icon"><Hide /></el-icon>
+              <div v-if="question.questionText" class="markdown-preview" v-html="formattedQuestionText"></div>
+              <p v-else class="empty-copy">暂无题目描述。</p>
+            </section>
+
+            <section class="answer-panel">
+              <div class="section-head compact">
+                <p class="eyebrow">REFERENCE ANSWER</p>
+                <h2>推荐答案</h2>
               </div>
-              <div class="hidden-text">答案已隐藏</div>
-              <el-button type="primary" class="show-answer-btn" @click="showAnswer = true">
-                显示答案
-              </el-button>
-            </div>
-            
-            <!-- 答案显示状态 -->
-            <div v-else class="answer-content">
-              <!-- Markdown渲染区域 -->
-              <div class="markdown-preview" v-html="formattedContent"></div>
-            </div>
-          </div>
-          
-          <!-- 相关题目 -->
-          <div class="related-questions" v-if="relatedQuestions.length > 0">
-            <h3 class="section-title">相关题目</h3>
-            <div class="related-list">
-              <div v-for="item in relatedQuestions" :key="item.id" class="related-item" @click="goToQuestion(item.id)">
-                <span class="related-id">{{ item.id }}.</span>
-                <span class="related-title">{{ item.title }}</span>
-                <el-tag size="small" class="related-difficulty">
-                  {{ item.difficulty === 'EASY' ? '简单' : item.difficulty === 'MEDIUM' ? '中等' : '困难' }}
-                </el-tag>
+              <div v-if="!showAnswer" class="answer-hidden">
+                <el-icon><Hide /></el-icon>
+                <strong>答案已隐藏</strong>
+                <span>先在脑中组织回答，再展开答案做对照。</span>
+                <button class="primary-action" type="button" @click="showAnswer = true">显示答案</button>
               </div>
-            </div>
-          </div>
-          
-          <!-- 分享奖励 -->
-          <div class="share-reward">
-            <div class="reward-text">分享最高赚 ¥64.5</div>
-            <div class="share-buttons">
-              <el-button size="small" class="share-btn" @click="copyLink">
-                <el-icon><Link /></el-icon>
-              </el-button>
-              <el-button size="small" class="share-btn" @click="shareToWechat">
-                <el-icon><ChatDotRound /></el-icon>
-              </el-button>
-              <el-button size="small" class="share-btn" @click="shareToMobile">
-                <el-icon><Cellphone /></el-icon>
-              </el-button>
-            </div>
-          </div>
-        </div>
-      </div>
-      
-      <!-- 右侧内容 -->
-      <div class="right-content">
-        <div class="sidebar">
-          <!-- 题目统计 -->
-          <div class="stats-card">
-            <h4 class="card-title">题目统计</h4>
-            <div class="stats-list">
-              <div class="stat-item">
-                <span class="stat-label">浏览量</span>
-                <span class="stat-value">{{ question?.viewCount || 0 }}</span>
+              <div v-else class="markdown-preview answer-content" v-html="formattedContent"></div>
+            </section>
+
+            <section v-if="relatedQuestions.length > 0" class="related-panel">
+              <div class="section-head compact">
+                <p class="eyebrow">NEXT QUESTIONS</p>
+                <h2>相关题目</h2>
               </div>
-              <div class="stat-item">
-                <span class="stat-label">点赞数</span>
-                <span class="stat-value">{{ question?.likeCount || 0 }}</span>
+              <article v-for="item in relatedQuestions" :key="item.id" class="related-item" @click="goToQuestion(item.id)">
+                <span>{{ item.id }}</span>
+                <strong>{{ item.title }}</strong>
+                <em>{{ item.difficulty === 'EASY' ? '简单' : item.difficulty === 'MEDIUM' ? '中等' : '困难' }}</em>
+              </article>
+            </section>
+          </article>
+
+          <aside class="side-column">
+            <section class="stat-panel">
+              <p class="eyebrow">QUESTION SIGNAL</p>
+              <h2>题目统计</h2>
+              <div class="stat-grid">
+                <article><span>浏览量</span><strong>{{ question.viewCount || 0 }}</strong></article>
+                <article><span>点赞数</span><strong>{{ question.likeCount || 0 }}</strong></article>
+                <article><span>回答数</span><strong>{{ question.answerCount || 0 }}</strong></article>
+                <article><span>收藏数</span><strong>{{ question.markCount || 0 }}</strong></article>
               </div>
-              <div class="stat-item">
-                <span class="stat-label">回答数</span>
-                <span class="stat-value">{{ question?.answerCount || 0 }}</span>
+            </section>
+
+            <section class="share-panel">
+              <h2>分享题目</h2>
+              <p>把这道题发给同伴，形成一次互相追问的练习。</p>
+              <div class="share-actions">
+                <button type="button" @click="copyLink"><el-icon><Link /></el-icon>复制链接</button>
+                <button type="button" @click="shareToWechat"><el-icon><ChatDotRound /></el-icon>微信</button>
+                <button type="button" @click="shareToMobile"><el-icon><Cellphone /></el-icon>手机</button>
               </div>
-              <div class="stat-item">
-                <span class="stat-label">收藏数</span>
-                <span class="stat-value">{{ question?.markCount || 0 }}</span>
-              </div>
-              <div class="stat-item">
-                <span class="stat-label">分享数</span>
-                <span class="stat-value">{{ question?.shareCount || 0 }}</span>
-              </div>
-            </div>
-          </div>
-          
-          <!-- 题目分类 -->
-          <div class="category-card" v-if="question">
-            <h4 class="card-title">题目分类</h4>
-            <div class="category-info">
-              <span class="category-name">{{ question.category?.name || '面试题' }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    
-    <!-- 底部组件 -->
-    <Footer />
+            </section>
+          </aside>
+        </section>
+      </template>
+    </main>
   </div>
 </template>
 
@@ -241,9 +181,7 @@ service.interceptors.response.use(
   }
 )
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Star, Share, StarFilled, View, Microphone, Hide, Link, ChatDotRound, Cellphone } from '@element-plus/icons-vue'
-import Header from '../../components/Header/index.vue'
-import Footer from '../../components/Footer/index.vue'
+import { Star, Share, StarFilled, View, Hide, Link, ChatDotRound, Cellphone } from '@element-plus/icons-vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -1340,6 +1278,429 @@ onMounted(() => {
   .share-buttons {
     align-self: stretch;
     justify-content: flex-end;
+  }
+}
+
+.question-detail-container {
+  --page-bg: #f6eddb;
+  --ink: #151712;
+  --ink-2: #30342b;
+  --muted: #6e7569;
+  --panel: rgba(255, 252, 244, 0.86);
+  --line: rgba(21, 23, 18, 0.12);
+  --orange: #ff6b35;
+  --teal: #0e9f8f;
+  min-height: 100vh;
+  background: var(--page-bg);
+  color: var(--ink);
+  font-family: "Avenir Next", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+}
+
+.studio-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  min-height: 72px;
+  padding: 14px clamp(18px, 4vw, 48px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 252, 244, 0.82);
+  backdrop-filter: blur(18px);
+}
+
+.brand-mark {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 900;
+}
+
+.brand-mark span {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  color: #fffaf0;
+  background: var(--ink);
+  box-shadow: 5px 5px 0 var(--orange);
+}
+
+.studio-nav nav {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+}
+
+.studio-nav nav a {
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.studio-nav nav a.router-link-active {
+  color: var(--orange);
+  background: rgba(255, 107, 53, 0.1);
+}
+
+.detail-main {
+  width: min(1180px, calc(100% - 36px));
+  margin: 0 auto;
+  padding: 42px 0 72px;
+}
+
+.state-panel {
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.empty-panel {
+  min-height: 300px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.empty-panel i {
+  color: var(--orange);
+  font-size: 32px;
+}
+
+.question-hero {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.eyebrow {
+  color: var(--orange);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.hero-copy h1 {
+  margin: 8px 0 16px;
+  max-width: 920px;
+  font-size: clamp(32px, 5.4vw, 62px);
+  line-height: 1.06;
+  font-weight: 900;
+}
+
+.tag-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag-line span,
+.difficulty-tag {
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.38);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.difficulty-tag {
+  color: #fffaf0;
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.ghost-action,
+.back-link,
+.toolbar-strip button,
+.share-actions button,
+.primary-action {
+  min-height: 44px;
+  border-radius: 8px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.ghost-action,
+.back-link,
+.toolbar-strip button,
+.share-actions button {
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.primary-action {
+  padding: 0 18px;
+  border: 1px solid var(--ink);
+  color: #fffaf0;
+  background: var(--ink);
+  box-shadow: 6px 6px 0 var(--orange);
+}
+
+.toolbar-strip {
+  margin-top: 28px;
+  padding: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.toolbar-strip button.active {
+  color: var(--orange);
+  border-color: rgba(255, 107, 53, 0.42);
+  background: rgba(255, 107, 53, 0.1);
+}
+
+.detail-layout {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 318px;
+  gap: 22px;
+  align-items: start;
+}
+
+.content-column,
+.side-column {
+  display: grid;
+  gap: 18px;
+}
+
+.reading-panel,
+.answer-panel,
+.related-panel,
+.stat-panel,
+.share-panel {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.section-head {
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.section-head h2,
+.stat-panel h2,
+.share-panel h2 {
+  margin: 6px 0 0;
+  color: var(--ink);
+  font-size: 25px;
+  line-height: 1.25;
+  font-weight: 900;
+}
+
+.markdown-preview {
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+.markdown-preview :deep(h1),
+.markdown-preview :deep(h2),
+.markdown-preview :deep(h3) {
+  margin: 24px 0 10px;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+.markdown-preview :deep(p) {
+  margin: 0 0 14px;
+}
+
+.markdown-preview :deep(pre) {
+  padding: 16px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(21, 23, 18, 0.06);
+}
+
+.markdown-preview :deep(code) {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+.markdown-preview :deep(ul),
+.markdown-preview :deep(ol) {
+  padding-left: 22px;
+}
+
+.empty-copy {
+  color: var(--muted);
+}
+
+.answer-hidden {
+  min-height: 260px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 12px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.3);
+  text-align: center;
+}
+
+.answer-hidden .el-icon {
+  color: var(--orange);
+  font-size: 32px;
+}
+
+.answer-hidden span,
+.share-panel p {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.related-item {
+  padding: 14px 0;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 58px;
+  gap: 12px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.related-item:first-of-type {
+  border-top: none;
+}
+
+.related-item span,
+.stat-grid strong {
+  font-family: "DIN Alternate", "Avenir Next", sans-serif;
+}
+
+.related-item span {
+  color: var(--orange);
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.related-item strong {
+  line-height: 1.5;
+}
+
+.related-item em {
+  color: var(--muted);
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.side-column {
+  position: sticky;
+  top: 96px;
+}
+
+.stat-panel {
+  border-color: var(--ink);
+  box-shadow: 10px 10px 0 rgba(255, 107, 53, 0.16);
+}
+
+.stat-grid {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.stat-grid article {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.34);
+}
+
+.stat-grid span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.stat-grid strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 28px;
+}
+
+.share-actions {
+  margin-top: 16px;
+  display: grid;
+  gap: 10px;
+}
+
+.ghost-action:hover,
+.back-link:hover,
+.toolbar-strip button:hover,
+.share-actions button:hover,
+.primary-action:hover,
+.related-item:hover {
+  transform: translateY(-2px);
+}
+
+@media (max-width: 980px) {
+  .studio-nav {
+    flex-wrap: wrap;
+  }
+
+  .question-hero,
+  .detail-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .side-column {
+    position: static;
+  }
+}
+
+@media (max-width: 620px) {
+  .toolbar-strip button,
+  .share-actions button,
+  .primary-action,
+  .back-link,
+  .ghost-action {
+    width: 100%;
+  }
+
+  .stat-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
   }
 }
 </style>

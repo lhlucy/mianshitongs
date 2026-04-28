@@ -383,4 +383,73 @@ const handleRegister = async () => {
     border-left: none;
   }
 }
+
+.auth-page {
+  background: #f6eddb;
+  color: #151712;
+}
+
+.brand-side {
+  background: rgba(255, 252, 244, 0.86);
+  border-right: 1px solid rgba(21, 23, 18, 0.12);
+}
+
+.brand span {
+  color: #fffaf0;
+  background: #151712;
+  box-shadow: 5px 5px 0 #ff6b35;
+}
+
+.brand strong,
+.brand-copy h1,
+.auth-head h2 {
+  color: #151712;
+}
+
+.brand-copy p,
+.auth-head span,
+.auth-footer a {
+  color: #ff6b35;
+}
+
+.brand-copy span,
+.auth-head p,
+.auth-footer p {
+  color: #6e7569;
+}
+
+.auth-card {
+  border: 1px solid rgba(21, 23, 18, 0.12);
+  border-radius: 8px;
+  background: rgba(255, 252, 244, 0.86);
+  box-shadow: 12px 12px 0 rgba(255, 107, 53, 0.13);
+}
+
+.data-card {
+  border-radius: 8px;
+  color: #fffaf0;
+  background: #151712;
+  box-shadow: 8px 8px 0 #ff6b35;
+}
+
+.data-card span {
+  color: rgba(255, 250, 240, 0.72);
+}
+
+.auth-form :deep(.el-input__wrapper) {
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.42);
+  box-shadow: 0 0 0 1px rgba(21, 23, 18, 0.12) inset;
+}
+
+.auth-form :deep(.el-input__wrapper.is-focus) {
+  box-shadow: 0 0 0 1px #ff6b35 inset, 0 0 0 4px rgba(255, 107, 53, 0.12);
+}
+
+:deep(.submit-btn.el-button--primary) {
+  border: 1px solid #151712;
+  color: #fffaf0;
+  background: #151712;
+  box-shadow: 6px 6px 0 #ff6b35;
+}
 </style>
