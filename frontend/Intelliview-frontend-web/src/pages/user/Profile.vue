@@ -1,93 +1,127 @@
 <template>
   <div class="profile-page">
-    <aside class="app-sidebar">
-      <router-link to="/user" class="brand">
-        <span>AI</span>
-        <strong>数智面聘</strong>
+    <header class="studio-header">
+      <router-link to="/user" class="studio-brand" aria-label="数智面聘首页">
+        <span class="studio-brand-mark" aria-hidden="true">
+          <i></i>
+          <b></b>
+        </span>
+        <span class="studio-brand-copy">
+          <strong>数智面聘</strong>
+          <small>AI Interview Studio</small>
+        </span>
       </router-link>
 
-      <nav class="side-nav" aria-label="个人中心导航">
-        <router-link v-for="item in navItems" :key="item.path" :to="item.path" :class="{ active: item.path === '/user/profile' }">
+      <nav class="studio-nav" aria-label="个人中心导航">
+        <router-link v-for="item in navItems" :key="item.path" :to="item.path">
           <el-icon><component :is="item.icon" /></el-icon>
-          {{ item.label }}
+          <span>{{ item.label }}</span>
         </router-link>
       </nav>
-    </aside>
+
+      <div class="studio-actions">
+        <button type="button" class="ghost-link" @click="openEdit">编辑资料</button>
+        <button type="button" class="ink-link" @click="logout">
+          <el-icon><User /></el-icon>
+          退出登录
+        </button>
+      </div>
+    </header>
 
     <main class="profile-main">
-      <section class="profile-banner">
-        <div class="profile-identity">
-          <el-avatar :size="68" :src="avatarUrl" class="avatar-ring">{{ userInitial }}</el-avatar>
+      <section class="profile-hero" aria-labelledby="profile-title">
+        <div class="identity-panel">
+          <el-avatar :size="78" :src="avatarUrl" class="avatar-ring">{{ userInitial }}</el-avatar>
           <div>
-            <h1>{{ displayName }}</h1>
-            <p>意向岗位：{{ targetRoleName }}</p>
-            <span>{{ profile?.email || '未绑定邮箱' }}　·　{{ profile?.targetCity || '未设置意向城市' }}</span>
+            <span class="section-kicker">Personal Console</span>
+            <h1 id="profile-title">{{ displayName }}</h1>
+            <p>意向岗位：{{ targetRoleName }} · {{ profile?.targetCity || '未设置意向城市' }}</p>
           </div>
         </div>
 
-        <div class="banner-stats">
-          <article><strong>{{ practiceStats.totalCount }}</strong><span>刷题数</span></article>
-          <article><strong>{{ interviewStats.count }}</strong><span>模拟面试</span></article>
-          <article><strong>{{ interviewStats.averageScore }}</strong><span>平均分</span></article>
-        </div>
+        <aside class="profile-stats" aria-label="训练统计">
+          <article>
+            <strong>{{ practiceStats.totalCount }}</strong>
+            <span>刷题记录</span>
+          </article>
+          <article>
+            <strong>{{ interviewStats.count }}</strong>
+            <span>模拟面试</span>
+          </article>
+          <article>
+            <strong>{{ interviewStats.averageScore || '待生成' }}</strong>
+            <span>平均分</span>
+          </article>
+          <article>
+            <strong>{{ resumes.length }}</strong>
+            <span>简历资产</span>
+          </article>
+        </aside>
       </section>
 
-      <section class="content-grid">
-        <div class="left-column">
-          <section class="info-card">
-            <div class="panel-head">
-              <h2>个人信息</h2>
-              <button type="button" @click="openEdit">
-                <el-icon><EditPen /></el-icon>
-                编辑资料
-              </button>
-            </div>
-
-            <dl class="info-list">
-              <div><dt>用户名</dt><dd>{{ profile?.username || '-' }}</dd></div>
-              <div><dt>昵称</dt><dd>{{ displayName }}</dd></div>
-              <div><dt>邮箱</dt><dd>{{ profile?.email || '-' }}</dd></div>
-              <div><dt>手机号</dt><dd>{{ profile?.phone || '-' }}</dd></div>
-              <div><dt>意向岗位</dt><dd>{{ targetRoleName }}</dd></div>
-              <div><dt>意向城市</dt><dd>{{ profile?.targetCity || '-' }}</dd></div>
-              <div><dt>期望薪资</dt><dd>{{ profile?.expectedSalary || '-' }}</dd></div>
-              <div><dt>招聘类型</dt><dd>{{ profile?.preferredCompanyType || '-' }}</dd></div>
-            </dl>
-          </section>
-
-          <section class="visual-card">
-            <div class="panel-head compact">
-              <h2>训练数据可视化</h2>
-              <small>最近 {{ recentScores.length }} 场</small>
-            </div>
-
-            <div class="chart-wrap">
-              <svg viewBox="0 0 320 150" role="img" aria-label="最近模拟面试得分趋势">
-                <polyline class="grid-line" points="0,120 320,120" />
-                <polyline class="grid-line" points="0,80 320,80" />
-                <polyline class="grid-line" points="0,40 320,40" />
-                <polyline class="trend-fill" :points="trendFillPoints" />
-                <polyline class="trend-line" :points="trendLinePoints" />
-                <circle v-for="point in chartPoints" :key="point.x" :cx="point.x" :cy="point.y" r="4" />
-              </svg>
-              <div class="chart-labels">
-                <span v-for="label in chartLabels" :key="label">{{ label }}</span>
-              </div>
-            </div>
-
-            <div class="ability-bars">
-              <div v-for="item in abilities" :key="item.label">
-                <span>{{ item.label }}</span>
-                <i><b :style="{ width: `${item.value}%`, background: item.color }"></b></i>
-                <strong>{{ item.value }}</strong>
-              </div>
-            </div>
-          </section>
-        </div>
-
-        <section class="resume-card">
+      <section class="profile-grid" aria-label="个人中心工作区">
+        <section class="info-panel" aria-labelledby="info-title">
           <div class="panel-head">
-            <h2>我的简历</h2>
+            <div>
+              <span>Profile</span>
+              <h2 id="info-title">个人信息</h2>
+            </div>
+            <button type="button" @click="openEdit">
+              <el-icon><EditPen /></el-icon>
+              编辑
+            </button>
+          </div>
+
+          <dl class="info-list">
+            <div><dt>用户名</dt><dd>{{ profile?.username || '-' }}</dd></div>
+            <div><dt>昵称</dt><dd>{{ displayName }}</dd></div>
+            <div><dt>邮箱</dt><dd>{{ profile?.email || '-' }}</dd></div>
+            <div><dt>手机号</dt><dd>{{ profile?.phone || '-' }}</dd></div>
+            <div><dt>意向岗位</dt><dd>{{ targetRoleName }}</dd></div>
+            <div><dt>意向城市</dt><dd>{{ profile?.targetCity || '-' }}</dd></div>
+            <div><dt>期望薪资</dt><dd>{{ profile?.expectedSalary || '-' }}</dd></div>
+            <div><dt>招聘类型</dt><dd>{{ profile?.preferredCompanyType || '-' }}</dd></div>
+          </dl>
+        </section>
+
+        <section class="training-panel" aria-labelledby="training-title">
+          <div class="panel-head">
+            <div>
+              <span>Training Signal</span>
+              <h2 id="training-title">训练信号</h2>
+            </div>
+            <small>最近 {{ recentScores.length }} 场</small>
+          </div>
+
+          <div class="chart-wrap">
+            <svg viewBox="0 0 320 150" role="img" aria-label="最近模拟面试得分趋势">
+              <polyline class="grid-line" points="0,120 320,120" />
+              <polyline class="grid-line" points="0,80 320,80" />
+              <polyline class="grid-line" points="0,40 320,40" />
+              <polygon class="trend-fill" :points="trendFillPoints" />
+              <polyline class="trend-line" :points="trendLinePoints" />
+              <circle v-for="point in chartPoints" :key="point.x" :cx="point.x" :cy="point.y" r="4" />
+            </svg>
+            <div class="chart-labels">
+              <span v-for="label in chartLabels" :key="label">{{ label }}</span>
+            </div>
+          </div>
+
+          <div class="ability-bars">
+            <div v-for="item in abilities" :key="item.label">
+              <span>{{ item.label }}</span>
+              <i><b :style="{ width: `${item.value}%`, background: item.color }"></b></i>
+              <strong>{{ item.value }}</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="resume-panel" aria-labelledby="resume-title">
+          <div class="panel-head">
+            <div>
+              <span>Resume Assets</span>
+              <h2 id="resume-title">我的简历</h2>
+            </div>
             <el-upload :auto-upload="false" :show-file-list="false" accept=".pdf,.docx,.txt,.md" :on-change="uploadResume">
               <button type="button" class="upload-main" :disabled="resumeUploading">
                 <el-icon><Plus /></el-icon>
@@ -185,12 +219,14 @@ import {
 } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { computed, onMounted, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import aiInterviewApi, { type AIInterviewHistoryItem } from '@/api/aiInterview'
 import jobRoleApi, { type JobRoleOption } from '@/api/jobRoles'
 import resumeApi, { type UserResume } from '@/api/resumes'
 import userApi, { emptyPracticeStats } from '@/api/user'
-import { authUser, getAvatarInitial, getDisplayName, loadCurrentUser, refreshAuthState, type AuthUser } from '@/utils/auth'
+import { authUser, clearAuthSession, getAvatarInitial, getDisplayName, loadCurrentUser, refreshAuthState, type AuthUser } from '@/utils/auth'
 
+const router = useRouter()
 const navItems = [
   { label: '首页', path: '/user', icon: House },
   { label: '岗位刷题', path: '/user/practice', icon: Collection },
@@ -236,10 +272,10 @@ const trendLinePoints = computed(() => chartPoints.value.map((point) => `${point
 const trendFillPoints = computed(() => `${trendLinePoints.value} 320,150 0,150`)
 const chartLabels = computed(() => recentScores.value.map((_, index) => `第${index + 1}场`))
 const abilities = computed(() => [
-  { label: '完成率', value: Math.round(practiceStats.value.completionRate || 0), color: '#ff5a2a' },
-  { label: '查看答案', value: percent(practiceStats.value.viewAnswerCount, practiceStats.value.totalCount), color: '#416ee6' },
-  { label: '面试均分', value: interviewStats.value.averageScore, color: '#26b96d' },
-  { label: '等级经验', value: Math.min(100, Number(profile.value?.experience || 0)), color: '#8b48e8' }
+  { label: '完成率', value: Math.round(practiceStats.value.completionRate || 0), color: '#ff6b35' },
+  { label: '查看答案', value: percent(practiceStats.value.viewAnswerCount, practiceStats.value.totalCount), color: '#0e9f8f' },
+  { label: '面试均分', value: interviewStats.value.averageScore, color: '#151712' },
+  { label: '等级经验', value: Math.min(100, Number(profile.value?.experience || 0)), color: '#cf4119' }
 ])
 
 function assetUrl(value?: string) {
@@ -332,10 +368,20 @@ async function uploadResume(file: any) {
 }
 
 async function removeResume(id: number) {
-  await ElMessageBox.confirm('确定删除这份简历吗？', '删除简历', { type: 'warning' })
-  await resumeApi.deleteResume(id)
-  resumes.value = resumes.value.filter((item) => item.id !== id)
-  ElMessage.success('简历已删除')
+  try {
+    await ElMessageBox.confirm('确定删除这份简历吗？', '删除简历', { type: 'warning' })
+    await resumeApi.deleteResume(id)
+    resumes.value = resumes.value.filter((item) => item.id !== id)
+    ElMessage.success('简历已删除')
+  } catch (error: any) {
+    if (error === 'cancel' || error === 'close') return
+    ElMessage.error(error?.message || '删除简历失败，请稍后重试')
+  }
+}
+
+function logout() {
+  clearAuthSession()
+  router.push('/login')
 }
 
 onMounted(async () => {
@@ -359,228 +405,348 @@ onMounted(async () => {
 <style scoped>
 .profile-page {
   min-height: 100vh;
-  background: #f6f7f9;
-  color: #242733;
+  --ink: #151712;
+  --ink-2: #30342b;
+  --muted: #6e7569;
+  --paper: #f4ecd9;
+  --paper-2: #fffaf0;
+  --line: rgba(21, 23, 18, 0.12);
+  --orange: #ff6b35;
+  --orange-dark: #cf4119;
+  --teal: #0e9f8f;
+  --green-soft: #d8efe4;
+  --panel: rgba(255, 252, 244, 0.86);
+  background: #f6eddb;
+  color: var(--ink);
 }
 
-.app-sidebar {
-  position: fixed;
-  inset: 0 auto 0 0;
-  width: 200px;
-  border-right: 1px solid #edf0f5;
-  background: #ffffff;
+.studio-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  min-height: 64px;
+  padding: 10px clamp(18px, 4vw, 48px);
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto minmax(190px, 1fr);
+  align-items: center;
+  gap: 20px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 250, 240, 0.86);
+  backdrop-filter: blur(18px);
 }
 
-.brand,
-.side-nav a,
+.studio-brand,
+.studio-nav a,
 .file-actions a {
   text-decoration: none;
 }
 
-.brand {
-  height: 66px;
-  padding: 0 18px;
+.studio-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.studio-brand-mark {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(21, 23, 18, 0.18);
+  border-radius: 8px;
+  background: var(--ink);
+  box-shadow: 6px 6px 0 var(--orange);
+}
+
+.studio-brand-mark i,
+.studio-brand-mark b {
+  position: absolute;
+  display: block;
+  border-radius: 999px;
+  background: var(--paper-2);
+}
+
+.studio-brand-mark i {
+  width: 20px;
+  height: 4px;
+  transform: rotate(-35deg);
+}
+
+.studio-brand-mark b {
+  width: 4px;
+  height: 20px;
+  transform: rotate(-35deg);
+}
+
+.studio-brand-copy {
+  display: grid;
+  gap: 2px;
+}
+
+.studio-brand-copy strong {
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 0;
+}
+
+.studio-brand-copy small {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.studio-nav {
+  min-width: max-content;
   display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.studio-nav a {
+  min-height: 36px;
+  padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 850;
+  white-space: nowrap;
+  transition: color 0.22s ease, background 0.22s ease, border-color 0.22s ease;
+}
+
+.studio-nav a:hover,
+.studio-nav a.router-link-active {
+  color: var(--orange-dark);
+  border-color: rgba(255, 107, 53, 0.26);
+  background: rgba(255, 107, 53, 0.1);
+}
+
+.studio-actions {
+  display: flex;
+  justify-content: flex-end;
   align-items: center;
   gap: 10px;
 }
 
-.brand span {
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-  border-radius: 7px;
-  background: #ff5a2a;
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 900;
-}
-
-.brand strong {
-  color: #252936;
-  font-size: 16px;
-  font-weight: 900;
-}
-
-.side-nav {
-  padding: 18px 12px;
-  display: grid;
-  gap: 8px;
-}
-
-.side-nav a {
-  height: 42px;
-  padding: 0 14px;
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  border-radius: 8px;
-  color: #747d90;
-  font-size: 14px;
-  font-weight: 800;
-}
-
-.side-nav a.active,
-.side-nav a.router-link-active {
-  color: #ff5a2a;
-  background: #fff1eb;
-}
-
-.profile-main {
-  margin-left: 200px;
-  padding: 30px 30px 70px;
-}
-
-.profile-banner {
-  min-height: 118px;
-  padding: 26px 28px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 28px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #ff6430, #f24b1b);
-  color: #ffffff;
-}
-
-.profile-identity {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.avatar-ring {
-  flex: none;
-  border: 2px solid rgba(255, 255, 255, 0.45);
-  background: rgba(255, 255, 255, 0.16);
-  color: #ffffff;
-  font-size: 28px;
-  font-weight: 900;
-}
-
-.profile-identity h1 {
-  font-size: 22px;
-  font-weight: 900;
-}
-
-.profile-identity p,
-.profile-identity span {
-  margin-top: 6px;
-  display: block;
-  color: rgba(255, 255, 255, 0.78);
-  font-size: 13px;
-}
-
-.banner-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(70px, 1fr));
-  gap: 18px;
-}
-
-.banner-stats article {
-  min-width: 0;
-  display: grid;
-  justify-items: center;
-  gap: 3px;
-  border-left: 1px solid rgba(255, 255, 255, 0.24);
-  padding-left: 18px;
-}
-
-.banner-stats article:first-child {
-  border-left: none;
-}
-
-.banner-stats strong {
-  font-size: 28px;
-  line-height: 1;
-}
-
-.banner-stats span {
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 12px;
-}
-
-.content-grid {
-  margin-top: 22px;
-  display: grid;
-  grid-template-columns: 350px minmax(0, 1fr);
-  gap: 20px;
-}
-
-.left-column {
-  display: grid;
-  gap: 16px;
-  align-content: start;
-}
-
-.info-card,
-.visual-card,
-.resume-card {
-  border: 1px solid #e8edf5;
-  border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0 10px 24px rgba(27, 36, 56, 0.025);
-}
-
-.info-card,
-.visual-card {
-  padding: 18px;
-}
-
-.resume-card {
-  min-height: 628px;
-}
-
-.panel-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  border-bottom: 1px solid #edf0f5;
-  padding-bottom: 12px;
-}
-
-.resume-card .panel-head {
-  padding: 18px 20px 12px;
-}
-
-.panel-head.compact {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.panel-head h2 {
-  color: #242733;
-  font-size: 15px;
-  font-weight: 900;
-}
-
-.panel-head small {
-  color: #99a3b6;
-  font-weight: 800;
-}
-
-.panel-head button,
-.upload-main {
-  height: 30px;
-  padding: 0 12px;
+.ghost-link,
+.ink-link {
+  min-height: 38px;
+  padding: 0 16px;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  border: none;
-  border-radius: 6px;
-  color: #ff5a2a;
-  background: #fff1eb;
-  font-size: 12px;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 8px;
+  font-size: 13px;
   font-weight: 900;
   cursor: pointer;
 }
 
-.upload-main {
-  height: 32px;
+.ghost-link {
+  border: 1px solid rgba(21, 23, 18, 0.14);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.52);
+}
+
+.ink-link {
+  border: 1px solid var(--ink);
   color: #ffffff;
-  background: #ff5a2a;
+  background: var(--ink);
+  box-shadow: 4px 4px 0 var(--teal);
+}
+
+.profile-main {
+  width: min(1180px, calc(100% - 36px));
+  margin: 0 auto;
+  padding: clamp(38px, 6vw, 72px) 0 76px;
+}
+
+.profile-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 0.62fr);
+  gap: clamp(30px, 5vw, 70px);
+  align-items: end;
+}
+
+.identity-panel {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-width: 0;
+}
+
+.avatar-ring {
+  flex: none;
+  border: 2px solid rgba(255, 250, 240, 0.95);
+  background: var(--ink);
+  color: #ffffff;
+  box-shadow: 8px 8px 0 var(--orange);
+  font-size: 30px;
+  font-weight: 950;
+}
+
+.section-kicker,
+.panel-head span {
+  color: var(--orange-dark);
+  font-size: 12px;
+  font-weight: 950;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.identity-panel h1 {
+  margin-top: 10px;
+  color: var(--ink);
+  font-size: clamp(42px, 7vw, 76px);
+  line-height: 0.98;
+  font-weight: 950;
+  letter-spacing: 0;
+}
+
+.identity-panel p {
+  margin-top: 14px;
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.8;
+  font-weight: 650;
+}
+
+.profile-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 250, 240, 0.58);
+  box-shadow: 12px 12px 0 rgba(21, 23, 18, 0.05);
+  overflow: hidden;
+}
+
+.profile-stats article {
+  min-width: 0;
+  padding: 20px;
+  display: grid;
+  gap: 6px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.profile-stats article:nth-child(2n) {
+  border-right: none;
+}
+
+.profile-stats article:nth-last-child(-n + 2) {
+  border-bottom: none;
+}
+
+.profile-stats strong {
+  font-family: "DIN Alternate", "Avenir Next", sans-serif;
+  color: var(--ink);
+  font-size: 36px;
+  line-height: 1;
+  font-weight: 900;
+}
+
+.profile-stats span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.profile-grid {
+  margin-top: 38px;
+  display: grid;
+  grid-template-columns: minmax(290px, 0.42fr) minmax(0, 0.58fr);
+  grid-template-areas:
+    "info resume"
+    "training resume";
+  gap: 18px;
+  align-items: start;
+}
+
+.info-panel,
+.training-panel,
+.resume-panel {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.info-panel {
+  grid-area: info;
+  padding: 22px;
+}
+
+.training-panel {
+  grid-area: training;
+  padding: 22px;
+}
+
+.resume-panel {
+  grid-area: resume;
+  min-height: 640px;
+}
+
+.panel-head {
+  padding-bottom: 16px;
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.resume-panel .panel-head {
+  padding: 22px 22px 16px;
+}
+
+.panel-head h2 {
+  margin-top: 8px;
+  color: var(--ink);
+  font-size: 24px;
+  line-height: 1.18;
+  font-weight: 950;
+}
+
+.panel-head small {
+  padding: 7px 11px;
+  border-radius: 999px;
+  color: #096f66;
+  background: rgba(14, 159, 143, 0.12);
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.panel-head button,
+.upload-main {
+  min-height: 36px;
+  padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(21, 23, 18, 0.14);
+  border-radius: 8px;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.52);
+  font-size: 12px;
+  font-weight: 950;
+  cursor: pointer;
+}
+
+.upload-main {
+  color: #ffffff;
+  border-color: var(--ink);
+  background: var(--ink);
+  box-shadow: 4px 4px 0 var(--orange);
 }
 
 .upload-main:disabled {
@@ -589,35 +755,43 @@ onMounted(async () => {
 }
 
 .info-list {
-  margin-top: 12px;
+  margin-top: 16px;
   display: grid;
-  gap: 15px;
+  gap: 13px;
 }
 
 .info-list div {
   display: flex;
   justify-content: space-between;
   gap: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(21, 23, 18, 0.08);
+}
+
+.info-list div:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
 }
 
 .info-list dt {
   flex: none;
-  color: #99a3b6;
+  color: var(--muted);
   font-size: 13px;
+  font-weight: 750;
 }
 
 .info-list dd {
   min-width: 0;
   margin: 0;
-  color: #242733;
-  font-size: 13px;
-  font-weight: 900;
-  text-align: right;
+  color: var(--ink);
   overflow-wrap: anywhere;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 950;
 }
 
 .chart-wrap {
-  margin-top: 14px;
+  margin-top: 18px;
   padding: 8px 4px 0;
 }
 
@@ -629,56 +803,58 @@ onMounted(async () => {
 
 .grid-line {
   fill: none;
-  stroke: #eef1f6;
+  stroke: rgba(21, 23, 18, 0.1);
   stroke-width: 1;
 }
 
 .trend-fill {
-  fill: rgba(255, 90, 42, 0.1);
+  fill: rgba(14, 159, 143, 0.12);
   stroke: none;
 }
 
 .trend-line {
   fill: none;
-  stroke: #ff5a2a;
+  stroke: var(--orange);
   stroke-width: 4;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .chart-wrap circle {
-  fill: #ffffff;
-  stroke: #ff5a2a;
+  fill: var(--paper-2);
+  stroke: var(--orange);
   stroke-width: 3;
 }
 
 .chart-labels {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  color: #a0aabd;
+  color: var(--muted);
   font-size: 11px;
+  font-weight: 750;
 }
 
 .ability-bars {
-  margin-top: 18px;
+  margin-top: 20px;
   display: grid;
   gap: 12px;
 }
 
 .ability-bars div {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) 28px;
+  grid-template-columns: 64px minmax(0, 1fr) 32px;
   align-items: center;
   gap: 10px;
-  color: #687286;
+  color: var(--muted);
   font-size: 12px;
+  font-weight: 800;
 }
 
 .ability-bars i {
-  height: 6px;
+  height: 7px;
   overflow: hidden;
   border-radius: 999px;
-  background: #eef1f6;
+  background: rgba(21, 23, 18, 0.1);
 }
 
 .ability-bars b {
@@ -688,50 +864,53 @@ onMounted(async () => {
 }
 
 .ability-bars strong {
-  color: #242733;
+  color: var(--ink);
+  font-weight: 950;
 }
 
 .resume-list {
-  max-height: 578px;
+  max-height: 592px;
   overflow: auto;
 }
 
 .resume-row {
-  min-height: 118px;
-  padding: 16px 20px;
+  min-height: 126px;
+  padding: 18px 22px;
   display: grid;
-  grid-template-columns: 38px minmax(0, 1fr) 62px;
+  grid-template-columns: 44px minmax(0, 1fr) 70px;
   align-items: start;
-  gap: 12px;
-  border-bottom: 1px solid #edf0f5;
+  gap: 14px;
+  border-bottom: 1px solid var(--line);
 }
 
 .file-icon {
-  width: 36px;
-  height: 36px;
+  width: 42px;
+  height: 42px;
   display: grid;
   place-items: center;
   border-radius: 8px;
-  color: #ff5a2a;
-  background: #fff1eb;
+  color: var(--orange-dark);
+  background: rgba(255, 107, 53, 0.1);
+  font-size: 20px;
 }
 
 .resume-body h3 {
-  color: #242733;
-  font-size: 14px;
-  font-weight: 900;
+  color: var(--ink);
   overflow-wrap: anywhere;
+  font-size: 15px;
+  font-weight: 950;
 }
 
 .resume-body p {
-  margin-top: 6px;
+  margin-top: 7px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  color: #7f899b;
-  font-size: 12px;
-  line-height: 1.6;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+  font-weight: 650;
 }
 
 .resume-tags {
@@ -742,46 +921,71 @@ onMounted(async () => {
 }
 
 .resume-tags span {
-  padding: 4px 8px;
+  min-height: 27px;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
   border-radius: 6px;
-  color: #5f6879;
-  background: #f3f5f8;
+  color: var(--ink-2);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(21, 23, 18, 0.08);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 850;
 }
 
 .file-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 12px;
-  color: #a2acbf;
+  gap: 10px;
 }
 
 .file-actions a,
 .file-actions button {
-  border: 0;
-  background: transparent;
-  color: #a2acbf;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(21, 23, 18, 0.12);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.5);
+  color: var(--ink-2);
   cursor: pointer;
 }
 
+.file-actions button {
+  color: #b73434;
+  border-color: rgba(183, 52, 52, 0.2);
+  background: rgba(183, 52, 52, 0.08);
+}
+
 .upload-zone {
-  min-height: 552px;
+  min-height: 560px;
   display: grid;
   place-items: center;
   align-content: center;
-  gap: 8px;
-  color: #a2acbf;
-  background: #fbfcfe;
+  gap: 10px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.38);
+}
+
+.upload-zone .el-icon {
+  color: var(--orange-dark);
+  font-size: 30px;
 }
 
 .upload-zone strong {
-  color: #8b96aa;
-  font-size: 13px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 950;
 }
 
 .upload-zone span {
-  font-size: 12px;
+  max-width: 320px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.7;
+  font-weight: 650;
 }
 
 .avatar-edit {
@@ -794,33 +998,96 @@ onMounted(async () => {
   width: 100%;
 }
 
-@media (max-width: 980px) {
-  .app-sidebar {
-    position: static;
-    width: 100%;
+@media (max-width: 1180px) {
+  .studio-header {
+    grid-template-columns: 1fr auto;
   }
 
-  .profile-main {
-    margin-left: 0;
+  .studio-nav {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    min-width: 0;
+    flex-wrap: wrap;
   }
 
-  .content-grid {
+  .profile-hero,
+  .profile-grid {
     grid-template-columns: 1fr;
+  }
+
+  .profile-grid {
+    grid-template-areas:
+      "info"
+      "training"
+      "resume";
   }
 }
 
-@media (max-width: 700px) {
-  .profile-banner,
-  .profile-identity,
-  .info-list div,
-  .resume-row {
+@media (max-width: 760px) {
+  .studio-header {
+    padding-inline: 14px;
+  }
+
+  .studio-nav a span,
+  .studio-brand-copy small,
+  .ghost-link {
+    display: none;
+  }
+
+  .profile-main {
+    width: min(100% - 28px, 1180px);
+    padding-top: 38px;
+  }
+
+  .identity-panel,
+  .resume-row,
+  .info-list div {
     align-items: flex-start;
     grid-template-columns: 1fr;
     flex-direction: column;
   }
 
-  .banner-stats {
-    width: 100%;
+  .identity-panel h1 {
+    font-size: 42px;
+  }
+
+  .profile-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-stats article,
+  .profile-stats article:nth-child(2n),
+  .profile-stats article:nth-last-child(-n + 2) {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .profile-stats article:last-child {
+    border-bottom: none;
+  }
+
+  .info-list dd {
+    text-align: left;
+  }
+
+  .panel-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .chart-labels {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
   }
 }
 </style>

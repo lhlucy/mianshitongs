@@ -1,60 +1,107 @@
 <template>
   <div class="favorites-page">
-    <aside class="app-sidebar">
-      <router-link to="/user" class="brand">
-        <span>AI</span>
-        <strong>数智面聘</strong>
+    <header class="studio-header">
+      <router-link to="/user" class="studio-brand" aria-label="数智面聘首页">
+        <span class="studio-brand-mark" aria-hidden="true">
+          <i></i>
+          <b></b>
+        </span>
+        <span class="studio-brand-copy">
+          <strong>数智面聘</strong>
+          <small>AI Interview Studio</small>
+        </span>
       </router-link>
 
-      <nav class="side-nav" aria-label="收藏导航">
-        <router-link v-for="item in navItems" :key="item.path" :to="item.path" :class="{ active: item.path === '/user/favorites' }">
+      <nav class="studio-nav" aria-label="收藏导航">
+        <router-link v-for="item in navItems" :key="item.path" :to="item.path">
           <el-icon><component :is="item.icon" /></el-icon>
-          {{ item.label }}
+          <span>{{ item.label }}</span>
         </router-link>
       </nav>
-    </aside>
+
+      <div class="studio-actions">
+        <router-link class="ghost-link" to="/user/history">查看复盘</router-link>
+        <router-link class="ink-link" to="/user/practice">
+          <el-icon><Collection /></el-icon>
+          岗位刷题
+        </router-link>
+      </div>
+    </header>
 
     <main class="favorites-main">
-      <header class="page-head">
-        <div>
-          <h1>我的收藏</h1>
-          <p>共收藏 {{ favoriteItems.length }} 道题目</p>
+      <section class="favorites-hero" aria-labelledby="favorites-title">
+        <div class="hero-copy">
+          <span class="section-kicker">Saved Questions</span>
+          <h1 id="favorites-title">把值得反复训练的题，放到手边</h1>
+          <p>收藏页不是题目仓库，而是回到高价值问题的短路径。按岗位筛选、搜索题干，再回到练习节奏。</p>
         </div>
-        <el-input v-model="keyword" class="search-input" placeholder="搜索收藏题目...">
-          <template #prefix>
-            <el-icon><Search /></el-icon>
-          </template>
-        </el-input>
-      </header>
 
-      <div class="filter-tabs">
-        <button v-for="tab in tabs" :key="tab" type="button" :class="{ active: activeTab === tab }" @click="activeTab = tab">
-          {{ tab }}
-        </button>
-      </div>
-
-      <section class="favorite-list">
-        <article v-for="item in filteredFavorites" :key="item.id" class="favorite-card">
-          <div class="question-main">
-            <div class="tag-row">
-              <span :class="item.roleClass">{{ item.roleLabel }}</span>
-              <span>{{ item.difficulty }}</span>
-            </div>
-            <h2>{{ item.title }}</h2>
-            <p>收藏于 {{ item.date }}</p>
-          </div>
-
-          <div class="actions">
-            <button type="button" :class="item.roleClass" @click="openQuestion(item.roleCode, item.id)">去练习</button>
-            <el-icon><StarFilled /></el-icon>
-          </div>
-        </article>
+        <aside class="favorite-summary" aria-label="收藏统计">
+          <article>
+            <strong>{{ favoriteItems.length }}</strong>
+            <span>收藏题目</span>
+          </article>
+          <article>
+            <strong>{{ tabs.length - 1 }}</strong>
+            <span>覆盖分类</span>
+          </article>
+          <article>
+            <strong>{{ filteredFavorites.length }}</strong>
+            <span>当前结果</span>
+          </article>
+        </aside>
       </section>
 
-      <div class="notice">
-        <el-icon><Warning /></el-icon>
-        在刷题页面遇到好题可点击星标收藏，收藏后会同步展示在这里
-      </div>
+      <section class="favorite-workbench" aria-label="收藏题目工作区">
+        <div class="favorite-toolbar">
+          <el-input v-model="keyword" class="search-input" placeholder="搜索收藏题目">
+            <template #prefix>
+              <el-icon><Search /></el-icon>
+            </template>
+          </el-input>
+
+          <div class="filter-tabs" aria-label="收藏分类">
+            <button v-for="tab in tabs" :key="tab" type="button" :class="{ active: activeTab === tab }" @click="activeTab = tab">
+              {{ tab }}
+            </button>
+          </div>
+        </div>
+
+        <div v-if="loading" class="loading-wrap">
+          <el-skeleton :rows="7" animated />
+        </div>
+
+        <section v-else class="favorite-list" aria-label="收藏题目列表">
+          <article v-for="item in filteredFavorites" :key="item.id" class="favorite-card">
+            <div class="favorite-mark" :class="item.roleClass">
+              <el-icon><StarFilled /></el-icon>
+            </div>
+
+            <div class="question-main">
+              <div class="tag-row">
+                <span :class="item.roleClass">{{ item.roleLabel }}</span>
+                <span>{{ item.difficulty }}</span>
+              </div>
+              <h2>{{ item.title }}</h2>
+              <p>收藏于 {{ item.date || '暂无日期' }}</p>
+            </div>
+
+            <div class="actions">
+              <button type="button" class="practice-btn" @click="openQuestion(item.id)">
+                去练习
+                <el-icon><ArrowRight /></el-icon>
+              </button>
+              <button type="button" class="remove-btn" title="取消收藏" @click="removeFavorite(item.id)">
+                <el-icon><Delete /></el-icon>
+              </button>
+            </div>
+          </article>
+
+          <el-empty v-if="!filteredFavorites.length" description="暂无符合条件的收藏题目">
+            <el-button type="primary" @click="router.push('/user/practice')">去岗位刷题</el-button>
+          </el-empty>
+        </section>
+      </section>
     </main>
   </div>
 </template>
@@ -62,13 +109,15 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Clock, Collection, House, Monitor, Search, Star, StarFilled, User, Warning } from '@element-plus/icons-vue'
+import { ArrowRight, Clock, Collection, Delete, House, Monitor, Search, Star, StarFilled, User } from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
 import service from '@/utils/axios'
 
 const router = useRouter()
 const keyword = ref('')
 const activeTab = ref('全部')
 const favoriteItems = ref<any[]>([])
+const loading = ref(false)
 const tabs = computed(() => ['全部', ...Array.from(new Set(favoriteItems.value.map((item) => item.roleLabel).filter(Boolean)))])
 const navItems = [
   { label: '首页', path: '/user', icon: House },
@@ -80,20 +129,28 @@ const navItems = [
 ]
 
 const filteredFavorites = computed(() => {
-  const text = keyword.value.trim()
+  const text = keyword.value.trim().toLowerCase()
   const category = activeTab.value === '全部' ? '' : activeTab.value
   return favoriteItems.value.filter((item: any, index: number, list: any[]) => {
     const unique = list.findIndex((target: any) => target.id === item.id) === index
-    const matchText = !text || item.title.includes(text)
+    const matchText = !text || `${item.title}${item.roleLabel}${item.difficulty}`.toLowerCase().includes(text)
     const matchCategory = !category || item.roleLabel === category
     return unique && matchText && matchCategory
   })
 })
 
+const roleClass = (code?: string) => {
+  if (code === 'frontend') return 'front'
+  if (code === 'algorithm') return 'algo'
+  if (code === 'python') return 'python'
+  return 'java'
+}
+
 const loadFavorites = async () => {
+  loading.value = true
   try {
     const response = await service.get('/api/questions/favorites', {
-      params: { page: 0, size: 50 }
+      params: { page: 0, size: 80 }
     })
     const data = (response as any)?.data ?? response
     favoriteItems.value = (data?.records || []).map((item: any) => ({
@@ -103,16 +160,29 @@ const loadFavorites = async () => {
       difficulty: item.difficultyLabel || item.difficulty || '中等',
       roleCode: item.primaryJobRoleCode || 'java_backend',
       roleLabel: item.categoryName || '综合题目',
-      roleClass: item.primaryJobRoleCode === 'frontend' ? 'front' : item.primaryJobRoleCode === 'algorithm' ? 'algo' : 'java'
+      roleClass: roleClass(item.primaryJobRoleCode)
     }))
   } catch (error) {
     console.error('加载收藏题目失败:', error)
     favoriteItems.value = []
+  } finally {
+    loading.value = false
   }
 }
 
-const openQuestion = (roleCode: string, id: number) => {
-  router.push(`/user/practice?role=${roleCode}&question=${id}`)
+const openQuestion = (id: number) => {
+  router.push(`/question/${id}`)
+}
+
+const removeFavorite = async (id: number) => {
+  try {
+    await service.delete(`/api/favorites/${id}`, { data: {} })
+    favoriteItems.value = favoriteItems.value.filter((item) => item.id !== id)
+    ElMessage.success('已取消收藏')
+  } catch (error: any) {
+    console.error('取消收藏失败:', error)
+    ElMessage.error(error?.message || '取消收藏失败，请稍后重试')
+  }
 }
 
 onMounted(loadFavorites)
@@ -121,154 +191,360 @@ onMounted(loadFavorites)
 <style scoped>
 .favorites-page {
   min-height: 100vh;
-  background: #f6f7f9;
-  color: #242733;
+  --ink: #151712;
+  --ink-2: #30342b;
+  --muted: #6e7569;
+  --paper: #f4ecd9;
+  --paper-2: #fffaf0;
+  --line: rgba(21, 23, 18, 0.12);
+  --orange: #ff6b35;
+  --orange-dark: #cf4119;
+  --teal: #0e9f8f;
+  --green-soft: #d8efe4;
+  --panel: rgba(255, 252, 244, 0.86);
+  background: #f6eddb;
+  color: var(--ink);
 }
 
-.app-sidebar {
-  position: fixed;
-  inset: 0 auto 0 0;
-  width: 200px;
-  border-right: 1px solid #edf0f5;
-  background: #ffffff;
+.studio-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  min-height: 64px;
+  padding: 10px clamp(18px, 4vw, 48px);
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto minmax(190px, 1fr);
+  align-items: center;
+  gap: 20px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 250, 240, 0.86);
+  backdrop-filter: blur(18px);
 }
 
-.brand,
-.side-nav a {
+.studio-brand,
+.studio-nav a,
+.studio-actions a {
   text-decoration: none;
 }
 
-.brand {
-  height: 66px;
-  padding: 0 18px;
+.studio-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.studio-brand-mark {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(21, 23, 18, 0.18);
+  border-radius: 8px;
+  background: var(--ink);
+  box-shadow: 6px 6px 0 var(--orange);
+}
+
+.studio-brand-mark i,
+.studio-brand-mark b {
+  position: absolute;
+  display: block;
+  border-radius: 999px;
+  background: var(--paper-2);
+}
+
+.studio-brand-mark i {
+  width: 20px;
+  height: 4px;
+  transform: rotate(-35deg);
+}
+
+.studio-brand-mark b {
+  width: 4px;
+  height: 20px;
+  transform: rotate(-35deg);
+}
+
+.studio-brand-copy {
+  display: grid;
+  gap: 2px;
+}
+
+.studio-brand-copy strong {
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 0;
+}
+
+.studio-brand-copy small {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.studio-nav {
+  min-width: max-content;
   display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.studio-nav a {
+  min-height: 36px;
+  padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 850;
+  white-space: nowrap;
+  transition: color 0.22s ease, background 0.22s ease, border-color 0.22s ease;
+}
+
+.studio-nav a:hover,
+.studio-nav a.router-link-active {
+  color: var(--orange-dark);
+  border-color: rgba(255, 107, 53, 0.26);
+  background: rgba(255, 107, 53, 0.1);
+}
+
+.studio-actions {
+  display: flex;
+  justify-content: flex-end;
   align-items: center;
   gap: 10px;
 }
 
-.brand span {
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-  border-radius: 7px;
-  background: #ff5a2a;
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 900;
-}
-
-.brand strong {
-  color: #252936;
-  font-size: 16px;
-  font-weight: 900;
-}
-
-.side-nav {
-  padding: 18px 12px;
-  display: grid;
-  gap: 8px;
-}
-
-.side-nav a {
-  height: 42px;
-  padding: 0 14px;
-  display: flex;
+.ghost-link,
+.ink-link {
+  min-height: 38px;
+  padding: 0 16px;
+  display: inline-flex;
   align-items: center;
-  gap: 11px;
+  justify-content: center;
+  gap: 7px;
   border-radius: 8px;
-  color: #747d90;
-  font-size: 14px;
-  font-weight: 800;
+  font-size: 13px;
+  font-weight: 900;
 }
 
-.side-nav a.active,
-.side-nav a.router-link-active {
-  color: #ff5a2a;
-  background: #fff1eb;
+.ghost-link {
+  border: 1px solid rgba(21, 23, 18, 0.14);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.52);
+}
+
+.ink-link {
+  border: 1px solid var(--ink);
+  color: #ffffff;
+  background: var(--ink);
+  box-shadow: 4px 4px 0 var(--teal);
 }
 
 .favorites-main {
-  margin-left: 200px;
-  padding: 24px 30px 70px;
+  width: min(1180px, calc(100% - 36px));
+  margin: 0 auto;
+  padding: clamp(38px, 6vw, 72px) 0 76px;
 }
 
-.page-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+.favorites-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(330px, 0.54fr);
+  gap: clamp(30px, 5vw, 70px);
+  align-items: end;
 }
 
-.page-head h1 {
-  color: #242733;
-  font-size: 24px;
+.hero-copy {
+  display: grid;
+  gap: 18px;
+}
+
+.section-kicker {
+  color: var(--orange-dark);
+  font-size: 12px;
+  font-weight: 950;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.hero-copy h1 {
+  max-width: 800px;
+  color: var(--ink);
+  font-size: clamp(42px, 7vw, 76px);
+  line-height: 0.98;
+  font-weight: 950;
+  letter-spacing: 0;
+}
+
+.hero-copy p {
+  max-width: 650px;
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.9;
+  font-weight: 650;
+}
+
+.favorite-summary {
+  display: grid;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 250, 240, 0.58);
+  box-shadow: 12px 12px 0 rgba(21, 23, 18, 0.05);
+  overflow: hidden;
+}
+
+.favorite-summary article {
+  min-width: 0;
+  padding: 18px 20px;
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  align-items: end;
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.favorite-summary article:last-child {
+  border-bottom: none;
+}
+
+.favorite-summary strong {
+  font-family: "DIN Alternate", "Avenir Next", sans-serif;
+  color: var(--ink);
+  font-size: 36px;
+  line-height: 1;
   font-weight: 900;
 }
 
-.page-head p {
-  margin-top: 5px;
-  color: #99a3b6;
-  font-size: 13px;
+.favorite-summary span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 850;
 }
 
-.search-input {
-  width: min(260px, 100%);
+.favorite-workbench {
+  margin-top: 38px;
+  display: grid;
+  gap: 18px;
+}
+
+.favorite-toolbar {
+  padding: 16px;
+  display: grid;
+  grid-template-columns: minmax(260px, 360px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 250, 240, 0.58);
+  box-shadow: 12px 12px 0 rgba(21, 23, 18, 0.05);
 }
 
 :deep(.search-input .el-input__wrapper) {
-  height: 34px;
+  min-height: 44px;
   border-radius: 8px;
-  background: #f9fafc;
-  box-shadow: 0 0 0 1px #e7ebf2 inset;
+  background: rgba(255, 255, 255, 0.62);
+  box-shadow: 0 0 0 1px rgba(21, 23, 18, 0.12) inset;
 }
 
 .filter-tabs {
-  height: 52px;
-  margin: 18px -30px 22px;
-  padding-left: 30px;
   display: flex;
-  align-items: center;
-  gap: 8px;
-  border-top: 1px solid #edf0f5;
-  border-bottom: 1px solid #edf0f5;
-  background: #ffffff;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .filter-tabs button {
-  height: 32px;
+  min-height: 34px;
   padding: 0 16px;
-  border: 1px solid #e5e9f0;
-  border-radius: 7px;
-  color: #687286;
-  background: #ffffff;
-  font-size: 12px;
-  font-weight: 900;
+  border: 1px solid rgba(21, 23, 18, 0.14);
+  border-radius: 8px;
+  color: var(--ink-2);
+  background: rgba(255, 255, 255, 0.45);
+  font-size: 13px;
+  font-weight: 850;
   cursor: pointer;
+  transition: transform 0.22s ease, background 0.22s ease, color 0.22s ease;
+}
+
+.filter-tabs button:hover {
+  transform: translateY(-2px);
 }
 
 .filter-tabs button.active {
   color: #ffffff;
-  border-color: #ff5a2a;
-  background: #ff5a2a;
+  border-color: var(--ink);
+  background: var(--ink);
+  box-shadow: 4px 4px 0 var(--orange);
+}
+
+.loading-wrap,
+.favorite-list {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.loading-wrap {
+  padding: 24px;
 }
 
 .favorite-list {
+  padding: 18px;
   display: grid;
   gap: 14px;
 }
 
 .favorite-card {
-  min-height: 88px;
-  padding: 16px 20px;
+  min-width: 0;
+  padding: 18px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 92px;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: 16px;
   align-items: center;
-  gap: 18px;
-  border: 1px solid #e8edf5;
-  border-radius: 11px;
-  background: #ffffff;
-  box-shadow: 0 10px 24px rgba(27, 36, 56, 0.025);
+  border: 1px solid rgba(21, 23, 18, 0.12);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.52);
+  transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+}
+
+.favorite-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(21, 23, 18, 0.28);
+  box-shadow: 10px 10px 0 rgba(255, 107, 53, 0.13);
+}
+
+.favorite-mark {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: #b9770e;
+  background: rgba(255, 181, 71, 0.16);
+  font-size: 21px;
+}
+
+.favorite-mark.front {
+  color: #096f66;
+  background: rgba(14, 159, 143, 0.12);
+}
+
+.favorite-mark.algo {
+  color: var(--orange-dark);
+  background: rgba(255, 107, 53, 0.12);
+}
+
+.favorite-mark.python {
+  color: #127247;
+  background: rgba(18, 114, 71, 0.1);
 }
 
 .tag-row {
@@ -278,39 +554,41 @@ onMounted(loadFavorites)
 }
 
 .tag-row span {
-  height: 22px;
-  padding: 0 9px;
+  min-height: 26px;
+  padding: 0 10px;
   display: inline-flex;
   align-items: center;
-  border-radius: 5px;
-  color: #ff5a2a;
-  background: #fff1eb;
+  border-radius: 6px;
+  color: var(--orange-dark);
+  background: rgba(255, 107, 53, 0.1);
   font-size: 12px;
   font-weight: 900;
 }
 
 .tag-row span.front {
-  color: #416ee6;
-  background: #eef3ff;
+  color: #096f66;
+  background: rgba(14, 159, 143, 0.12);
 }
 
-.tag-row span.algo {
-  color: #8b48e8;
-  background: #f3edff;
+.tag-row span.algo,
+.tag-row span.python {
+  color: var(--ink);
+  background: rgba(216, 239, 228, 0.74);
 }
 
 .question-main h2 {
   margin-top: 10px;
-  color: #242733;
-  font-size: 16px;
-  line-height: 1.5;
-  font-weight: 900;
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1.45;
+  font-weight: 950;
 }
 
 .question-main p {
-  margin-top: 7px;
-  color: #9aa3b6;
-  font-size: 12px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 750;
 }
 
 .actions {
@@ -318,66 +596,99 @@ onMounted(loadFavorites)
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
-  color: #f4b34d;
 }
 
 .actions button {
-  height: 30px;
-  padding: 0 13px;
-  border: none;
-  border-radius: 6px;
-  color: #ff5a2a;
-  background: #fff1eb;
+  min-height: 38px;
+  border-radius: 8px;
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 950;
   cursor: pointer;
 }
 
-.actions button.front {
-  color: #416ee6;
-  background: #eef3ff;
-}
-
-.actions button.algo {
-  color: #8b48e8;
-  background: #f3edff;
-}
-
-.notice {
-  height: 36px;
-  margin-top: 16px;
-  padding: 0 16px;
-  display: flex;
+.practice-btn {
+  padding: 0 14px;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  border: 1px solid #ffd0c1;
-  border-radius: 8px;
-  color: #ff5a2a;
-  background: #fff1eb;
-  font-size: 13px;
+  gap: 6px;
+  border: 1px solid var(--ink);
+  color: #ffffff;
+  background: var(--ink);
+  box-shadow: 4px 4px 0 var(--orange);
 }
 
-@media (max-width: 900px) {
-  .app-sidebar {
-    position: static;
-    width: 100%;
+.remove-btn {
+  width: 38px;
+  border: 1px solid rgba(183, 52, 52, 0.2);
+  color: #b73434;
+  background: rgba(183, 52, 52, 0.08);
+}
+
+@media (max-width: 1180px) {
+  .studio-header {
+    grid-template-columns: 1fr auto;
+  }
+
+  .studio-nav {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .favorites-hero,
+  .favorite-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-tabs {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 760px) {
+  .studio-header {
+    padding-inline: 14px;
+  }
+
+  .studio-nav a span,
+  .studio-brand-copy small,
+  .ghost-link {
+    display: none;
   }
 
   .favorites-main {
-    margin-left: 0;
+    width: min(100% - 28px, 1180px);
+    padding-top: 38px;
   }
-}
 
-@media (max-width: 680px) {
-  .page-head,
-  .favorite-card {
+  .hero-copy h1 {
+    font-size: 42px;
+  }
+
+  .favorite-card,
+  .favorite-summary article {
     grid-template-columns: 1fr;
-    align-items: stretch;
-    flex-direction: column;
+    align-items: start;
+  }
+
+  .favorite-list {
+    padding: 14px;
   }
 
   .actions {
     justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
   }
 }
 </style>
