@@ -1,50 +1,78 @@
 <template>
   <div class="practice-page" :class="{ practicing: isPracticing }">
     <template v-if="!isPracticing">
-      <aside class="app-sidebar">
-        <router-link to="/user" class="brand">
-          <span>AI</span>
-          <strong>数智面聘</strong>
+      <header class="practice-header">
+        <router-link to="/user" class="practice-brand" aria-label="数智面聘首页">
+          <span class="practice-brand-mark" aria-hidden="true">
+            <i></i>
+            <b></b>
+          </span>
+          <span class="practice-brand-copy">
+            <strong>数智面聘</strong>
+            <small>AI Interview Studio</small>
+          </span>
         </router-link>
 
-        <nav class="side-nav" aria-label="岗位刷题导航">
-          <router-link v-for="item in navItems" :key="item.path" :to="item.path" :class="{ active: item.path === '/user/practice' }">
+        <nav class="practice-nav" aria-label="岗位刷题导航">
+          <router-link v-for="item in navItems" :key="item.path" :to="item.path">
             <el-icon><component :is="item.icon" /></el-icon>
-            {{ item.label }}
+            <span>{{ item.label }}</span>
           </router-link>
         </nav>
 
-        <div class="user-card">
-          <span>{{ userInitial }}</span>
-          <div>
+        <div class="practice-actions">
+          <router-link v-if="!isAuthenticated" class="login-link" to="/login">登录</router-link>
+          <router-link v-if="!isAuthenticated" class="register-link" to="/register">免费注册</router-link>
+          <div v-else class="user-chip" aria-label="当前用户">
+            <span>{{ userInitial }}</span>
             <strong>{{ displayName }}</strong>
-            <small>已完成 {{ practiceStats.completedCount }} / {{ practiceStats.totalCount }} 道</small>
           </div>
         </div>
-      </aside>
+      </header>
 
       <main class="role-page">
         <section class="role-hero">
-          <h1>选择练习岗位</h1>
-          <p>选择你目标岗位，进入对应题库开始练习</p>
-          <el-input v-model="searchText" class="role-search" placeholder="搜索岗位名称...">
+          <div class="role-hero-copy">
+            <span class="section-kicker">Practice Center</span>
+            <h1>按目标岗位，进入专项刷题节奏</h1>
+            <p>选择岗位后开始高频题训练。系统会同步完成进度、收藏状态和题目答案，让每次练习都能沉淀到复盘路径里。</p>
+          </div>
+
+          <div class="practice-summary">
+            <article>
+              <strong>{{ practiceStats.completedCount }}</strong>
+              <span>已完成题目</span>
+            </article>
+            <article>
+              <strong>{{ practiceStats.totalCount }}</strong>
+              <span>练习记录总量</span>
+            </article>
+            <article>
+              <strong>{{ roleCards.length }}</strong>
+              <span>可选岗位</span>
+            </article>
+          </div>
+        </section>
+
+        <section class="role-toolbar" aria-label="岗位筛选">
+          <el-input v-model="searchText" class="role-search" placeholder="搜索岗位名称">
             <template #prefix>
               <el-icon><Search /></el-icon>
             </template>
           </el-input>
-        </section>
 
-        <div class="category-tabs">
-          <button
-            v-for="category in categories"
-            :key="category"
-            type="button"
-            :class="{ active: activeCategory === category }"
-            @click="activeCategory = category"
-          >
-            {{ category }}
-          </button>
-        </div>
+          <div class="category-tabs">
+            <button
+              v-for="category in categories"
+              :key="category"
+              type="button"
+              :class="{ active: activeCategory === category }"
+              @click="activeCategory = category"
+            >
+              {{ category }}
+            </button>
+          </div>
+        </section>
 
         <section class="role-grid" aria-label="岗位列表">
           <article v-for="role in filteredRoles" :key="role.code" class="role-card" @click="enterRole(role.code)">
@@ -76,6 +104,31 @@
     </template>
 
     <template v-else>
+      <header class="practice-session-header">
+        <button type="button" class="session-brand" @click="backToRoles" aria-label="返回岗位选择">
+          <span class="practice-brand-mark" aria-hidden="true">
+            <i></i>
+            <b></b>
+          </span>
+          <span>
+            <strong>岗位刷题</strong>
+            <small>{{ currentRole.name }}</small>
+          </span>
+        </button>
+
+        <nav class="practice-nav compact" aria-label="刷题页导航">
+          <router-link v-for="item in navItems.slice(0, 5)" :key="item.path" :to="item.path">
+            <el-icon><component :is="item.icon" /></el-icon>
+            <span>{{ item.label }}</span>
+          </router-link>
+        </nav>
+
+        <div class="session-progress">
+          <span>{{ currentMeta.done }} / {{ currentMeta.total }} 已完成</span>
+          <i><b :style="{ width: `${currentRole.progress}%` }"></b></i>
+        </div>
+      </header>
+
       <main class="question-workspace">
         <aside class="question-sidebar">
           <div class="question-search">
@@ -534,236 +587,429 @@ onMounted(async () => {
 <style scoped>
 .practice-page {
   min-height: 100vh;
-  background: #f6f7f9;
-  color: #242733;
+  --ink: #151712;
+  --ink-2: #30342b;
+  --muted: #6e7569;
+  --paper: #f6eddb;
+  --paper-2: #fffaf0;
+  --line: rgba(21, 23, 18, 0.12);
+  --orange: #ff6b35;
+  --orange-dark: #cf4119;
+  --teal: #0e9f8f;
+  --green-soft: #d8efe4;
+  --panel: rgba(255, 252, 244, 0.86);
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .practice-page.practicing {
   height: 100vh;
   min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;
 }
 
-.app-sidebar {
-  position: fixed;
-  inset: 0 auto 0 0;
-  width: 200px;
-  display: flex;
-  flex-direction: column;
-  border-right: 1px solid #edf0f5;
-  background: #ffffff;
+.practice-header,
+.practice-session-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  min-height: 64px;
+  padding: 10px clamp(18px, 4vw, 48px);
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto minmax(180px, 1fr);
+  align-items: center;
+  gap: 20px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 250, 240, 0.88);
+  backdrop-filter: blur(18px);
 }
 
-.brand,
-.side-nav a,
-.back-link {
+.practice-brand,
+.practice-nav a,
+.login-link,
+.register-link {
   text-decoration: none;
 }
 
-.brand {
-  height: 66px;
-  padding: 0 18px;
-  display: flex;
+.practice-brand,
+.session-brand {
+  min-width: 0;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
-.brand span {
-  width: 30px;
-  height: 30px;
+.session-brand {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.practice-brand-mark {
+  position: relative;
+  width: 40px;
+  height: 40px;
   display: grid;
   place-items: center;
-  border-radius: 7px;
-  background: #ff5a2a;
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 900;
-}
-
-.brand strong {
-  color: #252936;
-  font-size: 16px;
-  font-weight: 900;
-}
-
-.side-nav {
-  padding: 18px 12px;
-  display: grid;
-  gap: 8px;
-}
-
-.side-nav a {
-  height: 42px;
-  padding: 0 14px;
-  display: flex;
-  align-items: center;
-  gap: 11px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(21, 23, 18, 0.18);
   border-radius: 8px;
-  color: #747d90;
-  font-size: 14px;
+  background: var(--ink);
+  box-shadow: 6px 6px 0 var(--orange);
+}
+
+.practice-brand-mark i,
+.practice-brand-mark b {
+  position: absolute;
+  display: block;
+  border-radius: 999px;
+  background: var(--paper-2);
+}
+
+.practice-brand-mark i {
+  width: 20px;
+  height: 4px;
+  transform: rotate(-35deg);
+}
+
+.practice-brand-mark b {
+  width: 4px;
+  height: 20px;
+  transform: rotate(-35deg);
+}
+
+.practice-brand-copy,
+.session-brand span:last-child {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.practice-brand-copy strong,
+.session-brand strong {
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 0;
+}
+
+.practice-brand-copy small,
+.session-brand small {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
   font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-.side-nav a.active,
-.side-nav a.router-link-active {
-  color: #ff5a2a;
-  background: #fff1eb;
-}
-
-.user-card {
-  margin-top: auto;
-  padding: 14px 14px 18px;
+.practice-nav {
+  min-width: max-content;
   display: flex;
   align-items: center;
-  gap: 10px;
-  background: #f8f9fb;
+  justify-content: center;
+  gap: 8px;
+  overflow: visible;
 }
 
-.user-card > span {
+.practice-nav a {
+  min-height: 36px;
+  padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 850;
+  white-space: nowrap;
+  transition: color 0.22s ease, background 0.22s ease, border-color 0.22s ease;
+}
+
+.practice-nav a:hover,
+.practice-nav a.router-link-active {
+  color: var(--orange-dark);
+  border-color: rgba(255, 107, 53, 0.26);
+  background: rgba(255, 107, 53, 0.1);
+}
+
+.practice-nav.compact {
+  justify-content: flex-start;
+}
+
+.practice-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.login-link,
+.register-link {
+  min-height: 36px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.login-link {
+  border: 1px solid rgba(21, 23, 18, 0.14);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.52);
+}
+
+.register-link {
+  border: 1px solid var(--ink);
+  color: #ffffff;
+  background: var(--ink);
+  box-shadow: 4px 4px 0 var(--teal);
+}
+
+.user-chip {
+  max-width: 210px;
+  min-height: 38px;
+  padding: 0 12px 0 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid rgba(21, 23, 18, 0.12);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.user-chip span {
   width: 30px;
   height: 30px;
   display: grid;
   place-items: center;
   border-radius: 50%;
   color: #ffffff;
-  background: #ff6a35;
+  background: var(--ink);
+  box-shadow: 4px 4px 0 rgba(14, 159, 143, 0.22);
   font-weight: 900;
 }
 
-.user-card div {
-  display: grid;
-  gap: 2px;
-}
-
-.user-card strong {
+.user-chip strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
   font-size: 13px;
-}
-
-.user-card small {
-  color: #9aa3b6;
-  font-size: 11px;
+  font-weight: 900;
 }
 
 .role-page {
-  margin-left: 200px;
-  padding: 38px 38px 64px;
+  width: min(1180px, calc(100% - 36px));
+  margin: 0 auto;
+  padding: clamp(38px, 6vw, 72px) 0 76px;
+}
+
+.role-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.82fr);
+  gap: clamp(28px, 5vw, 64px);
+  align-items: end;
+}
+
+.role-hero-copy {
+  display: grid;
+  gap: 18px;
+}
+
+.section-kicker {
+  color: var(--orange-dark);
+  font-size: 12px;
+  font-weight: 950;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .role-hero h1 {
-  font-size: 30px;
-  line-height: 1.2;
-  font-weight: 900;
+  max-width: 760px;
+  color: var(--ink);
+  font-size: clamp(42px, 7vw, 76px);
+  line-height: 0.98;
+  font-weight: 950;
+  letter-spacing: 0;
 }
 
 .role-hero p {
-  margin-top: 28px;
-  color: #687286;
-  font-size: 14px;
+  max-width: 640px;
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.9;
+  font-weight: 650;
+}
+
+.practice-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.practice-summary article {
+  min-width: 0;
+  padding: 18px;
+  display: grid;
+  gap: 4px;
+  border-right: 1px solid var(--line);
+}
+
+.practice-summary article:first-child {
+  padding-left: 0;
+}
+
+.practice-summary article:last-child {
+  border-right: none;
+}
+
+.practice-summary strong {
+  color: var(--ink);
+  font-family: "DIN Alternate", "Avenir Next", sans-serif;
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 900;
+}
+
+.practice-summary span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.role-toolbar {
+  margin-top: 38px;
+  padding: 18px;
+  display: grid;
+  grid-template-columns: minmax(260px, 380px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 250, 240, 0.58);
+  box-shadow: 12px 12px 0 rgba(21, 23, 18, 0.05);
 }
 
 .role-search {
-  width: min(366px, 100%);
-  margin-top: 28px;
+  width: 100%;
 }
 
 :deep(.role-search .el-input__wrapper),
 :deep(.question-search .el-input__wrapper) {
-  height: 40px;
+  min-height: 42px;
   border-radius: 8px;
-  box-shadow: 0 0 0 1px #e7ebf2 inset;
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 0 1px rgba(21, 23, 18, 0.12) inset;
 }
 
 .category-tabs {
-  margin-top: 30px;
   display: flex;
+  justify-content: flex-end;
   gap: 10px;
   flex-wrap: wrap;
 }
 
 .category-tabs button {
-  height: 34px;
-  padding: 0 17px;
-  border: 1px solid #e5e9f0;
-  border-radius: 6px;
-  color: #677287;
-  background: #ffffff;
+  min-height: 34px;
+  padding: 0 16px;
+  border: 1px solid rgba(21, 23, 18, 0.14);
+  border-radius: 8px;
+  color: var(--ink-2);
+  background: rgba(255, 255, 255, 0.45);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 850;
   cursor: pointer;
+  transition: transform 0.22s ease, background 0.22s ease, color 0.22s ease;
+}
+
+.category-tabs button:hover {
+  transform: translateY(-2px);
 }
 
 .category-tabs button.active {
   color: #ffffff;
-  border-color: #ff5a2a;
-  background: #ff5a2a;
+  border-color: var(--ink);
+  background: var(--ink);
+  box-shadow: 4px 4px 0 var(--orange);
 }
 
 .role-grid {
-  max-width: 980px;
   margin-top: 30px;
   display: grid;
   grid-template-columns: repeat(2, minmax(280px, 1fr));
-  gap: 20px;
+  gap: 18px;
 }
 
 .role-card {
-  min-height: 164px;
-  padding: 24px;
+  min-height: 190px;
+  padding: 22px;
   display: grid;
   gap: 22px;
-  border: 1px solid #e8edf5;
-  border-radius: 12px;
-  background: #ffffff;
+  border: 1px solid rgba(21, 23, 18, 0.12);
+  border-radius: 8px;
+  background: var(--panel);
   cursor: pointer;
-  box-shadow: 0 10px 24px rgba(27, 36, 56, 0.035);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
 }
 
 .role-card:hover {
   transform: translateY(-4px);
-  border-color: #ffd0c1;
-  box-shadow: 0 18px 34px rgba(255, 90, 42, 0.08);
+  border-color: rgba(21, 23, 18, 0.28);
+  box-shadow: 10px 10px 0 rgba(255, 107, 53, 0.13);
 }
 
 .role-card-top {
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) 22px;
+  grid-template-columns: 52px minmax(0, 1fr) 24px;
   align-items: center;
   gap: 14px;
 }
 
 .role-mark {
-  width: 48px;
-  height: 48px;
+  width: 52px;
+  height: 52px;
   display: grid;
   place-items: center;
-  border-radius: 10px;
+  border-radius: 8px;
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 950;
 }
 
 .role-card h2 {
-  color: #242733;
-  font-size: 18px;
-  font-weight: 900;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 950;
 }
 
 .role-card-top span {
   display: block;
   margin-top: 4px;
-  color: #9aa3b6;
+  color: var(--muted);
   font-size: 12px;
+  font-weight: 800;
 }
 
 .arrow {
-  color: #a4aec2;
+  color: var(--muted);
 }
 
 .progress-track {
-  height: 4px;
+  height: 6px;
   border-radius: 999px;
   overflow: hidden;
-  background: #eef1f6;
+  background: rgba(21, 23, 18, 0.1);
 }
 
 .progress-track i {
@@ -776,35 +1022,70 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 16px;
-  color: #99a3b5;
+  color: var(--muted);
   font-size: 13px;
+  font-weight: 750;
 }
 
 .role-meta button {
   margin-left: auto;
-  height: 30px;
+  min-height: 32px;
   padding: 0 14px;
-  border: none;
-  border-radius: 6px;
-  color: #ff5a2a;
-  background: #fff1eb;
+  border: 1px solid rgba(207, 65, 25, 0.18);
+  border-radius: 8px;
+  color: var(--orange-dark);
+  background: rgba(255, 107, 53, 0.1);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 950;
   cursor: pointer;
 }
 
 .role-meta button.start {
-  color: #16a35f;
-  background: #eafaf0;
+  color: #096f66;
+  border-color: rgba(14, 159, 143, 0.18);
+  background: rgba(14, 159, 143, 0.1);
+}
+
+.practice-session-header {
+  position: relative;
+  grid-template-columns: minmax(230px, 0.78fr) minmax(0, 1fr) minmax(210px, 0.7fr);
+}
+
+.session-progress {
+  justify-self: end;
+  width: min(240px, 100%);
+  display: grid;
+  gap: 7px;
+}
+
+.session-progress span {
+  color: var(--ink);
+  text-align: right;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.session-progress i {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(21, 23, 18, 0.1);
+  overflow: hidden;
+}
+
+.session-progress b {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--teal), var(--orange));
 }
 
 .question-workspace {
-  height: 100%;
   min-height: 0;
   display: grid;
-  grid-template-columns: 330px minmax(0, 1fr);
+  grid-template-columns: 350px minmax(0, 1fr);
   overflow: hidden;
-  background: #ffffff;
+  border-top: 1px solid rgba(21, 23, 18, 0.05);
+  background: var(--paper);
 }
 
 .question-sidebar {
@@ -813,54 +1094,54 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-right: 1px solid #e8edf5;
-  background: #fbfcfe;
+  border-right: 1px solid var(--line);
+  background: rgba(255, 250, 240, 0.74);
 }
 
 .question-search {
-  padding: 16px 14px 12px;
+  padding: 18px 16px 14px;
   display: grid;
   gap: 12px;
-  border-bottom: 1px solid #eef1f6;
+  border-bottom: 1px solid var(--line);
 }
 
 .back-link {
   width: fit-content;
   border: none;
   background: transparent;
-  color: #9aa3b6;
+  color: var(--muted);
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 850;
   cursor: pointer;
 }
 
 .question-search strong {
-  color: #242733;
-  font-size: 16px;
-  font-weight: 900;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 950;
 }
 
 .question-tabs {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  border-bottom: 1px solid #e8edf5;
+  border-bottom: 1px solid var(--line);
 }
 
 .question-tabs button {
-  height: 40px;
+  min-height: 42px;
   border: none;
-  background: #ffffff;
-  color: #6f798d;
-  font-weight: 900;
+  background: rgba(255, 255, 255, 0.28);
+  color: var(--muted);
+  font-weight: 950;
   cursor: pointer;
 }
 
 .question-tabs button.active {
-  color: #242733;
-  box-shadow: inset 0 -3px 0 #ff5a2a;
+  color: var(--ink);
+  box-shadow: inset 0 -3px 0 var(--orange);
 }
 
 .question-list {
@@ -872,38 +1153,38 @@ onMounted(async () => {
 
 .question-row {
   width: 100%;
-  min-height: 58px;
+  min-height: 62px;
   padding: 12px 14px;
   display: grid;
-  grid-template-columns: 26px minmax(0, 1fr) 34px;
+  grid-template-columns: 28px minmax(0, 1fr) 34px;
   gap: 10px;
   border: none;
-  border-bottom: 1px solid #eef1f6;
+  border-bottom: 1px solid rgba(21, 23, 18, 0.08);
   background: transparent;
   text-align: left;
   cursor: pointer;
 }
 
 .question-row.active {
-  background: #fff2ec;
-  box-shadow: inset 3px 0 0 #ff5a2a;
+  background: rgba(255, 107, 53, 0.09);
+  box-shadow: inset 4px 0 0 var(--orange);
 }
 
 .question-no {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   display: grid;
   place-items: center;
-  border-radius: 5px;
-  color: #99a3b6;
-  background: #f0f3f8;
+  border-radius: 6px;
+  color: var(--muted);
+  background: rgba(21, 23, 18, 0.08);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 950;
 }
 
 .question-no.done {
-  color: #16a35f;
-  background: #eafaf0;
+  color: #096f66;
+  background: rgba(14, 159, 143, 0.12);
 }
 
 .question-copy {
@@ -913,15 +1194,16 @@ onMounted(async () => {
 }
 
 .question-copy strong {
-  color: #313541;
+  color: var(--ink-2);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 14px;
+  font-weight: 900;
 }
 
 .question-copy small {
-  color: #9aa3b6;
+  color: var(--muted);
   font-size: 12px;
 }
 
@@ -932,35 +1214,37 @@ onMounted(async () => {
 }
 
 .favorite-toggle {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border: none;
   border-radius: 8px;
-  color: #a4aec2;
+  color: var(--muted);
   background: transparent;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background 0.2s ease, transform 0.2s ease;
 }
 
 .favorite-toggle:hover {
-  color: #ffb547;
-  background: #fff7e8;
+  color: #b9770e;
+  background: rgba(255, 181, 71, 0.16);
+  transform: translateY(-1px);
 }
 
 .favorite-toggle.active {
-  color: #f4b34d;
-  background: #fff7e8;
+  color: #b9770e;
+  background: rgba(255, 181, 71, 0.16);
 }
 
 .question-main {
   min-width: 0;
   min-height: 0;
   display: grid;
-  grid-template-rows: 52px minmax(0, 1fr) 64px;
+  grid-template-rows: 54px minmax(0, 1fr) 66px;
   overflow: hidden;
+  background: rgba(255, 250, 240, 0.42);
 }
 
 .question-topbar {
@@ -968,7 +1252,8 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid #e8edf5;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 250, 240, 0.58);
 }
 
 .crumb,
@@ -981,30 +1266,30 @@ onMounted(async () => {
 .crumb button {
   border: none;
   background: transparent;
-  color: #8d96a9;
+  color: var(--muted);
   cursor: pointer;
 }
 
 .crumb span,
 .crumb em {
-  color: #9aa3b6;
+  color: var(--muted);
   font-style: normal;
 }
 
 .crumb strong {
-  color: #252936;
+  color: var(--ink);
 }
 
 .top-actions {
-  color: #ff5a2a;
+  color: var(--orange-dark);
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 950;
 }
 
 .question-content {
   min-height: 0;
   overflow: auto;
-  padding: 72px 38px 32px;
+  padding: clamp(34px, 5vw, 68px) clamp(22px, 4vw, 46px) 34px;
   display: flex;
   flex-direction: column;
   scrollbar-gutter: stable;
@@ -1019,104 +1304,112 @@ onMounted(async () => {
 }
 
 .tag-row span {
-  height: 24px;
+  min-height: 25px;
   padding: 0 12px;
   display: inline-flex;
   align-items: center;
-  border-radius: 5px;
-  color: #ff5a2a;
-  background: #fff1eb;
+  border-radius: 6px;
+  color: var(--orange-dark);
+  background: rgba(255, 107, 53, 0.1);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 950;
 }
 
 .tag-row .question-index {
   color: #ffffff;
-  background: #ff5a2a;
+  background: var(--ink);
 }
 
 .question-content h1 {
-  margin-top: 34px;
-  color: #242733;
-  font-size: 25px;
-  line-height: 1.45;
-  font-weight: 900;
+  max-width: 920px;
+  margin-top: 32px;
+  color: var(--ink);
+  font-size: clamp(25px, 3vw, 38px);
+  line-height: 1.36;
+  font-weight: 950;
 }
 
 .question-intro {
+  max-width: 860px;
   margin-top: 18px;
-  color: #687286;
-  line-height: 1.8;
+  color: var(--ink-2);
+  line-height: 1.9;
   font-size: 15px;
+  font-weight: 600;
 }
 
 .topic-tags {
-  margin-top: 16px;
+  margin-top: 18px;
 }
 
 .topic-tags span {
-  height: 26px;
+  min-height: 27px;
   padding: 0 12px;
   display: inline-flex;
   align-items: center;
-  border-radius: 5px;
-  color: #687286;
-  background: #f2f4f8;
+  border-radius: 6px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.5);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 850;
 }
 
 .answer-card {
   flex: 1;
-  margin-top: 52px;
+  min-height: 210px;
+  margin-top: 48px;
+  padding: 22px;
   display: flex;
   flex-direction: column;
-  min-height: 180px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
 }
 
 .answer-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
 }
 
 .answer-head h2 {
-  color: #242733;
-  font-size: 17px;
-  font-weight: 900;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 950;
 }
 
 .answer-head button {
-  height: 34px;
+  min-height: 34px;
   padding: 0 14px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border: none;
-  border-radius: 7px;
-  color: #687286;
-  background: #f3f5fa;
+  border: 1px solid rgba(21, 23, 18, 0.13);
+  border-radius: 8px;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.48);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 950;
   cursor: pointer;
 }
 
 .answer-body {
   flex: 1;
-  margin-top: 22px;
-  color: #586276;
+  margin-top: 20px;
+  color: var(--ink-2);
   line-height: 1.9;
 }
 
 .answer-body h3 {
   margin-bottom: 12px;
-  color: #252936;
+  color: var(--ink);
   font-size: 16px;
-  font-weight: 900;
+  font-weight: 950;
 }
 
 .answer-markdown {
-  color: #586276;
+  color: var(--ink-2);
   font-size: 15px;
   line-height: 1.9;
   word-break: break-word;
@@ -1129,8 +1422,8 @@ onMounted(async () => {
 .answer-markdown :deep(h5),
 .answer-markdown :deep(h6) {
   margin: 1.2em 0 0.6em;
-  color: #252936;
-  font-weight: 900;
+  color: var(--ink);
+  font-weight: 950;
   line-height: 1.4;
 }
 
@@ -1161,21 +1454,21 @@ onMounted(async () => {
 }
 
 .answer-markdown :deep(strong) {
-  color: #252936;
-  font-weight: 900;
+  color: var(--ink);
+  font-weight: 950;
 }
 
 .answer-markdown :deep(blockquote) {
   margin: 1em 0;
   padding: 12px 16px;
-  border-left: 4px solid #ffb39d;
+  border-left: 4px solid var(--orange);
   border-radius: 0 8px 8px 0;
-  background: #fff3ee;
-  color: #6f6172;
+  background: rgba(255, 107, 53, 0.08);
+  color: var(--ink-2);
 }
 
 .answer-markdown :deep(a) {
-  color: #ff5a2a;
+  color: var(--orange-dark);
   text-decoration: none;
 }
 
@@ -1186,19 +1479,19 @@ onMounted(async () => {
 .answer-markdown :deep(code) {
   padding: 0.15em 0.45em;
   border-radius: 6px;
-  background: #f4f6fb;
-  color: #d9480f;
+  background: rgba(21, 23, 18, 0.08);
+  color: #b94017;
   font-size: 0.92em;
-  font-family: Consolas, 'Courier New', monospace;
+  font-family: Consolas, "Courier New", monospace;
 }
 
 .answer-markdown :deep(pre) {
   margin: 1.2em 0;
   padding: 18px 20px;
   overflow: auto;
-  border-radius: 12px;
-  background: #171b2a;
-  color: #e7ecff;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #f8f4ea;
   font-size: 13px;
   line-height: 1.75;
 }
@@ -1216,28 +1509,28 @@ onMounted(async () => {
   border-collapse: collapse;
   border-spacing: 0;
   overflow: hidden;
-  border-radius: 10px;
-  box-shadow: 0 0 0 1px #e9edf5 inset;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px var(--line) inset;
 }
 
 .answer-markdown :deep(th),
 .answer-markdown :deep(td) {
   padding: 12px 14px;
-  border: 1px solid #e9edf5;
+  border: 1px solid rgba(21, 23, 18, 0.1);
   text-align: left;
   vertical-align: top;
 }
 
 .answer-markdown :deep(th) {
-  background: #f7f9fc;
-  color: #252936;
-  font-weight: 800;
+  background: rgba(21, 23, 18, 0.05);
+  color: var(--ink);
+  font-weight: 900;
 }
 
 .answer-markdown :deep(hr) {
   margin: 1.4em 0;
   border: none;
-  border-top: 1px solid #e7ebf3;
+  border-top: 1px solid var(--line);
 }
 
 .answer-markdown :deep(img) {
@@ -1245,36 +1538,39 @@ onMounted(async () => {
   max-width: 100%;
   height: auto;
   margin: 1em 0;
-  border-radius: 10px;
+  border-radius: 8px;
 }
 
 .answer-mask {
   flex: 1;
-  margin-top: 22px;
+  min-height: 150px;
+  margin-top: 20px;
   padding: 24px;
   display: grid;
   place-items: center;
+  border: 1px dashed rgba(21, 23, 18, 0.14);
   border-radius: 8px;
-  color: #687286;
-  background: #f6f7f9;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.4);
+  font-weight: 850;
 }
 
 .question-footer {
   padding: 0 24px;
   display: grid;
-  grid-template-columns: 120px 1fr 120px;
+  grid-template-columns: 124px 1fr 124px;
   align-items: center;
-  border-top: 1px solid #e8edf5;
-  background: #ffffff;
+  border-top: 1px solid var(--line);
+  background: rgba(255, 250, 240, 0.74);
 }
 
 .question-footer button {
-  height: 34px;
-  border: none;
-  border-radius: 7px;
-  color: #737d91;
-  background: #f2f4f8;
-  font-weight: 900;
+  min-height: 36px;
+  border: 1px solid rgba(21, 23, 18, 0.12);
+  border-radius: 8px;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.45);
+  font-weight: 950;
   cursor: pointer;
 }
 
@@ -1285,69 +1581,104 @@ onMounted(async () => {
 
 .question-footer span {
   justify-self: center;
-  color: #9aa3b6;
+  color: var(--muted);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 850;
 }
 
 .question-footer .next-btn {
   color: #ffffff;
-  background: #ff5a2a;
+  border-color: var(--ink);
+  background: var(--ink);
+  box-shadow: 4px 4px 0 var(--orange);
 }
 
-@media (max-width: 1020px) {
-  .app-sidebar {
-    position: static;
-    width: 100%;
-    min-height: auto;
+@media (max-width: 1080px) {
+  .practice-header,
+  .practice-session-header {
+    grid-template-columns: 1fr auto;
   }
 
-  .role-page {
-    margin-left: 0;
-    padding: 28px 20px 46px;
+  .practice-nav {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    min-width: 0;
+    flex-wrap: wrap;
   }
 
-  .side-nav {
-    grid-template-columns: repeat(5, max-content);
-    overflow-x: auto;
+  .role-hero,
+  .role-toolbar {
+    grid-template-columns: 1fr;
   }
 
-  .user-card {
-    display: none;
+  .practice-summary {
+    max-width: 680px;
+  }
+
+  .category-tabs {
+    justify-content: flex-start;
   }
 
   .question-workspace {
-    height: 100%;
-    min-height: 0;
     grid-template-columns: 1fr;
-    grid-template-rows: minmax(180px, 34vh) minmax(0, 1fr);
+    grid-template-rows: minmax(210px, 34vh) minmax(0, 1fr);
   }
 
   .question-sidebar {
-    min-height: 0;
-    max-height: none;
     border-right: none;
-    border-bottom: 1px solid #e8edf5;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .session-progress {
+    width: 220px;
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 760px) {
+  .practice-brand-copy small,
+  .practice-nav a span,
+  .session-brand small {
+    display: none;
+  }
+
+  .practice-header,
+  .practice-session-header {
+    padding-inline: 14px;
+  }
+
+  .role-page {
+    width: min(100% - 28px, 1180px);
+    padding-top: 38px;
+  }
+
+  .role-hero h1 {
+    font-size: 42px;
+  }
+
+  .practice-summary,
   .role-grid {
     grid-template-columns: 1fr;
   }
 
-  .question-content {
-    padding: 38px 20px 40px;
+  .practice-summary article,
+  .practice-summary article:first-child {
+    padding: 14px 0;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
   }
 
-  .answer-markdown {
-    font-size: 14px;
+  .practice-summary article:last-child {
+    border-bottom: none;
   }
 
-  .answer-markdown :deep(table) {
-    display: block;
-    overflow-x: auto;
-    white-space: nowrap;
+  .role-meta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .role-meta button {
+    margin-left: 0;
   }
 
   .question-topbar {
@@ -1360,7 +1691,62 @@ onMounted(async () => {
   }
 
   .question-main {
-    grid-template-rows: auto minmax(0, 1fr) 64px;
+    grid-template-rows: auto minmax(0, 1fr) 66px;
+  }
+
+  .question-content {
+    padding: 34px 18px;
+  }
+
+  .answer-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .answer-markdown {
+    font-size: 14px;
+  }
+
+  .answer-markdown :deep(table) {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .question-footer {
+    grid-template-columns: 1fr auto 1fr;
+    gap: 10px;
+    padding-inline: 14px;
+  }
+}
+
+@media (max-width: 520px) {
+  .practice-actions {
+    gap: 6px;
+  }
+
+  .login-link,
+  .register-link {
+    padding: 0 10px;
+  }
+
+  .user-chip strong,
+  .session-progress {
+    display: none;
+  }
+
+  .role-toolbar {
+    padding: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
   }
 }
 </style>
