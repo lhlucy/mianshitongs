@@ -309,28 +309,28 @@ const overviewCards = computed(() => [
   {
     label: '用户账号',
     value: stats.value.userCount,
-    icon: '👥',
+    icon: 'US',
     note: '真实注册账号数',
     tone: 'blue'
   },
   {
     label: '题目总量',
     value: stats.value.questionCount,
-    icon: '🧠',
+    icon: 'QU',
     note: '当前题库可用题目',
     tone: 'navy'
   },
   {
     label: '题库数量',
     value: stats.value.bankCount,
-    icon: '📚',
+    icon: 'BK',
     note: '后台维护中的题库',
     tone: 'gold'
   },
   {
     label: '试卷数量',
     value: stats.value.paperCount,
-    icon: '📝',
+    icon: 'PA',
     note: '系统已有试卷资源',
     tone: 'slate'
   }
@@ -340,19 +340,19 @@ const analyticsCards = computed(() => [
   {
     label: '题目总数',
     value: stats.value.questionCount,
-    icon: '🧠',
+    icon: 'QU',
     note: '参与结构分析'
   },
   {
     label: '题库总数',
     value: stats.value.bankCount,
-    icon: '📚',
+    icon: 'BK',
     note: '支撑内容分布'
   },
   {
     label: '试卷总数',
     value: stats.value.paperCount,
-    icon: '📝',
+    icon: 'PA',
     note: '当前可用试卷'
   }
 ])
