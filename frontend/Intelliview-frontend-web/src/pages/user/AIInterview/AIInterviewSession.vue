@@ -1,5 +1,5 @@
 <template>
-  <div class="session-page" :class="themeClass">
+  <div class="session-page">
     <aside class="interviewer-panel">
       <nav class="left-tabs" aria-label="面试侧栏导航">
         <button type="button" :class="{ active: activeLeftPanel === 'interviewer' }" @click="activeLeftPanel = 'interviewer'">
@@ -96,10 +96,6 @@
             <span class="head-chip time">{{ elapsedLabel }}</span>
             <span class="head-chip">第 {{ currentOrder }} / {{ session?.questionCount || 0 }} 题</span>
           </template>
-          <button type="button" class="theme-toggle" @click="toggleTheme">
-            <el-icon><component :is="isDark ? Sunny : Moon" /></el-icon>
-            {{ isDark ? '浅色' : '深色' }}
-          </button>
           <span :class="{ done: finished }">{{ activeMainTab === 'report' ? '报告查看中' : (finished ? '已结束' : '面试进行中') }}</span>
         </div>
       </header>
@@ -117,59 +113,60 @@
       </nav>
 
       <template v-if="activeMainTab === 'dialogue'">
-        <section class="dialogue-context" aria-label="当前面试上下文">
-          <article class="question-focus-card">
-            <div class="focus-head">
-              <span>当前问题</span>
-              <strong>{{ currentQuestion ? `第 ${currentOrder} 题` : (finished ? '面试已结束' : '等待题目') }}</strong>
-            </div>
-            <p>{{ currentQuestion?.content || (finished ? '本场面试已经结束，可切换到报告页面查看完整复盘。' : 'AI 面试官正在同步下一道题。') }}</p>
-          </article>
+        <section class="dialogue-workspace">
+          <section class="messages" ref="messagesRef" aria-label="面试对话记录">
+            <article v-if="loadingSession" class="loading-card">
+              <span class="loader"></span>
+              <strong>正在载入 AI 面试...</strong>
+            </article>
 
-          <article class="dialogue-progress-card">
-            <div class="progress-copy">
-              <span>答题进度</span>
-              <strong>{{ session?.answeredCount || 0 }} / {{ session?.questionCount || 0 }}</strong>
-            </div>
-            <div class="progress-track">
-              <i :style="{ width: `${dialogueProgress}%` }"></i>
-            </div>
-          </article>
+            <article v-for="message in messages" :key="message.id" class="message" :class="message.role">
+              <span v-if="message.role === 'ai'" class="bot-icon"><el-icon><Service /></el-icon></span>
+              <div :class="message.role === 'ai' ? 'bubble' : 'user-bubble'">
+                <strong v-if="message.role === 'ai'">{{ message.title }}</strong>
+                <p>{{ message.content }}</p>
+              </div>
+              <span v-if="message.role === 'user'" class="user-avatar">我</span>
+            </article>
 
-          <article class="response-guide-card">
-            <span>回答提示</span>
-            <div>
-              <b>结构</b>
-              <b>例子</b>
-              <b>取舍</b>
-            </div>
-          </article>
-        </section>
+            <article v-if="waitingAI" class="message ai">
+              <span class="bot-icon"><el-icon><Service /></el-icon></span>
+              <div class="typing"><i></i><i></i><i></i><span>AI 面试官正在判断回答...</span></div>
+            </article>
 
-        <section class="messages" ref="messagesRef">
-          <article v-if="loadingSession" class="loading-card">
-            <span class="loader"></span>
-            <strong>正在载入 AI 面试...</strong>
-          </article>
+            <article v-if="finished && !waitingAI" class="finish-card">
+              <strong>面试已结束</strong>
+              <p>报告已经生成，可切换到上方“报告页面”查看完整复盘。</p>
+            </article>
+          </section>
 
-          <article v-for="message in messages" :key="message.id" class="message" :class="message.role">
-            <span v-if="message.role === 'ai'" class="bot-icon"><el-icon><Service /></el-icon></span>
-            <div :class="message.role === 'ai' ? 'bubble' : 'user-bubble'">
-              <strong v-if="message.role === 'ai'">{{ message.title }}</strong>
-              <p>{{ message.content }}</p>
-            </div>
-            <span v-if="message.role === 'user'" class="user-avatar">我</span>
-          </article>
+          <aside class="dialogue-side" aria-label="面试辅助信息">
+            <article class="current-question-card">
+              <span class="side-kicker">当前题目</span>
+              <strong>{{ currentQuestion ? `第 ${currentQuestion.questionOrder} 题` : (finished ? '已完成' : '等待题目') }}</strong>
+              <p>{{ currentQuestion?.content || (finished ? '本场面试已结束，可查看报告复盘。' : '题目加载后会显示在这里。') }}</p>
+            </article>
 
-          <article v-if="waitingAI" class="message ai">
-            <span class="bot-icon"><el-icon><Service /></el-icon></span>
-            <div class="typing"><i></i><i></i><i></i><span>AI 面试官正在判断回答...</span></div>
-          </article>
+            <article class="answer-rhythm-card">
+              <span class="side-kicker">作答节奏</span>
+              <ol>
+                <li>先给结论，明确你的判断。</li>
+                <li>补充项目例子，说明技术取舍。</li>
+                <li>收束到结果、风险和改进。</li>
+              </ol>
+            </article>
 
-          <article v-if="finished && !waitingAI" class="finish-card">
-            <strong>面试已结束</strong>
-            <p>报告已经生成，可切换到上方“报告页面”查看完整复盘。</p>
-          </article>
+            <article class="progress-card">
+              <div>
+                <span class="side-kicker">面试进度</span>
+                <strong>{{ session?.answeredCount || 0 }} / {{ session?.questionCount || 0 }}</strong>
+              </div>
+              <div class="dialogue-progress-track">
+                <span :style="{ width: `${dialogueProgress}%` }"></span>
+              </div>
+              <p>{{ waitingAI ? 'AI 正在分析上一轮回答' : (recording ? '语音输入中' : '保持回答简洁具体') }}</p>
+            </article>
+          </aside>
         </section>
 
         <footer class="input-shell">
@@ -427,7 +424,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Back, Close, Document, Microphone, Moon, Promotion, Service, Sunny, VideoCamera } from '@element-plus/icons-vue'
+import { Back, Close, Document, Microphone, Promotion, Service, VideoCamera } from '@element-plus/icons-vue'
 import aiInterviewApi, {
   type AIInterviewAvatarSession,
   type AIInterviewQuestion,
@@ -465,7 +462,6 @@ const avatarLoading = ref(false)
 const avatarSpeaking = ref(false)
 const avatarError = ref('')
 const avatarSession = ref<AIInterviewAvatarSession | null>(null)
-const isDark = ref(false)
 const activeLeftPanel = ref<'interviewer' | 'resume'>('interviewer')
 const activeMainTab = ref<'dialogue' | 'report'>('dialogue')
 const cameraVideoRef = ref<HTMLVideoElement | null>(null)
@@ -491,7 +487,6 @@ const reportMode = computed(() => route.query.report === '1')
 const finished = computed(() => session.value?.status === 'COMPLETED')
 const inputDisabled = computed(() => loadingSession.value || waitingAI.value || finished.value || activeMainTab.value === 'report' || !currentQuestion.value)
 const canViewReport = computed(() => finished.value)
-const themeClass = computed(() => (isDark.value ? 'theme-dark' : 'theme-light'))
 const callMode = computed(() => route.query.view === 'call')
 const cameraActive = computed(() => Boolean(cameraStream.value))
 const cameraStatusText = computed(() => {
@@ -799,10 +794,6 @@ const openSummary = async () => {
   }
 }
 
-const toggleTheme = () => {
-  isDark.value = !isDark.value
-}
-
 const syncCameraVideo = async () => {
   await nextTick()
   if (!cameraVideoRef.value || !cameraStream.value) return
@@ -1105,32 +1096,6 @@ onUnmounted(() => {
   font-family: "Avenir Next", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
 }
 
-.theme-dark {
-  --page-bg: #101b2f;
-  --panel-bg: #111c30;
-  --side-bg: #142441;
-  --card-bg: rgba(255, 255, 255, 0.07);
-  --card-border: rgba(151, 170, 204, 0.16);
-  --primary-text: #eef4ff;
-  --muted-text: #7f8fa9;
-  --soft-text: #8797b1;
-  --accent: #ff6a35;
-  --accent-soft: rgba(255, 90, 42, 0.12);
-  --bot-icon-bg: #203860;
-  --bot-bubble-bg: #1c3765;
-  --input-bg: #1c3765;
-  --input-border: transparent;
-  --success: #43d783;
-  --success-bg: rgba(67, 215, 131, 0.12);
-  --report-card-bg: rgba(255, 255, 255, 0.04);
-  --report-card-border: rgba(148, 170, 204, 0.16);
-  --report-divider: rgba(219, 229, 245, 0.12);
-  --report-shadow: 0 14px 28px rgba(2, 6, 23, 0.24);
-  --report-muted-bg: rgba(255, 255, 255, 0.03);
-  --report-text: #c3d0e5;
-  --report-hero-shadow: 0 24px 48px rgba(0, 0, 0, 0.22);
-}
-
 .interviewer-panel {
   min-height: 0;
   padding: 24px 30px 28px;
@@ -1409,13 +1374,6 @@ onUnmounted(() => {
     linear-gradient(180deg, rgba(255, 248, 244, 0.94), rgba(255, 255, 255, 0.98));
 }
 
-.theme-dark .call-stage-panel {
-  background:
-    radial-gradient(circle at top left, rgba(255, 111, 60, 0.16), transparent 28%),
-    radial-gradient(circle at bottom right, rgba(255, 189, 121, 0.08), transparent 24%),
-    linear-gradient(180deg, rgba(12, 24, 42, 0.96), rgba(17, 28, 48, 0.98));
-}
-
 .call-stage-backdrop span {
   position: absolute;
   border-radius: 50%;
@@ -1461,12 +1419,6 @@ onUnmounted(() => {
   box-shadow: 0 26px 72px rgba(255, 90, 42, 0.16);
   text-align: center;
   backdrop-filter: blur(16px);
-}
-
-.theme-dark .call-stage-card {
-  border-color: rgba(255, 164, 133, 0.16);
-  background: rgba(20, 36, 65, 0.74);
-  box-shadow: 0 26px 72px rgba(0, 0, 0, 0.26);
 }
 
 .call-stage-avatar {
@@ -1638,21 +1590,6 @@ onUnmounted(() => {
   gap: 10px;
   flex-wrap: wrap;
   justify-content: flex-end;
-}
-
-.theme-toggle {
-  height: 28px;
-  padding: 0 11px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  border: 1px solid var(--card-border);
-  border-radius: 999px;
-  color: var(--accent);
-  background: var(--accent-soft);
-  font-size: 12px;
-  font-weight: 900;
-  cursor: pointer;
 }
 
 .back-side-btn {
@@ -1991,10 +1928,6 @@ onUnmounted(() => {
   background: var(--primary-text);
 }
 
-.theme-dark .send-btn {
-  background: #294a7e;
-}
-
 .call-btn:disabled,
 .mic-btn:disabled,
 .send-btn:disabled {
@@ -2014,13 +1947,6 @@ onUnmounted(() => {
     radial-gradient(circle at top left, rgba(255, 111, 60, 0.14), transparent 28%),
     radial-gradient(circle at bottom right, rgba(255, 189, 121, 0.1), transparent 24%),
     linear-gradient(180deg, rgba(255, 248, 244, 0.98), rgba(255, 255, 255, 0.98));
-}
-
-.theme-dark .call-view {
-  background:
-    radial-gradient(circle at top left, rgba(255, 111, 60, 0.14), transparent 28%),
-    radial-gradient(circle at bottom right, rgba(255, 189, 121, 0.08), transparent 24%),
-    linear-gradient(180deg, rgba(14, 26, 45, 0.98), rgba(17, 28, 48, 0.98));
 }
 
 .call-view-head {
@@ -2769,8 +2695,7 @@ onUnmounted(() => {
   font-size: 18px;
 }
 
-.dialog-head span,
-.theme-toggle {
+.dialog-head span {
   height: 28px;
   border-radius: 6px;
 }
@@ -2940,101 +2865,6 @@ onUnmounted(() => {
   }
 }
 /* Dialogue page refinement: keep the transcript on one readable interview rail. */
-.dialogue-context {
-  padding: 18px 28px 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 220px 190px;
-  gap: 12px;
-  background: var(--panel-bg);
-}
-
-.dialogue-context > article {
-  min-height: 104px;
-  padding: 16px 18px;
-  border: 1px solid var(--card-border);
-  border-radius: 8px;
-  background: rgba(255, 252, 244, 0.88);
-  box-shadow: 6px 6px 0 rgba(255, 107, 53, 0.08);
-}
-
-.focus-head,
-.progress-copy {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.focus-head span,
-.progress-copy span,
-.response-guide-card > span {
-  color: var(--muted-text);
-  font-size: 12px;
-  font-weight: 900;
-}
-
-.focus-head strong,
-.progress-copy strong {
-  color: var(--accent);
-  font-size: 14px;
-  font-weight: 900;
-}
-
-.question-focus-card p {
-  margin: 10px 0 0;
-  color: var(--primary-text);
-  font-size: 15px;
-  line-height: 1.75;
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-
-.dialogue-progress-card {
-  display: grid;
-  align-content: center;
-  gap: 16px;
-}
-
-.progress-track {
-  height: 10px;
-  padding: 2px;
-  border: 1px solid var(--card-border);
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.42);
-}
-
-.progress-track i {
-  display: block;
-  height: 100%;
-  border-radius: 4px;
-  background: var(--success);
-  transition: width 0.25s ease;
-}
-
-.response-guide-card {
-  display: grid;
-  align-content: center;
-  gap: 14px;
-}
-
-.response-guide-card div {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.response-guide-card b {
-  min-height: 32px;
-  display: grid;
-  place-items: center;
-  border-radius: 6px;
-  color: var(--primary-text);
-  background: rgba(14, 159, 143, 0.12);
-  font-size: 12px;
-}
-
 .messages {
   padding: 26px 28px 34px;
   background:
@@ -3181,11 +3011,6 @@ onUnmounted(() => {
 }
 
 @media (max-width: 680px) {
-  .dialogue-context {
-    padding: 14px 16px 0;
-    grid-template-columns: 1fr;
-  }
-
   .messages {
     padding: 18px 16px 24px;
     background: var(--panel-bg);
@@ -3213,6 +3038,191 @@ onUnmounted(() => {
   .send-btn {
     width: 42px;
     height: 42px;
+  }
+}
+
+/* Warm-sand interview workstation: fixed project theme, no dark/light mode. */
+.dialogue-workspace {
+  min-height: 0;
+  padding: 18px 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 306px;
+  gap: 18px;
+  background:
+    linear-gradient(135deg, rgba(255, 107, 53, 0.08), transparent 34%),
+    linear-gradient(0deg, rgba(14, 159, 143, 0.06), transparent 48%),
+    var(--page-bg);
+  overflow: hidden;
+}
+
+.dialogue-workspace .messages {
+  width: 100%;
+  min-height: 0;
+  padding: 22px;
+  border: 1px solid rgba(21, 23, 18, 0.1);
+  border-radius: 8px;
+  background:
+    linear-gradient(90deg, rgba(255, 107, 53, 0.1) 0 4px, transparent 4px),
+    rgba(255, 252, 244, 0.92);
+  box-shadow: 8px 8px 0 rgba(21, 23, 18, 0.04);
+}
+
+.dialogue-workspace .message {
+  width: 100%;
+  max-width: 860px;
+  margin: 0 0 16px;
+}
+
+.dialogue-workspace .message.user {
+  margin-left: auto;
+}
+
+.dialogue-workspace .bubble {
+  border: 1px solid rgba(21, 23, 18, 0.08);
+  border-left: 4px solid var(--accent);
+  background: #fffaf0;
+}
+
+.dialogue-workspace .user-bubble {
+  border: 1px solid rgba(21, 23, 18, 0.72);
+  background: #151712;
+}
+
+.dialogue-side {
+  min-height: 0;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  overflow: auto;
+}
+
+.current-question-card,
+.answer-rhythm-card,
+.progress-card {
+  border: 1px solid rgba(21, 23, 18, 0.1);
+  border-radius: 8px;
+  background: rgba(255, 252, 244, 0.9);
+  box-shadow: 6px 6px 0 rgba(255, 107, 53, 0.12);
+}
+
+.current-question-card {
+  padding: 18px;
+  background:
+    linear-gradient(135deg, rgba(14, 159, 143, 0.14), transparent 52%),
+    rgba(255, 252, 244, 0.94);
+}
+
+.current-question-card strong,
+.progress-card strong {
+  display: block;
+  margin-top: 6px;
+  color: var(--primary-text);
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.current-question-card p {
+  margin: 12px 0 0;
+  color: var(--secondary-text);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.answer-rhythm-card {
+  padding: 16px 18px;
+}
+
+.side-kicker {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.answer-rhythm-card ol {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  color: var(--primary-text);
+}
+
+.answer-rhythm-card li {
+  margin: 8px 0;
+  color: var(--secondary-text);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.progress-card {
+  padding: 16px 18px;
+}
+
+.dialogue-progress-track {
+  height: 10px;
+  margin-top: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(21, 23, 18, 0.12);
+  border-radius: 999px;
+  background: rgba(21, 23, 18, 0.06);
+}
+
+.dialogue-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--teal));
+  transition: width 260ms ease;
+}
+
+.progress-card p {
+  margin: 10px 0 0;
+  color: var(--secondary-text);
+  font-size: 13px;
+}
+
+.dialogue-workspace + .input-shell {
+  padding: 14px 28px 18px;
+  background: rgba(255, 252, 244, 0.94);
+}
+
+.dialogue-workspace + .input-shell > * {
+  width: 100%;
+}
+
+@media (max-width: 1180px) {
+  .dialogue-workspace {
+    grid-template-columns: 1fr;
+    overflow: auto;
+  }
+
+  .dialogue-side {
+    order: -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
+  }
+}
+
+@media (max-width: 760px) {
+  .dialogue-workspace,
+  .dialogue-workspace + .input-shell {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .dialogue-side {
+    grid-template-columns: 1fr;
+  }
+
+  .dialogue-workspace .messages {
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialogue-progress-track span {
+    transition: none;
   }
 }
 </style>
