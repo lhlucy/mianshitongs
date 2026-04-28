@@ -22,7 +22,7 @@
       <div class="prototype-actions">
         <el-dropdown v-if="isAuthenticated" trigger="click" @command="handleAvatarCommand">
           <button class="avatar-link" type="button" aria-label="用户菜单">
-            <el-avatar :size="34" :src="authUser?.avatar" class="user-avatar">{{ avatarInitial }}</el-avatar>
+            <el-avatar :size="34" :src="avatarUrl" class="user-avatar">{{ avatarInitial }}</el-avatar>
           </button>
           <template #dropdown>
             <el-dropdown-menu>
@@ -48,7 +48,7 @@
             </div>
 
             <h1 id="home-hero-title">
-              把下一场面试
+              <span class="hero-title-main">把下一场面试</span>
               <strong>拆成可训练的路径</strong>
             </h1>
 
@@ -272,6 +272,7 @@ const interviewCount = ref(0)
 const realQuestionCount = ref(0)
 const interviewHistory = ref<AIInterviewHistoryItem[]>([])
 const avatarInitial = computed(() => getAvatarInitial())
+const avatarUrl = computed(() => assetUrl(authUser.value?.avatar))
 const navItems = [
   { label: '首页', path: '/user', icon: House },
   { label: '岗位刷题', path: '/user/practice', icon: Collection },
@@ -371,6 +372,12 @@ const goLogin = () => {
 
 const openInterviewSession = (interviewId: number) => {
   router.push(`/user/interview/ai/session/${interviewId}`)
+}
+
+function assetUrl(value?: string) {
+  if (!value) return ''
+  if (/^https?:\/\//.test(value)) return value
+  return `http://localhost:8080${value}`
 }
 
 const handleAvatarCommand = (command: string) => {
@@ -659,8 +666,16 @@ main {
   letter-spacing: 0;
 }
 
+.hero-title-main {
+  display: block;
+  white-space: nowrap;
+  font-size: clamp(54px, 7.4vw, 100px);
+  line-height: 0.94;
+}
+
 .hero-copy h1 strong {
   display: block;
+  font-size: clamp(58px, 8.8vw, 112px);
   color: transparent;
   -webkit-text-stroke: 1.5px var(--ink);
   text-shadow: 6px 6px 0 rgba(255, 107, 53, 0.2);
@@ -1436,7 +1451,13 @@ main {
     font-size: 44px;
   }
 
+  .hero-title-main {
+    white-space: normal;
+    font-size: 44px;
+  }
+
   .hero-copy h1 strong {
+    font-size: 44px;
     -webkit-text-stroke-width: 1px;
   }
 
