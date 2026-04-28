@@ -597,7 +597,10 @@ main {
 
 .hero-section {
   position: relative;
-  padding: clamp(48px, 7vw, 86px) clamp(18px, 4vw, 48px) 42px;
+  min-height: calc(100vh - 64px);
+  padding: clamp(58px, 7vw, 96px) clamp(18px, 4vw, 48px) clamp(78px, 9vw, 118px);
+  display: grid;
+  align-items: center;
 }
 
 .hero-section::before {
@@ -618,16 +621,16 @@ main {
 .hero-grid {
   position: relative;
   z-index: 1;
-  width: min(1180px, 100%);
+  width: min(1260px, 100%);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(360px, 0.82fr);
-  gap: clamp(32px, 6vw, 78px);
+  grid-template-columns: minmax(0, 1.08fr) minmax(390px, 0.86fr);
+  gap: clamp(42px, 6vw, 96px);
   align-items: center;
 }
 
 .hero-copy {
-  max-width: 700px;
+  max-width: 780px;
 }
 
 .hero-kicker {
@@ -650,7 +653,7 @@ main {
 .hero-copy h1 {
   margin-top: 22px;
   color: var(--ink);
-  font-size: clamp(46px, 8vw, 92px);
+  font-size: clamp(58px, 8.8vw, 112px);
   line-height: 0.98;
   font-weight: 950;
   letter-spacing: 0;
@@ -665,7 +668,7 @@ main {
 
 .hero-desc {
   margin-top: 28px;
-  max-width: 610px;
+  max-width: 680px;
   color: var(--ink-2);
   font-size: 17px;
   line-height: 1.9;
@@ -763,8 +766,8 @@ main {
 
 .interview-orb {
   position: relative;
-  min-height: 520px;
-  padding: 34px;
+  min-height: 600px;
+  padding: 38px;
   display: grid;
   align-content: center;
   justify-items: center;
@@ -800,7 +803,7 @@ main {
 .orb-trigger {
   position: relative;
   z-index: 1;
-  width: min(300px, 72vw);
+  width: min(330px, 72vw);
   aspect-ratio: 1;
   border: none;
   border-radius: 50%;
@@ -967,7 +970,7 @@ main {
 }
 
 .path-section {
-  padding: 28px 0 36px;
+  padding: 46px 0 36px;
 }
 
 .section-heading {
