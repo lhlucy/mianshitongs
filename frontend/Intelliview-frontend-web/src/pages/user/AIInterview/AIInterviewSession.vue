@@ -2905,4 +2905,180 @@ onUnmounted(() => {
     grid-template-columns: 1fr;
   }
 }
+/* Dialogue page refinement: keep the transcript on one readable interview rail. */
+.messages {
+  padding: 26px 28px 34px;
+  background:
+    linear-gradient(90deg, transparent 0, transparent calc(50% - 1px), rgba(21, 23, 18, 0.06) calc(50% - 1px), rgba(21, 23, 18, 0.06) calc(50% + 1px), transparent calc(50% + 1px)),
+    var(--panel-bg);
+  scroll-padding-bottom: 120px;
+}
+
+.message {
+  width: min(100%, 920px);
+  max-width: none;
+  margin: 0 auto 18px;
+  gap: 14px;
+}
+
+.message.ai {
+  justify-content: flex-start;
+}
+
+.message.user {
+  justify-content: flex-end;
+}
+
+.bot-icon,
+.user-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+}
+
+.bot-icon {
+  border: 1px solid rgba(14, 159, 143, 0.2);
+}
+
+.user-avatar {
+  background: var(--primary-text);
+}
+
+.bubble,
+.user-bubble,
+.typing,
+.finish-card,
+.loading-card {
+  border-radius: 8px;
+}
+
+.bubble,
+.user-bubble {
+  box-shadow: 6px 6px 0 rgba(21, 23, 18, 0.04);
+}
+
+.bubble {
+  max-width: min(680px, calc(100% - 76px));
+  padding: 18px 20px;
+  background: rgba(255, 252, 244, 0.96);
+}
+
+.bubble strong {
+  display: inline-flex;
+  margin-bottom: 4px;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.bubble p,
+.user-bubble p {
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+.user-bubble {
+  max-width: min(560px, calc(100% - 76px));
+  padding: 15px 18px;
+  background: var(--primary-text);
+}
+
+.typing {
+  padding: 12px 16px;
+  background: rgba(255, 252, 244, 0.96);
+}
+
+.finish-card,
+.loading-card {
+  width: min(100%, 920px);
+  max-width: none;
+  margin: 22px auto 0;
+  padding: 18px 22px;
+  border-color: rgba(14, 159, 143, 0.2);
+  background: rgba(14, 159, 143, 0.11);
+}
+
+.finish-card p {
+  margin-top: 4px;
+  color: var(--primary-text);
+  line-height: 1.75;
+}
+
+.input-shell {
+  padding: 14px 28px 18px;
+  background: rgba(255, 252, 244, 0.88);
+  backdrop-filter: blur(14px);
+}
+
+.input-shell > * {
+  width: min(100%, 920px);
+  justify-self: center;
+}
+
+.input-bar {
+  grid-template-columns: minmax(0, 1fr) 44px 44px 44px;
+  gap: 10px;
+}
+
+:deep(.input-bar .el-input__wrapper) {
+  height: 50px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.54);
+}
+
+.call-btn,
+.mic-btn,
+.send-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+}
+
+.call-btn {
+  background: rgba(14, 159, 143, 0.12);
+}
+
+.mic-btn {
+  background: #ff6b35;
+}
+
+.send-btn {
+  background: #151712;
+  box-shadow: 5px 5px 0 rgba(255, 107, 53, 0.45);
+}
+
+.voice-live-card {
+  border-radius: 8px;
+}
+
+@media (max-width: 680px) {
+  .messages {
+    padding: 18px 16px 24px;
+    background: var(--panel-bg);
+  }
+
+  .message {
+    margin-bottom: 16px;
+  }
+
+  .bubble,
+  .user-bubble {
+    max-width: calc(100% - 52px);
+  }
+
+  .input-shell {
+    padding: 12px 16px 16px;
+  }
+
+  .input-bar {
+    grid-template-columns: minmax(0, 1fr) repeat(3, 42px);
+  }
+
+  .call-btn,
+  .mic-btn,
+  .send-btn {
+    width: 42px;
+    height: 42px;
+  }
+}
 </style>
