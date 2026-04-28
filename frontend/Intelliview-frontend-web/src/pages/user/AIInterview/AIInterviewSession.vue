@@ -117,6 +117,35 @@
       </nav>
 
       <template v-if="activeMainTab === 'dialogue'">
+        <section class="dialogue-context" aria-label="当前面试上下文">
+          <article class="question-focus-card">
+            <div class="focus-head">
+              <span>当前问题</span>
+              <strong>{{ currentQuestion ? `第 ${currentOrder} 题` : (finished ? '面试已结束' : '等待题目') }}</strong>
+            </div>
+            <p>{{ currentQuestion?.content || (finished ? '本场面试已经结束，可切换到报告页面查看完整复盘。' : 'AI 面试官正在同步下一道题。') }}</p>
+          </article>
+
+          <article class="dialogue-progress-card">
+            <div class="progress-copy">
+              <span>答题进度</span>
+              <strong>{{ session?.answeredCount || 0 }} / {{ session?.questionCount || 0 }}</strong>
+            </div>
+            <div class="progress-track">
+              <i :style="{ width: `${dialogueProgress}%` }"></i>
+            </div>
+          </article>
+
+          <article class="response-guide-card">
+            <span>回答提示</span>
+            <div>
+              <b>结构</b>
+              <b>例子</b>
+              <b>取舍</b>
+            </div>
+          </article>
+        </section>
+
         <section class="messages" ref="messagesRef">
           <article v-if="loadingSession" class="loading-card">
             <span class="loader"></span>
@@ -478,6 +507,11 @@ const voiceStatusText = computed(() => {
 })
 const currentTechLabel = computed(() => session.value?.techStacks?.slice(0, 2).join(' / ') || session.value?.targetPosition || 'AI 面试')
 const currentOrder = computed(() => currentQuestion.value?.questionOrder || Math.min((session.value?.answeredCount || 0) + 1, session.value?.questionCount || 0))
+const dialogueProgress = computed(() => {
+  const total = session.value?.questionCount || 0
+  if (!total) return 0
+  return Math.min(100, Math.round(((session.value?.answeredCount || 0) / total) * 100))
+})
 const avatarStatusText = computed(() => {
   if (avatarLoading.value) return '数字人连接中'
   if (avatarError.value) return avatarError.value
@@ -2906,6 +2940,101 @@ onUnmounted(() => {
   }
 }
 /* Dialogue page refinement: keep the transcript on one readable interview rail. */
+.dialogue-context {
+  padding: 18px 28px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px 190px;
+  gap: 12px;
+  background: var(--panel-bg);
+}
+
+.dialogue-context > article {
+  min-height: 104px;
+  padding: 16px 18px;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: rgba(255, 252, 244, 0.88);
+  box-shadow: 6px 6px 0 rgba(255, 107, 53, 0.08);
+}
+
+.focus-head,
+.progress-copy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.focus-head span,
+.progress-copy span,
+.response-guide-card > span {
+  color: var(--muted-text);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.focus-head strong,
+.progress-copy strong {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.question-focus-card p {
+  margin: 10px 0 0;
+  color: var(--primary-text);
+  font-size: 15px;
+  line-height: 1.75;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.dialogue-progress-card {
+  display: grid;
+  align-content: center;
+  gap: 16px;
+}
+
+.progress-track {
+  height: 10px;
+  padding: 2px;
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.progress-track i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--success);
+  transition: width 0.25s ease;
+}
+
+.response-guide-card {
+  display: grid;
+  align-content: center;
+  gap: 14px;
+}
+
+.response-guide-card div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.response-guide-card b {
+  min-height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--primary-text);
+  background: rgba(14, 159, 143, 0.12);
+  font-size: 12px;
+}
+
 .messages {
   padding: 26px 28px 34px;
   background:
@@ -3052,6 +3181,11 @@ onUnmounted(() => {
 }
 
 @media (max-width: 680px) {
+  .dialogue-context {
+    padding: 14px 16px 0;
+    grid-template-columns: 1fr;
+  }
+
   .messages {
     padding: 18px 16px 24px;
     background: var(--panel-bg);
