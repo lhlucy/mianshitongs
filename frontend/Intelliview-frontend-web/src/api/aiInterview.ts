@@ -115,6 +115,8 @@ export interface AIInterviewAvatarSession {
   roomId?: string
   timeStr?: string
   streamUrl?: string
+  avatarId?: string
+  vcn?: string
   width?: number
   height?: number
   message?: string

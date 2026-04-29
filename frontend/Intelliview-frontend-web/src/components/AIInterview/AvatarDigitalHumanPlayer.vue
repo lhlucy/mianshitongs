@@ -61,7 +61,8 @@ const buildStreamKey = (session: AIInterviewAvatarSession | null) => {
     session.appid,
     session.userId,
     session.roomId,
-    session.timeStr
+    session.timeStr,
+    session.streamUrl
   ].join('|')
 }
 
@@ -120,7 +121,8 @@ const initPlayer = async (session: AIInterviewAvatarSession) => {
     appid: session.appid,
     userId: session.userId,
     roomId: session.roomId,
-    timeStr: session.timeStr
+    timeStr: session.timeStr,
+    streamUrl: session.streamUrl
   }
   player.videoSize = {
     width: session.width || 720,

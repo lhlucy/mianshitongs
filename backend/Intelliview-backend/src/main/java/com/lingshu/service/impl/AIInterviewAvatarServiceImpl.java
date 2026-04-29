@@ -49,6 +49,8 @@ import java.util.concurrent.TimeUnit;
 public class AIInterviewAvatarServiceImpl implements AIInterviewAvatarService {
 
     private static final int PLAYER_TYPE_XRTC = 12;
+    private static final String FORCED_AVATAR_ID = "110592043";
+    private static final String FORCED_VCN = "x5_lingfeiyi_flow";
 
     private final IflytekAvatarProperties properties;
     private final AIInterviewMapper aiInterviewMapper;
@@ -66,6 +68,8 @@ public class AIInterviewAvatarServiceImpl implements AIInterviewAvatarService {
             return AIInterviewAvatarSessionResponse.builder()
                     .enabled(false)
                     .connected(false)
+                    .avatarId(getAvatarId())
+                    .vcn(getVcn())
                     .width(properties.getWidth())
                     .height(properties.getHeight())
                     .message("讯飞数字人未完成配置，请补充 APPID、APIKey、APISecret、服务ID、形象ID 和声音ID")
@@ -171,7 +175,7 @@ public class AIInterviewAvatarServiceImpl implements AIInterviewAvatarService {
         stream.put("alpha", properties.getAlpha());
 
         ObjectNode avatar = objectMapper.createObjectNode();
-        avatar.put("avatar_id", properties.getAvatarId());
+        avatar.put("avatar_id", getAvatarId());
         avatar.put("width", properties.getWidth());
         avatar.put("height", properties.getHeight());
         avatar.set("stream", stream);
@@ -180,7 +184,7 @@ public class AIInterviewAvatarServiceImpl implements AIInterviewAvatarService {
         tts.put("speed", properties.getSpeed());
         tts.put("pitch", properties.getPitch());
         tts.put("volume", properties.getVolume());
-        tts.put("vcn", properties.getVcn());
+        tts.put("vcn", getVcn());
 
         ObjectNode subtitle = objectMapper.createObjectNode();
         subtitle.put("subtitle", 0);
@@ -206,7 +210,7 @@ public class AIInterviewAvatarServiceImpl implements AIInterviewAvatarService {
         avatarDispatch.put("interactive_mode", 0);
 
         ObjectNode tts = objectMapper.createObjectNode();
-        tts.put("vcn", properties.getVcn());
+        tts.put("vcn", getVcn());
         tts.put("speed", properties.getSpeed());
         tts.put("pitch", properties.getPitch());
         tts.put("volume", properties.getVolume());
@@ -304,9 +308,15 @@ public class AIInterviewAvatarServiceImpl implements AIInterviewAvatarService {
                 && StringUtils.hasText(properties.getAppId())
                 && StringUtils.hasText(properties.getApiKey())
                 && StringUtils.hasText(properties.getApiSecret())
-                && StringUtils.hasText(properties.getSceneId())
-                && StringUtils.hasText(properties.getAvatarId())
-                && StringUtils.hasText(properties.getVcn());
+                && StringUtils.hasText(properties.getSceneId());
+    }
+
+    private String getAvatarId() {
+        return FORCED_AVATAR_ID;
+    }
+
+    private String getVcn() {
+        return FORCED_VCN;
     }
 
     private String buildAuthorizedUrl(String requestUrl, String apiKey, String apiSecret) {
@@ -355,7 +365,8 @@ public class AIInterviewAvatarServiceImpl implements AIInterviewAvatarService {
         }
 
         URI uri = URI.create(streamUrl);
-        String roomId = uri.getPath() == null ? "" : uri.getPath().replaceFirst("^/", "");
+        String roomIdFromUrl = uri.getPath() == null ? "" : uri.getPath().replaceFirst("^/", "");
+        String roomId = firstNonBlank(findText(root, "room_id"), roomIdFromUrl);
         String server = "https://" + uri.getHost();
         String timeStr = String.valueOf(System.currentTimeMillis());
 
@@ -372,12 +383,14 @@ public class AIInterviewAvatarServiceImpl implements AIInterviewAvatarService {
                 .playerType(PLAYER_TYPE_XRTC)
                 .sid(sid)
                 .server(server)
-                .auth("Bearer " + userSign)
+                .auth(normalizeUserSign(userSign))
                 .appid(playerAppId)
                 .userId(connection.frontendUserId)
                 .roomId(roomId)
                 .timeStr(timeStr)
                 .streamUrl(streamUrl)
+                .avatarId(getAvatarId())
+                .vcn(getVcn())
                 .width(properties.getWidth())
                 .height(properties.getHeight())
                 .message("数字人已连接")
@@ -391,6 +404,16 @@ public class AIInterviewAvatarServiceImpl implements AIInterviewAvatarService {
         JsonNode direct = node.get(key);
         if (direct != null && direct.isValueNode()) {
             return direct.asText("");
+        }
+        if (node.isValueNode()) {
+            String text = node.asText("");
+            if (StringUtils.hasText(text) && looksLikeJson(text)) {
+                try {
+                    return findText(objectMapper.readTree(text), key);
+                } catch (Exception ignored) {
+                    return "";
+                }
+            }
         }
         if (node.isObject()) {
             for (Map.Entry<String, JsonNode> entry : iterable(node.fields())) {
@@ -408,6 +431,20 @@ public class AIInterviewAvatarServiceImpl implements AIInterviewAvatarService {
             }
         }
         return "";
+    }
+
+    private boolean looksLikeJson(String text) {
+        String trimmed = text.trim();
+        return (trimmed.startsWith("{") && trimmed.endsWith("}"))
+                || (trimmed.startsWith("[") && trimmed.endsWith("]"));
+    }
+
+    private String normalizeUserSign(String userSign) {
+        String normalized = userSign == null ? "" : userSign.trim();
+        if (normalized.regionMatches(true, 0, "Bearer ", 0, "Bearer ".length())) {
+            return normalized;
+        }
+        return "Bearer " + normalized;
     }
 
     private Iterable<Map.Entry<String, JsonNode>> iterable(java.util.Iterator<Map.Entry<String, JsonNode>> iterator) {

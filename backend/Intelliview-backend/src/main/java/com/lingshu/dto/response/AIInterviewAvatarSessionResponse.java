@@ -29,6 +29,10 @@ public class AIInterviewAvatarSessionResponse {
 
     private String streamUrl;
 
+    private String avatarId;
+
+    private String vcn;
+
     private Integer width;
 
     private Integer height;
