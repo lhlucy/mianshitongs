@@ -1368,15 +1368,18 @@ button:disabled {
   min-width: 0;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 0;
-  gap: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+  gap: 18px;
   overflow: hidden;
-  transition: grid-template-columns 260ms ease, gap 260ms ease;
+  transition: grid-template-columns 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.workspace:not(.resume-open) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0);
 }
 
 .workspace.resume-open {
   grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
-  gap: 18px;
 }
 
 .workspace.report-active {
@@ -1629,12 +1632,19 @@ button:disabled {
   overflow: hidden;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 220ms ease;
+  transform: translateX(18px) scale(0.985);
+  filter: blur(2px);
+  transition:
+    opacity 260ms ease,
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 260ms ease;
 }
 
 .evidence-column.expanded {
   opacity: 1;
   pointer-events: auto;
+  transform: translateX(0) scale(1);
+  filter: blur(0);
 }
 
 .resume-card {
@@ -1643,6 +1653,7 @@ button:disabled {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;
+  transform-origin: right center;
 }
 
 .resume-card header {
@@ -2202,6 +2213,11 @@ button:disabled {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .evidence-column {
+    filter: none;
+    transform: none;
   }
 }
 </style>
