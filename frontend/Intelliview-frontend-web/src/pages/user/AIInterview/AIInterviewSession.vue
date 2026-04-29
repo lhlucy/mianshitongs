@@ -1,19 +1,40 @@
 <template>
-  <div class="session-page">
-    <aside class="interviewer-panel">
-      <nav class="left-tabs" aria-label="面试侧栏导航">
-        <button type="button" :class="{ active: activeLeftPanel === 'interviewer' }" @click="activeLeftPanel = 'interviewer'">
-          <el-icon><Service /></el-icon>
-          面试信息
-        </button>
-        <button type="button" :class="{ active: activeLeftPanel === 'resume' }" @click="activeLeftPanel = 'resume'">
-          <el-icon><Document /></el-icon>
-          简历展示
-        </button>
-      </nav>
+  <div class="interview-room">
+    <header class="room-topbar">
+      <button type="button" class="ghost-action" @click="goBack">
+        <el-icon><Back /></el-icon>
+        <span>{{ reportMode ? '历史记录' : '返回' }}</span>
+      </button>
 
-      <section v-show="activeLeftPanel === 'interviewer'" class="left-panel-section">
-        <div class="avatar-stage">
+      <div class="session-title">
+        <span>面试通 AI Interview Room</span>
+        <h1>{{ session?.targetPosition || 'AI 模拟面试' }}</h1>
+      </div>
+
+      <div class="session-meta" aria-label="面试状态">
+        <span>{{ currentTechLabel }}</span>
+        <span>{{ elapsedLabel }}</span>
+        <span>第 {{ currentOrder }} / {{ session?.questionCount || 0 }} 题</span>
+        <strong :class="{ done: finished }">{{ activeMainTab === 'report' ? '报告查看中' : (finished ? '已结束' : '进行中') }}</strong>
+      </div>
+
+      <button type="button" class="danger-action" :disabled="ending || !session || finished" @click="confirmEndInterview">
+        <el-icon><Close /></el-icon>
+        <span>结束面试</span>
+      </button>
+    </header>
+
+    <main class="room-shell">
+      <section class="interviewer-stage" aria-label="AI 面试官">
+        <div class="stage-header">
+          <div>
+            <span class="eyebrow">AI Interviewer</span>
+            <h2>数字面试官</h2>
+          </div>
+          <span class="status-pill" :class="{ online: avatarSession?.connected && !avatarError }">{{ avatarStatusText }}</span>
+        </div>
+
+        <div class="avatar-frame">
           <AvatarDigitalHumanPlayer
             :session="avatarSession"
             :loading="avatarLoading"
@@ -21,401 +42,262 @@
             @error="handleAvatarPlayerError"
           />
         </div>
-        <h1>AI 面试官</h1>
-        <p>面试通 · {{ currentTechLabel }}</p>
-        <span class="avatar-status" :class="{ online: avatarSession?.connected && !avatarError }">
-          {{ avatarStatusText }}
-        </span>
 
-        <div class="interviewer-action-row">
-          <button type="button" class="end-btn" :disabled="ending || !session" @click="confirmEndInterview">
-            <el-icon><Close /></el-icon>
-            结束面试
+        <article class="question-plate">
+          <span>当前问题</span>
+          <strong>{{ currentQuestion ? `第 ${currentQuestion.questionOrder} 题` : (finished ? '面试已完成' : '等待题目') }}</strong>
+          <p>{{ currentQuestion?.content || (finished ? '可以进入报告页查看完整复盘。' : '题目加载后会显示在这里。') }}</p>
+        </article>
+
+        <div class="stage-controls">
+          <button type="button" :class="{ active: activeMainTab === 'dialogue' }" @click="switchMainTab('dialogue')">
+            <i class="fa-regular fa-comments"></i>
+            对话
           </button>
-
-          <button type="button" class="back-side-btn" @click="goBack">
-            <el-icon><Back /></el-icon>
-            {{ reportMode ? '返回历史记录' : '返回上一页' }}
+          <button type="button" :class="{ active: activeLeftPanel === 'resume' }" @click="activeLeftPanel = activeLeftPanel === 'resume' ? 'interviewer' : 'resume'">
+            <el-icon><Document /></el-icon>
+            简历
+          </button>
+          <button type="button" :class="{ active: callMode }" :disabled="loadingSession" @click="callMode ? closeCallView() : openCallView()">
+            <el-icon><VideoCamera /></el-icon>
+            视频
+          </button>
+          <button type="button" :class="{ active: activeMainTab === 'report' }" :disabled="!canViewReport" @click="switchMainTab('report')">
+            <i class="fa-regular fa-chart-bar"></i>
+            报告
           </button>
         </div>
       </section>
 
-      <section v-show="activeLeftPanel === 'resume'" class="left-panel-section resume-panel">
-        <div class="resume-head">
-          <span class="resume-icon"><el-icon><Document /></el-icon></span>
-          <div>
-            <h1>简历展示</h1>
-            <p>{{ sessionResume?.originalFileName || session?.resumeFileName || '本场面试未选择简历' }}</p>
-          </div>
-        </div>
-
-        <article v-if="resumeLoading" class="resume-state">
-          <span class="loader"></span>
-          <strong>正在载入简历...</strong>
-        </article>
-
-        <article v-else-if="sessionResume" class="resume-readonly">
-          <div class="resume-meta">
-            <span>岗位：{{ sessionResume.intentionJob || '-' }}</span>
-            <span>类型：{{ sessionResume.recruitmentType || '-' }}</span>
-            <span>城市：{{ sessionResume.intentionCity || '-' }}</span>
-            <span>薪资：{{ sessionResume.expectedSalary || '-' }}</span>
-          </div>
-          <div class="resume-summary">
-            <strong>简历摘要</strong>
-            <p>{{ sessionResume.summary || '暂无摘要' }}</p>
-          </div>
-          <div class="resume-content">
-            <strong>解析内容</strong>
-            <pre>{{ sessionResume.content || '暂无可展示的解析内容' }}</pre>
-          </div>
-        </article>
-
-        <article v-else class="resume-state">
-          <el-icon><Document /></el-icon>
-          <strong>{{ session?.resumeFileName ? '未找到对应简历' : '暂无简历' }}</strong>
-          <p>{{ session?.resumeFileName ? '该简历可能已被删除，当前仅保留文件名。' : '创建面试时未绑定简历。' }}</p>
-        </article>
-
-        <button type="button" class="back-side-btn" @click="goBack">
-          <el-icon><Back /></el-icon>
-          {{ reportMode ? '返回历史记录' : '返回上一页' }}
-        </button>
-      </section>
-    </aside>
-
-    <main class="dialog-panel">
-      <header class="dialog-head">
-        <div class="head-title">
-          <h2>{{ activeMainTab === 'report' ? '面试报告' : '面试对话' }}</h2>
-        </div>
-        <div class="head-actions">
-          <template v-if="activeLeftPanel === 'interviewer'">
-            <span class="head-chip">{{ session?.targetPosition || '加载中' }}</span>
-            <span class="head-chip">{{ currentTechLabel }}</span>
-            <span class="head-chip time">{{ elapsedLabel }}</span>
-            <span class="head-chip">第 {{ currentOrder }} / {{ session?.questionCount || 0 }} 题</span>
-          </template>
-          <span :class="{ done: finished }">{{ activeMainTab === 'report' ? '报告查看中' : (finished ? '已结束' : '面试进行中') }}</span>
-        </div>
-      </header>
-
-      <nav class="content-tabs" aria-label="面试主内容切换">
-        <button type="button" :class="{ active: activeMainTab === 'dialogue' }" @click="switchMainTab('dialogue')">对话页面</button>
-        <button
-          type="button"
-          :class="{ active: activeMainTab === 'report' }"
-          :disabled="!canViewReport"
-          @click="switchMainTab('report')"
-        >
-          报告页面
-        </button>
-      </nav>
-
-      <template v-if="activeMainTab === 'dialogue'">
-        <section class="dialogue-workspace">
-          <section class="messages" ref="messagesRef" aria-label="面试对话记录">
-            <article v-if="loadingSession" class="loading-card">
-              <span class="loader"></span>
-              <strong>正在载入 AI 面试...</strong>
-            </article>
-
-            <article v-for="message in messages" :key="message.id" class="message" :class="message.role">
-              <span v-if="message.role === 'ai'" class="bot-icon"><el-icon><Service /></el-icon></span>
-              <div :class="message.role === 'ai' ? 'bubble' : 'user-bubble'">
-                <strong v-if="message.role === 'ai'">{{ message.title }}</strong>
-                <p>{{ message.content }}</p>
+      <section class="workspace" :class="{ 'report-active': activeMainTab === 'report', 'resume-open': activeLeftPanel === 'resume' }">
+        <template v-if="activeMainTab === 'dialogue'">
+          <section class="dialogue-column" aria-label="面试对话">
+            <div class="dialogue-head">
+              <div>
+                <span class="eyebrow">Conversation</span>
+                <h2>面试对话</h2>
               </div>
-              <span v-if="message.role === 'user'" class="user-avatar">我</span>
-            </article>
+              <div class="progress-inline">
+                <span>{{ session?.answeredCount || 0 }} / {{ session?.questionCount || 0 }}</span>
+                <div><i :style="{ width: `${dialogueProgress}%` }"></i></div>
+              </div>
+            </div>
 
-            <article v-if="waitingAI" class="message ai">
-              <span class="bot-icon"><el-icon><Service /></el-icon></span>
-              <div class="typing"><i></i><i></i><i></i><span>AI 面试官正在判断回答...</span></div>
-            </article>
+            <div class="messages" ref="messagesRef" aria-live="polite">
+              <article v-if="loadingSession" class="system-card">
+                <span class="loader"></span>
+                <strong>正在载入 AI 面试</strong>
+              </article>
 
-            <article v-if="finished && !waitingAI" class="finish-card">
-              <strong>面试已结束</strong>
-              <p>报告已经生成，可切换到上方“报告页面”查看完整复盘。</p>
-            </article>
+              <article v-for="message in messages" :key="message.id" class="message" :class="message.role">
+                <span class="message-avatar">{{ message.role === 'ai' ? 'AI' : '我' }}</span>
+                <div class="message-bubble">
+                  <strong v-if="message.role === 'ai'">{{ message.title }}</strong>
+                  <p>{{ message.content }}</p>
+                </div>
+              </article>
+
+              <article v-if="waitingAI" class="message ai">
+                <span class="message-avatar">AI</span>
+                <div class="typing">
+                  <i></i><i></i><i></i>
+                  <span>AI 面试官正在判断回答</span>
+                </div>
+              </article>
+
+              <article v-if="finished && !waitingAI" class="system-card finished-card">
+                <strong>面试已结束</strong>
+                <p>报告已经生成，可以切换到报告页查看完整复盘。</p>
+              </article>
+            </div>
+
+            <footer class="answer-composer">
+              <div v-if="recording || transcribing" class="voice-live-card" :class="{ recording, transcribing }">
+                <div class="voice-live-main">
+                  <div class="voice-wave" :class="{ active: recording }" aria-hidden="true">
+                    <i
+                      v-for="(level, index) in voiceLevels"
+                      :key="index"
+                      :style="{ height: `${8 + level * 26}px`, opacity: String(0.32 + level * 0.68) }"
+                    ></i>
+                  </div>
+                  <div>
+                    <strong>{{ recording ? '正在语音输入' : '正在整理语音内容' }}</strong>
+                    <span>{{ recognitionSupported ? '实时识别已开启' : '停止后会自动转写' }}</span>
+                  </div>
+                </div>
+                <p>{{ voiceDisplayText }}</p>
+              </div>
+
+              <div class="input-bar">
+                <el-input
+                  v-model="draft"
+                  :disabled="inputDisabled"
+                  placeholder="输入你的回答，或点击麦克风语音输入..."
+                  @keyup.enter="submitAnswer"
+                />
+                <button type="button" class="icon-action mic" :class="{ active: recording }" :disabled="inputDisabled || transcribing" @click="toggleRecord" title="语音输入">
+                  <el-icon><Microphone /></el-icon>
+                </button>
+                <button type="button" class="icon-action send" :disabled="inputDisabled || !draft.trim()" @click="submitAnswer" title="发送回答">
+                  <el-icon><Promotion /></el-icon>
+                </button>
+              </div>
+            </footer>
           </section>
 
-          <aside class="dialogue-side" aria-label="面试辅助信息">
-            <article class="current-question-card">
-              <span class="side-kicker">当前题目</span>
-              <strong>{{ currentQuestion ? `第 ${currentQuestion.questionOrder} 题` : (finished ? '已完成' : '等待题目') }}</strong>
-              <p>{{ currentQuestion?.content || (finished ? '本场面试已结束，可查看报告复盘。' : '题目加载后会显示在这里。') }}</p>
-            </article>
+          <aside class="evidence-column" :class="{ expanded: activeLeftPanel === 'resume' }" aria-label="面试辅助信息">
+            <section class="resume-card">
+              <header>
+                <div>
+                  <span class="eyebrow">Resume Context</span>
+                  <h2>简历展示</h2>
+                  <p>{{ sessionResume?.originalFileName || session?.resumeFileName || '本场面试未选择简历' }}</p>
+                </div>
+                <button type="button" class="drawer-close" @click="activeLeftPanel = 'interviewer'" title="收起简历">
+                  <el-icon><Close /></el-icon>
+                </button>
+              </header>
 
-            <article class="answer-rhythm-card">
-              <span class="side-kicker">作答节奏</span>
+              <article v-if="resumeLoading" class="resume-state">
+                <span class="loader"></span>
+                <strong>正在载入简历</strong>
+              </article>
+
+              <article v-else-if="sessionResume" class="resume-readonly">
+                <div class="resume-meta">
+                  <span>岗位：{{ sessionResume.intentionJob || '-' }}</span>
+                  <span>类型：{{ sessionResume.recruitmentType || '-' }}</span>
+                  <span>城市：{{ sessionResume.intentionCity || '-' }}</span>
+                  <span>薪资：{{ sessionResume.expectedSalary || '-' }}</span>
+                </div>
+                <section>
+                  <strong>简历摘要</strong>
+                  <p>{{ sessionResume.summary || '暂无摘要' }}</p>
+                </section>
+                <section>
+                  <strong>解析内容</strong>
+                  <pre>{{ sessionResume.content || '暂无可展示的解析内容' }}</pre>
+                </section>
+              </article>
+
+              <article v-else class="resume-state">
+                <el-icon><Document /></el-icon>
+                <strong>{{ session?.resumeFileName ? '未找到对应简历' : '暂无简历' }}</strong>
+                <p>{{ session?.resumeFileName ? '该简历可能已被删除，当前仅保留文件名。' : '创建面试时未绑定简历。' }}</p>
+              </article>
+            </section>
+
+            <section class="coach-card">
+              <span class="eyebrow">Answer Rhythm</span>
+              <h3>作答节奏</h3>
               <ol>
                 <li>先给结论，明确你的判断。</li>
                 <li>补充项目例子，说明技术取舍。</li>
                 <li>收束到结果、风险和改进。</li>
               </ol>
-            </article>
-
-            <article class="progress-card">
-              <div>
-                <span class="side-kicker">面试进度</span>
-                <strong>{{ session?.answeredCount || 0 }} / {{ session?.questionCount || 0 }}</strong>
-              </div>
-              <div class="dialogue-progress-track">
-                <span :style="{ width: `${dialogueProgress}%` }"></span>
-              </div>
-              <p>{{ waitingAI ? 'AI 正在分析上一轮回答' : (recording ? '语音输入中' : '保持回答简洁具体') }}</p>
-            </article>
+            </section>
           </aside>
-        </section>
 
-        <footer class="input-shell">
-          <div v-if="recording || transcribing" class="voice-live-card" :class="{ recording, transcribing }">
-            <div class="voice-live-head">
-              <div class="voice-wave" :class="{ active: recording }">
-                <i></i>
-                <i></i>
-                <i></i>
-                <i></i>
-              </div>
-              <div class="voice-live-copy">
-                <strong>{{ recording ? '正在语音输入' : '正在整理语音内容' }}</strong>
-                <span>{{ recognitionSupported ? '识别内容会实时显示' : '当前浏览器不支持实时识别，停止后会自动转写' }}</span>
-              </div>
-            </div>
-            <p>{{ voiceDisplayText }}</p>
-          </div>
-
-          <div class="input-bar">
-            <el-input v-model="draft" :disabled="inputDisabled" placeholder="输入你的回答，或点击麦克风语音输入..." @keyup.enter="submitAnswer" />
-            <button type="button" class="call-btn" :disabled="loadingSession" @click="openCallView">
-              <el-icon><VideoCamera /></el-icon>
-            </button>
-            <button type="button" class="mic-btn" :class="{ active: recording }" :disabled="inputDisabled || transcribing" @click="toggleRecord">
-              <el-icon><Microphone /></el-icon>
-            </button>
-            <button type="button" class="send-btn" :disabled="inputDisabled || !draft.trim()" @click="submitAnswer">
-              <el-icon><Promotion /></el-icon>
-            </button>
-          </div>
-        </footer>
-      </template>
-
-      <section v-else class="report-page">
-        <div v-if="summaryLoading || ending" class="report-loading-stage">
-          <div class="report-loader-orbit">
-            <span></span>
-            <span></span>
-            <span></span>
-          </div>
-          <strong>{{ ending ? 'AI 正在生成更完整的面试报告...' : '正在载入面试报告...' }}</strong>
-          <p>我们正在整理综合评分、优劣势、关键词覆盖和逐题复盘，请稍候片刻。</p>
-        </div>
-
-        <template v-else-if="summary">
-          <section class="report-hero">
-            <div class="report-score-panel">
-              <span>综合评分</span>
-              <strong>{{ Math.round(summary.overallScore || 0) }}</strong>
-              <p>{{ summary.summary }}</p>
-            </div>
-            <div class="report-overview-grid">
-              <article>
-                <span>答题完成度</span>
-                <strong>{{ Math.round(summary.completionRate || 0) }}%</strong>
-              </article>
-              <article>
-                <span>回答平均分</span>
-                <strong>{{ Math.round(summary.averageAnswerScore || 0) }}</strong>
-              </article>
-              <article>
-                <span>表达稳定度</span>
-                <strong>{{ Math.round(summary.expressionScore || 0) }}</strong>
-              </article>
-              <article>
-                <span>关键词覆盖</span>
-                <strong>{{ Math.round(summary.keywordCoverageScore || 0) }}%</strong>
-              </article>
-            </div>
-          </section>
-
-          <section class="report-meta-row">
-            <div><span>岗位</span><strong>{{ session?.targetPosition || '-' }}</strong></div>
-            <div><span>技术栈</span><strong>{{ (summary.techStacks || session?.techStacks || []).join(' / ') || '-' }}</strong></div>
-            <div><span>答题数</span><strong>{{ summary.answeredQuestions }}/{{ summary.totalQuestions }}</strong></div>
-            <div><span>用时</span><strong>{{ formatDuration(summary.durationSeconds || 0) }}</strong></div>
-          </section>
-
-          <section class="report-section-grid">
-            <article class="report-section-card">
-              <h3>优势亮点</h3>
-              <ul><li v-for="item in summary.strengths" :key="item">{{ item }}</li></ul>
-            </article>
-            <article class="report-section-card">
-              <h3>当前短板</h3>
-              <ul><li v-for="item in summary.weaknesses" :key="item">{{ item }}</li></ul>
-            </article>
-            <article class="report-section-card">
-              <h3>改进建议</h3>
-              <ul><li v-for="item in summary.suggestions" :key="item">{{ item }}</li></ul>
-            </article>
-          </section>
-
-          <section class="question-review-section">
-            <div class="section-head">
-              <h3>逐题复盘</h3>
-              <p>查看每道题的回答得分、简评、关键词覆盖和补强建议。</p>
-            </div>
-
-            <article v-for="review in summary.questionReviews || []" :key="`${review.questionId}-${review.questionOrder}`" class="review-card">
-              <div class="review-top">
-                <div>
-                  <span class="review-order">第 {{ review.questionOrder || '-' }} 题 · {{ review.questionType || 'QUESTION' }}</span>
-                  <h4>{{ review.questionContent || '题目内容暂无记录' }}</h4>
-                </div>
-                <div class="review-score">
-                  <strong>{{ Math.round(review.score || 0) }}</strong>
-                  <span>本题得分</span>
-                </div>
-              </div>
-
-              <div class="review-meta">
-                <span>作答时长：{{ formatDuration(review.duration || 0) }}</span>
-                <span>表达信心：{{ review.confidenceLevel || 0 }}/10</span>
-              </div>
-
-              <div class="review-answer">
-                <span>回答摘要</span>
-                <p>{{ review.answerContent || '未作答' }}</p>
-              </div>
-
-              <p v-if="review.feedbackSummary" class="review-summary">{{ review.feedbackSummary }}</p>
-
-              <div class="review-columns">
-                <section>
-                  <h5>回答做得好</h5>
-                  <ul><li v-for="item in review.strengths || []" :key="item">{{ item }}</li></ul>
-                </section>
-                <section>
-                  <h5>还需要补充</h5>
-                  <ul><li v-for="item in review.weaknesses || []" :key="item">{{ item }}</li></ul>
-                </section>
-                <section>
-                  <h5>下一步建议</h5>
-                  <ul><li v-for="item in review.suggestions || []" :key="item">{{ item }}</li></ul>
-                </section>
-              </div>
-
-              <div class="keyword-row">
-                <div>
-                  <span>命中关键词</span>
-                  <p>{{ (review.hitKeywords || []).join('、') || '暂无' }}</p>
-                </div>
-                <div>
-                  <span>缺失关键词</span>
-                  <p>{{ (review.missingKeywords || []).join('、') || '暂无' }}</p>
-                </div>
-              </div>
-            </article>
-          </section>
-        </template>
-
-        <article v-else class="report-empty">
-          <strong>当前还没有可展示的报告</strong>
-          <p>完成面试后，这里会显示完整的评估结果与逐题复盘。</p>
-        </article>
-      </section>
-
-      <transition name="call-view">
-        <section v-if="callMode" class="call-view">
-          <header class="call-view-head">
-            <div>
-              <span>AI 通话面试</span>
-              <h3>{{ session?.targetPosition || '模拟面试通话中' }}</h3>
-            </div>
-            <div class="call-view-actions">
-              <button type="button" class="call-back-btn" @click="closeCallView">返回对话</button>
-              <button type="button" class="call-end-btn" :disabled="ending || !session" @click="confirmEndInterview">结束面试</button>
-            </div>
-          </header>
-
-          <section class="call-view-stage">
-            <article class="call-card chat">
-              <div class="call-card-head">
-                <strong>对话记录</strong>
-                <span>{{ voiceStatusText }}</span>
-              </div>
-              <div class="call-chat-panel" ref="callMessagesRef">
-                <article v-for="message in messages" :key="`call-${message.id}`" class="call-chat-item" :class="message.role">
-                  <span class="call-chat-role">{{ message.role === 'ai' ? 'AI' : '我' }}</span>
-                  <div class="call-chat-bubble">
-                    <strong v-if="message.role === 'ai'">{{ message.title }}</strong>
-                    <p>{{ message.content }}</p>
-                  </div>
-                </article>
-
-                <article v-if="waitingAI" class="call-chat-item ai waiting">
-                  <span class="call-chat-role">AI</span>
-                  <div class="typing"><i></i><i></i><i></i><span>AI 面试官正在判断回答...</span></div>
-                </article>
-
-                <div v-if="!messages.length && !loadingSession" class="call-chat-empty">
-                  <strong>对话内容准备中</strong>
-                  <p>进入面试后，这里会持续展示你和 AI 面试官的实时聊天记录。</p>
-                </div>
-              </div>
-            </article>
-
-            <article class="call-card me">
-              <div class="call-card-head">
+          <section v-if="callMode" ref="videoDockRef" class="video-dock" :style="videoDockStyle" aria-label="可拖动视频模块">
+            <header class="video-dock-head" @pointerdown="beginVideoDockDrag">
+              <div>
                 <strong>我的画面</strong>
                 <span>{{ cameraStatusText }}</span>
               </div>
-              <div class="camera-panel" :class="{ active: cameraActive }">
-                <video v-show="cameraActive" ref="cameraVideoRef" autoplay muted playsinline></video>
-                <div v-if="!cameraActive" class="camera-fallback">
-                  <el-icon><VideoCamera /></el-icon>
-                  <strong>{{ cameraError || '正在准备摄像头画面' }}</strong>
-                  <p>允许浏览器访问摄像头后，这里会显示你的实时人像。</p>
-                </div>
-              </div>
-            </article>
-          </section>
-
-          <section class="call-question-card">
-            <span>当前题目</span>
-            <strong>{{ currentQuestion?.content || '题目同步中，请稍候...' }}</strong>
-          </section>
-
-          <footer class="call-footer">
-            <div v-if="recording || transcribing" class="voice-live-card call-live-card" :class="{ recording, transcribing }">
-              <div class="voice-live-head">
-                <div class="voice-wave" :class="{ active: recording }">
-                  <i></i>
-                  <i></i>
-                  <i></i>
-                  <i></i>
-                </div>
-                <div class="voice-live-copy">
-                  <strong>{{ recording ? '正在语音输入' : '正在整理语音内容' }}</strong>
-                  <span>{{ recognitionSupported ? '识别内容会实时显示' : '当前浏览器不支持实时识别，停止后会自动转写' }}</span>
-                </div>
-              </div>
-              <p>{{ voiceDisplayText }}</p>
-            </div>
-
-            <div class="input-bar call-input-bar">
-              <el-input v-model="draft" :disabled="inputDisabled" placeholder="输入你的回答，或点击麦克风语音输入..." @keyup.enter="submitAnswer" />
-              <button type="button" class="mic-btn" :class="{ active: recording }" :disabled="inputDisabled || transcribing" @click="toggleRecord">
-                <el-icon><Microphone /></el-icon>
+              <button type="button" @pointerdown.stop @click.stop="closeCallView" title="关闭视频">
+                <el-icon><Close /></el-icon>
               </button>
-              <button type="button" class="send-btn" :disabled="inputDisabled || !draft.trim()" @click="submitAnswer">
-                <el-icon><Promotion /></el-icon>
-              </button>
+            </header>
+            <div class="camera-panel" :class="{ active: cameraActive }">
+              <video v-show="cameraActive" ref="cameraVideoRef" autoplay muted playsinline></video>
+              <div v-if="!cameraActive" class="camera-fallback">
+                <el-icon><VideoCamera /></el-icon>
+                <strong>{{ cameraError || '正在准备摄像头画面' }}</strong>
+                <p>允许浏览器访问摄像头后，这里会显示你的实时人像。</p>
+              </div>
             </div>
-          </footer>
+            <button type="button" class="resize-handle" @pointerdown="beginVideoDockResize" title="调整大小"></button>
+          </section>
+        </template>
+
+        <section v-else class="report-page">
+          <div v-if="summaryLoading || ending" class="report-loading-stage">
+            <div class="report-loader-orbit"><span></span><span></span><span></span></div>
+            <strong>{{ ending ? 'AI 正在生成更完整的面试报告' : '正在载入面试报告' }}</strong>
+            <p>正在整理综合评分、优劣势、关键词覆盖和逐题复盘。</p>
+          </div>
+
+          <template v-else-if="summary">
+            <section class="report-hero">
+              <div class="report-score-panel">
+                <span>综合评分</span>
+                <strong>{{ Math.round(summary.overallScore || 0) }}</strong>
+                <p>{{ summary.summary }}</p>
+              </div>
+              <div class="report-overview-grid">
+                <article><span>答题完成度</span><strong>{{ Math.round(summary.completionRate || 0) }}%</strong></article>
+                <article><span>回答平均分</span><strong>{{ Math.round(summary.averageAnswerScore || 0) }}</strong></article>
+                <article><span>表达稳定度</span><strong>{{ Math.round(summary.expressionScore || 0) }}</strong></article>
+                <article><span>关键词覆盖</span><strong>{{ Math.round(summary.keywordCoverageScore || 0) }}%</strong></article>
+              </div>
+            </section>
+
+            <section class="report-meta-row">
+              <div><span>岗位</span><strong>{{ session?.targetPosition || '-' }}</strong></div>
+              <div><span>技术栈</span><strong>{{ (summary.techStacks || session?.techStacks || []).join(' / ') || '-' }}</strong></div>
+              <div><span>答题数</span><strong>{{ summary.answeredQuestions }}/{{ summary.totalQuestions }}</strong></div>
+              <div><span>用时</span><strong>{{ formatDuration(summary.durationSeconds || 0) }}</strong></div>
+            </section>
+
+            <section class="report-section-grid">
+              <article class="report-section-card"><h3>优势亮点</h3><ul><li v-for="item in summary.strengths" :key="item">{{ item }}</li></ul></article>
+              <article class="report-section-card"><h3>当前短板</h3><ul><li v-for="item in summary.weaknesses" :key="item">{{ item }}</li></ul></article>
+              <article class="report-section-card"><h3>改进建议</h3><ul><li v-for="item in summary.suggestions" :key="item">{{ item }}</li></ul></article>
+            </section>
+
+            <section class="question-review-section">
+              <div class="section-head">
+                <h3>逐题复盘</h3>
+                <p>查看每道题的回答得分、简评、关键词覆盖和补强建议。</p>
+              </div>
+
+              <article v-for="review in summary.questionReviews || []" :key="`${review.questionId}-${review.questionOrder}`" class="review-card">
+                <div class="review-top">
+                  <div>
+                    <span class="review-order">第 {{ review.questionOrder || '-' }} 题 · {{ review.questionType || 'QUESTION' }}</span>
+                    <h4>{{ review.questionContent || '题目内容暂无记录' }}</h4>
+                  </div>
+                  <div class="review-score"><strong>{{ Math.round(review.score || 0) }}</strong><span>本题得分</span></div>
+                </div>
+                <div class="review-meta">
+                  <span>作答时长：{{ formatDuration(review.duration || 0) }}</span>
+                  <span>表达信心：{{ review.confidenceLevel || 0 }}/10</span>
+                </div>
+                <div class="review-answer">
+                  <span>回答摘要</span>
+                  <p>{{ review.answerContent || '未作答' }}</p>
+                </div>
+                <p v-if="review.feedbackSummary" class="review-summary">{{ review.feedbackSummary }}</p>
+                <div class="review-columns">
+                  <section><h5>回答做得好</h5><ul><li v-for="item in review.strengths || []" :key="item">{{ item }}</li></ul></section>
+                  <section><h5>还需要补充</h5><ul><li v-for="item in review.weaknesses || []" :key="item">{{ item }}</li></ul></section>
+                  <section><h5>下一步建议</h5><ul><li v-for="item in review.suggestions || []" :key="item">{{ item }}</li></ul></section>
+                </div>
+                <div class="keyword-row">
+                  <div><span>命中关键词</span><p>{{ (review.hitKeywords || []).join('、') || '暂无' }}</p></div>
+                  <div><span>缺失关键词</span><p>{{ (review.missingKeywords || []).join('、') || '暂无' }}</p></div>
+                </div>
+              </article>
+            </section>
+          </template>
+
+          <article v-else class="report-empty">
+            <strong>当前还没有可展示的报告</strong>
+            <p>完成面试后，这里会显示完整的评估结果与逐题复盘。</p>
+          </article>
         </section>
-      </transition>
+      </section>
     </main>
   </div>
 </template>
@@ -424,7 +306,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Back, Close, Document, Microphone, Promotion, Service, VideoCamera } from '@element-plus/icons-vue'
+import { Back, Close, Document, Microphone, Promotion, VideoCamera } from '@element-plus/icons-vue'
 import aiInterviewApi, {
   type AIInterviewAvatarSession,
   type AIInterviewQuestion,
@@ -439,6 +321,13 @@ interface ChatMessage {
   role: 'ai' | 'user'
   title?: string
   content: string
+}
+
+interface VideoDockState {
+  x: number
+  y: number
+  width: number
+  height: number
 }
 
 const route = useRoute()
@@ -458,6 +347,7 @@ const recording = ref(false)
 const transcribing = ref(false)
 const liveTranscript = ref('')
 const interimTranscript = ref('')
+const voiceLevels = ref<number[]>(Array.from({ length: 18 }, () => 0))
 const avatarLoading = ref(false)
 const avatarSpeaking = ref(false)
 const avatarError = ref('')
@@ -467,12 +357,19 @@ const activeMainTab = ref<'dialogue' | 'report'>('dialogue')
 const cameraVideoRef = ref<HTMLVideoElement | null>(null)
 const messagesRef = ref<HTMLElement | null>(null)
 const callMessagesRef = ref<HTMLElement | null>(null)
+const videoDockRef = ref<HTMLElement | null>(null)
+const videoDock = ref<VideoDockState>({ x: 24, y: 86, width: 330, height: 236 })
 const pendingAvatarTexts = ref<string[]>([])
 let startedAt = Date.now()
 let elapsedTimer: number | undefined
 const elapsedSeconds = ref(0)
 let mediaRecorder: MediaRecorder | null = null
 let audioChunks: Blob[] = []
+let audioContext: AudioContext | null = null
+let audioAnalyser: AnalyserNode | null = null
+let audioSource: MediaStreamAudioSourceNode | null = null
+let audioDataArray: Uint8Array<ArrayBuffer> | null = null
+let audioAnimationFrame = 0
 const cameraStream = ref<MediaStream | null>(null)
 let speechRecognition: any = null
 let keepSpeechRecognitionAlive = false
@@ -481,6 +378,16 @@ let avatarClosingPromise: Promise<void> | null = null
 let pageExitHandled = false
 const cameraError = ref('')
 const voiceError = ref('')
+
+let dockGesture:
+  | {
+      mode: 'drag' | 'resize'
+      startX: number
+      startY: number
+      startDock: VideoDockState
+      pointerId: number
+    }
+  | null = null
 
 const interviewId = computed(() => Number(route.params.id))
 const reportMode = computed(() => route.query.report === '1')
@@ -494,12 +401,6 @@ const cameraStatusText = computed(() => {
   if (cameraError.value) return cameraError.value
   return '等待授权'
 })
-const voiceStatusText = computed(() => {
-  if (recording.value) return '语音识别进行中'
-  if (transcribing.value) return '正在整理语音内容'
-  if (voiceError.value) return voiceError.value
-  return recognitionSupported.value ? '进入视频后会自动识别语音' : '当前浏览器仅支持录音后转写'
-})
 const currentTechLabel = computed(() => session.value?.techStacks?.slice(0, 2).join(' / ') || session.value?.targetPosition || 'AI 面试')
 const currentOrder = computed(() => currentQuestion.value?.questionOrder || Math.min((session.value?.answeredCount || 0) + 1, session.value?.questionCount || 0))
 const dialogueProgress = computed(() => {
@@ -510,7 +411,7 @@ const dialogueProgress = computed(() => {
 const avatarStatusText = computed(() => {
   if (avatarLoading.value) return '数字人连接中'
   if (avatarError.value) return avatarError.value
-  if (avatarSession.value?.connected) return '数字人在线'
+  if (avatarSession.value?.connected) return avatarSpeaking.value ? '数字人播报中' : '数字人在线'
   return avatarSession.value?.message || '数字人未启用'
 })
 const sessionResume = computed(() => {
@@ -533,6 +434,11 @@ const voiceDisplayText = computed(() => {
   if (merged) return merged
   return recording.value ? '正在聆听，请开始说话...' : '语音已结束，正在生成文字...'
 })
+const videoDockStyle = computed(() => ({
+  transform: `translate3d(${videoDock.value.x}px, ${videoDock.value.y}px, 0)`,
+  width: `${videoDock.value.width}px`,
+  height: `${videoDock.value.height}px`
+}))
 
 const formatDuration = (seconds?: number) => {
   const totalSeconds = Number(seconds || 0)
@@ -541,6 +447,117 @@ const formatDuration = (seconds?: number) => {
   const minutes = Math.floor(totalSeconds / 60)
   const remainSeconds = totalSeconds % 60
   return remainSeconds ? `${minutes} 分 ${remainSeconds} 秒` : `${minutes} 分钟`
+}
+
+const clampVideoDock = (dock: VideoDockState) => {
+  const maxWidth = Math.max(260, window.innerWidth - 32)
+  const maxHeight = Math.max(180, window.innerHeight - 120)
+  const width = Math.min(Math.max(dock.width, 260), Math.min(620, maxWidth))
+  const height = Math.min(Math.max(dock.height, 180), Math.min(420, maxHeight))
+  return {
+    width,
+    height,
+    x: Math.min(Math.max(dock.x, 12), Math.max(12, window.innerWidth - width - 12)),
+    y: Math.min(Math.max(dock.y, 74), Math.max(74, window.innerHeight - height - 12))
+  }
+}
+
+const moveVideoDock = (event: PointerEvent) => {
+  if (!dockGesture) return
+  const deltaX = event.clientX - dockGesture.startX
+  const deltaY = event.clientY - dockGesture.startY
+  if (dockGesture.mode === 'drag') {
+    videoDock.value = clampVideoDock({
+      ...dockGesture.startDock,
+      x: dockGesture.startDock.x + deltaX,
+      y: dockGesture.startDock.y + deltaY
+    })
+    return
+  }
+  videoDock.value = clampVideoDock({
+    ...dockGesture.startDock,
+    width: dockGesture.startDock.width + deltaX,
+    height: dockGesture.startDock.height + deltaY
+  })
+}
+
+const endVideoDockGesture = () => {
+  dockGesture = null
+  window.removeEventListener('pointermove', moveVideoDock)
+  window.removeEventListener('pointerup', endVideoDockGesture)
+}
+
+const beginVideoDockGesture = (event: PointerEvent, mode: 'drag' | 'resize') => {
+  if (event.button !== 0) return
+  dockGesture = {
+    mode,
+    startX: event.clientX,
+    startY: event.clientY,
+    startDock: { ...videoDock.value },
+    pointerId: event.pointerId
+  }
+  ;(event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId)
+  window.addEventListener('pointermove', moveVideoDock)
+  window.addEventListener('pointerup', endVideoDockGesture)
+}
+
+const beginVideoDockDrag = (event: PointerEvent) => beginVideoDockGesture(event, 'drag')
+const beginVideoDockResize = (event: PointerEvent) => beginVideoDockGesture(event, 'resize')
+const handleWindowResize = () => {
+  videoDock.value = clampVideoDock(videoDock.value)
+}
+
+const resetVoiceLevels = () => {
+  voiceLevels.value = voiceLevels.value.map(() => 0)
+}
+
+const stopVoiceLevelMeter = () => {
+  if (audioAnimationFrame) {
+    cancelAnimationFrame(audioAnimationFrame)
+    audioAnimationFrame = 0
+  }
+  audioSource?.disconnect()
+  audioSource = null
+  audioAnalyser = null
+  audioDataArray = null
+  if (audioContext) {
+    void audioContext.close().catch(() => undefined)
+    audioContext = null
+  }
+  resetVoiceLevels()
+}
+
+const startVoiceLevelMeter = (stream: MediaStream) => {
+  stopVoiceLevelMeter()
+  const AudioContextCtor = window.AudioContext || (window as any).webkitAudioContext
+  if (!AudioContextCtor) return
+
+  audioContext = new AudioContextCtor()
+  audioAnalyser = audioContext.createAnalyser()
+  audioAnalyser.fftSize = 512
+  audioAnalyser.smoothingTimeConstant = 0.72
+  audioDataArray = new Uint8Array(audioAnalyser.frequencyBinCount) as Uint8Array<ArrayBuffer>
+  audioSource = audioContext.createMediaStreamSource(stream)
+  audioSource.connect(audioAnalyser)
+
+  const tick = () => {
+    if (!audioAnalyser || !audioDataArray) return
+    audioAnalyser.getByteFrequencyData(audioDataArray)
+    const nextLevels = voiceLevels.value.map((_, index, list) => {
+      const start = Math.floor((index / list.length) * audioDataArray!.length)
+      const end = Math.max(start + 1, Math.floor(((index + 1) / list.length) * audioDataArray!.length))
+      let sum = 0
+      for (let cursor = start; cursor < end; cursor += 1) {
+        sum += audioDataArray![cursor]
+      }
+      const average = sum / (end - start) / 255
+      return Math.min(1, Math.pow(average, 0.72) * 1.9)
+    })
+    voiceLevels.value = nextLevels
+    audioAnimationFrame = requestAnimationFrame(tick)
+  }
+
+  tick()
 }
 
 const scrollToBottom = async () => {
@@ -840,11 +857,12 @@ const startCameraPreview = async () => {
 
 const openCallView = async () => {
   voiceError.value = ''
+  videoDock.value = clampVideoDock(videoDock.value)
   const nextQuery = { ...route.query, view: 'call' }
   await router.replace({ path: route.path, query: nextQuery }).catch(() => undefined)
   await Promise.allSettled([
     startCameraPreview(),
-    !finished.value && !loadingSession.value ? startVoiceCapture() : Promise.resolve()
+    !finished.value && !loadingSession.value ? startVoiceCapture(true) : Promise.resolve()
   ])
 }
 
@@ -946,6 +964,7 @@ const stopSpeechRecognition = () => {
 
 const stopVoiceCapture = () => {
   stopSpeechRecognition()
+  stopVoiceLevelMeter()
   if (mediaRecorder && recording.value) {
     mediaRecorder.stop()
   }
@@ -960,6 +979,7 @@ const startVoiceCapture = async (silent = false) => {
     audioChunks = []
     liveTranscript.value = draft.value.trim()
     interimTranscript.value = ''
+    startVoiceLevelMeter(stream)
     mediaRecorder = new MediaRecorder(stream)
     mediaRecorder.ondataavailable = (event) => {
       if (event.data.size > 0) audioChunks.push(event.data)
@@ -981,12 +1001,14 @@ const startVoiceCapture = async (silent = false) => {
       } finally {
         interimTranscript.value = ''
         transcribing.value = false
+        stopVoiceLevelMeter()
       }
     }
     mediaRecorder.start()
     startSpeechRecognition()
     recording.value = true
   } catch (error: any) {
+    stopVoiceLevelMeter()
     voiceError.value = error?.message || '麦克风权限未开启'
     if (!silent) {
       ElMessage.error('无法访问麦克风，请检查浏览器权限')
@@ -1006,6 +1028,7 @@ watch(
   callMode,
   (enabled) => {
     if (enabled) {
+      nextTick(syncCameraVideo)
       return
     }
     stopCameraPreview()
@@ -1029,7 +1052,7 @@ watch(
   loadingSession,
   async (loading) => {
     if (!loading && callMode.value && !recording.value && !finished.value) {
-      await startVoiceCapture()
+      await startVoiceCapture(true)
     }
   }
 )
@@ -1040,6 +1063,7 @@ onMounted(() => {
   loadResumes()
   window.addEventListener('pagehide', handlePageExit)
   window.addEventListener('beforeunload', handlePageExit)
+  window.addEventListener('resize', handleWindowResize)
   elapsedTimer = window.setInterval(() => {
     elapsedSeconds.value = Math.floor((Date.now() - startedAt) / 1000)
   }, 1000)
@@ -1053,211 +1077,613 @@ onBeforeRouteLeave(async () => {
 onUnmounted(() => {
   window.removeEventListener('pagehide', handlePageExit)
   window.removeEventListener('beforeunload', handlePageExit)
+  window.removeEventListener('resize', handleWindowResize)
   if (elapsedTimer) window.clearInterval(elapsedTimer)
+  endVideoDockGesture()
   stopCameraPreview()
   stopSpeechRecognition()
+  stopVoiceLevelMeter()
   if (mediaRecorder && recording.value) mediaRecorder.stop()
   void closeAvatarSession()
 })
 </script>
 
 <style scoped>
-.session-page {
-  --page-bg: #f6eddb;
-  --panel-bg: rgba(255, 252, 244, 0.9);
-  --side-bg: rgba(255, 252, 244, 0.92);
-  --card-bg: rgba(255, 255, 255, 0.36);
-  --card-border: rgba(21, 23, 18, 0.12);
-  --primary-text: #151712;
-  --muted-text: #6e7569;
-  --soft-text: #7b8276;
-  --accent: #ff6b35;
-  --accent-soft: rgba(255, 107, 53, 0.1);
-  --bot-icon-bg: rgba(14, 159, 143, 0.12);
-  --bot-bubble-bg: rgba(255, 252, 244, 0.92);
-  --user-bubble-bg: #151712;
-  --input-bg: rgba(255, 252, 244, 0.92);
-  --input-border: rgba(21, 23, 18, 0.14);
-  --success: #0e9f8f;
-  --success-bg: rgba(14, 159, 143, 0.12);
-  --report-card-bg: rgba(255, 252, 244, 0.86);
-  --report-card-border: rgba(21, 23, 18, 0.12);
-  --report-divider: rgba(21, 23, 18, 0.12);
-  --report-shadow: 10px 10px 0 rgba(255, 107, 53, 0.13);
-  --report-muted-bg: rgba(255, 255, 255, 0.36);
-  --report-text: #30342b;
-  --report-hero-shadow: 10px 10px 0 rgba(255, 107, 53, 0.16);
-  height: 100vh;
+:global(body) {
+  margin: 0;
+  background: #f4efe6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.interview-room {
+  --page: #f4efe6;
+  --surface: #fffaf0;
+  --surface-strong: #fffdf6;
+  --ink: #171b18;
+  --muted: #66706a;
+  --soft: rgba(23, 27, 24, 0.06);
+  --line: rgba(23, 27, 24, 0.12);
+  --accent: #e85d2a;
+  --accent-soft: rgba(232, 93, 42, 0.14);
+  --teal: #0f8f83;
+  --danger: #b3261e;
+  --shadow: 0 22px 54px rgba(41, 35, 26, 0.12);
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background:
+    linear-gradient(90deg, rgba(23, 27, 24, 0.035) 1px, transparent 1px) 0 0 / 34px 34px,
+    radial-gradient(circle at 82% 14%, rgba(15, 143, 131, 0.1), transparent 26%),
+    linear-gradient(135deg, #f7f1e7 0%, #eee6da 100%);
+}
+
+.room-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  min-height: 72px;
   display: grid;
-  grid-template-columns: minmax(360px, 38.2%) minmax(0, 61.8%);
-  overflow: hidden;
-  background: var(--page-bg);
-  color: var(--primary-text);
-  font-family: "Avenir Next", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
-}
-
-.interviewer-panel {
-  min-height: 0;
-  padding: 24px 30px 28px;
-  display: flex;
-  flex-direction: column;
+  grid-template-columns: auto minmax(180px, 1fr) auto auto;
   align-items: center;
-  border-right: 1px solid var(--card-border);
-  background: var(--side-bg);
+  gap: 14px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(244, 239, 230, 0.88);
+  backdrop-filter: blur(18px);
 }
 
-.left-tabs {
-  width: 100%;
-  padding: 4px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
-  border: 1px solid var(--card-border);
-  border-radius: 10px;
-  background: var(--card-bg);
-}
-
-.left-tabs button {
-  min-width: 0;
-  height: 36px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  border: none;
-  border-radius: 8px;
-  color: var(--muted-text);
-  background: transparent;
-  font-size: 13px;
-  font-weight: 900;
+button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  font: inherit;
   cursor: pointer;
 }
 
-.left-tabs button.active {
-  color: #ffffff;
-  background: var(--accent);
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
 }
 
-.left-panel-section {
-  width: 100%;
-  min-height: 0;
-  margin-top: 28px;
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-}
-
-.avatar-stage {
-  width: 100%;
-  min-height: 0;
-  flex: 1;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.interviewer-action-row {
-  width: 100%;
-  margin-top: 22px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.avatar-status {
+.ghost-action,
+.danger-action,
+.stage-controls button,
+.icon-action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 12px;
-  border-radius: 999px;
-  color: var(--muted-text);
-  background: var(--card-bg);
+  gap: 8px;
+  border-radius: 8px;
+  transition: transform 220ms ease, background 220ms ease, border-color 220ms ease;
+}
+
+.ghost-action {
+  padding: 0 14px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: rgba(255, 250, 240, 0.72);
+}
+
+.danger-action {
+  padding: 0 16px;
+  color: #ffffff;
+  background: var(--ink);
+}
+
+.ghost-action:hover,
+.danger-action:hover,
+.stage-controls button:hover,
+.icon-action:hover {
+  transform: translateY(-1px);
+}
+
+.session-title span,
+.eyebrow {
+  color: var(--teal);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.session-title h1 {
+  margin: 2px 0 0;
+  font-family: "Noto Sans SC", "Inter", sans-serif;
+  font-size: clamp(18px, 2vw, 24px);
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+.session-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.session-meta span,
+.session-meta strong,
+.status-pill {
+  min-height: 30px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  background: rgba(255, 250, 240, 0.72);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
+}
+
+.session-meta strong.done,
+.status-pill.online {
+  color: var(--teal);
+  border-color: rgba(15, 143, 131, 0.22);
+  background: rgba(15, 143, 131, 0.1);
+}
+
+.room-shell {
+  height: calc(100vh - 72px);
+  min-height: 720px;
+  display: grid;
+  grid-template-columns: minmax(360px, 420px) minmax(0, 1fr);
+  gap: 18px;
+  padding: 18px;
+}
+
+.interviewer-stage,
+.dialogue-column,
+.resume-card,
+.coach-card,
+.report-page {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 250, 240, 0.88);
+  box-shadow: var(--shadow);
+}
+
+.interviewer-stage {
+  min-height: 0;
+  padding: 18px;
+  display: grid;
+  grid-template-rows: auto minmax(300px, 1fr) auto auto;
+  gap: 16px;
+  overflow: hidden;
+}
+
+.stage-header,
+.dialogue-head,
+.resume-card header,
+.video-dock-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.stage-header h2,
+.dialogue-head h2,
+.resume-card h2 {
+  margin: 4px 0 0;
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+.avatar-frame {
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(232, 93, 42, 0.18);
+  border-radius: 8px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(232, 93, 42, 0.08)),
+    var(--surface);
+  overflow: hidden;
+}
+
+.avatar-frame :deep(.avatar-shell) {
+  --avatar-max-height: min(610px, calc(100vh - 300px)) !important;
+  width: min(100%, calc(var(--avatar-max-height) * var(--avatar-ratio))) !important;
+  border-radius: 8px;
+}
+
+.avatar-frame :deep(.avatar-canvas),
+.avatar-frame :deep(.avatar-overlay) {
+  border-radius: 6px;
+}
+
+.question-plate,
+.coach-card,
+.resume-readonly section,
+.system-card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 253, 246, 0.8);
+}
+
+.question-plate {
+  padding: 16px;
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+
+.question-plate span,
+.report-score-panel span,
+.report-overview-grid span,
+.report-meta-row span,
+.review-order,
+.review-meta span,
+.review-answer span,
+.keyword-row span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.question-plate strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 18px;
+}
+
+.question-plate p,
+.coach-card li,
+.resume-card p,
+.resume-readonly pre,
+.message-bubble p,
+.review-answer p,
+.review-summary,
+.keyword-row p {
+  color: #3d453f;
+  line-height: 1.78;
+}
+
+.stage-controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.stage-controls button {
+  padding: 0 10px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.42);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.stage-controls button.active {
+  color: #ffffff;
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.workspace {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 0;
+  gap: 0;
+  overflow: hidden;
+  transition: grid-template-columns 260ms ease, gap 260ms ease;
+}
+
+.workspace.resume-open {
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  gap: 18px;
+}
+
+.workspace.report-active {
+  grid-template-columns: 1fr;
+}
+
+.dialogue-column {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
+.dialogue-head {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.progress-inline {
+  min-width: 170px;
+  display: grid;
+  gap: 8px;
+  justify-items: end;
+}
+
+.progress-inline span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.progress-inline div {
+  width: 150px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--soft);
+}
+
+.progress-inline i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--teal));
+  transition: width 260ms ease;
+}
+
+.messages {
+  min-height: 0;
+  padding: 22px;
+  overflow: auto;
+  scroll-padding-bottom: 150px;
+}
+
+.message {
+  width: min(100%, 860px);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.message.user {
+  flex-direction: row-reverse;
+  margin-left: auto;
+}
+
+.message-avatar {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--teal);
+  border: 1px solid rgba(15, 143, 131, 0.24);
+  background: rgba(15, 143, 131, 0.1);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.message.user .message-avatar {
+  color: #ffffff;
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.message-bubble,
+.typing {
+  max-width: min(680px, calc(100% - 52px));
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-strong);
+}
+
+.message.user .message-bubble {
+  color: #ffffff;
+  background: #171b18;
+}
+
+.message-bubble strong {
+  display: inline-flex;
+  margin-bottom: 5px;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.message.user .message-bubble p {
+  color: #ffffff;
+}
+
+.message-bubble p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.typing i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 1.15s ease-in-out infinite;
+}
+
+.typing i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.typing i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.system-card {
+  width: min(100%, 860px);
+  margin: 8px auto 18px;
+  padding: 16px 18px;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
   text-align: center;
 }
 
-.avatar-status.online {
-  color: #ffffff;
-  background: linear-gradient(135deg, #ff6a35, #ff8a63);
+.finished-card {
+  background: rgba(15, 143, 131, 0.08);
 }
 
-.interviewer-panel h1 {
-  margin-top: 18px;
-  font-size: 20px;
-  font-weight: 900;
+.answer-composer {
+  padding: 14px 18px 18px;
+  border-top: 1px solid var(--line);
+  background: rgba(255, 250, 240, 0.92);
 }
 
-.interviewer-panel p {
-  margin-top: 10px;
-  color: var(--muted-text);
-  font-size: 13px;
-}
-
-.end-btn {
-  width: 100%;
-  height: 38px;
-  border: 1px solid rgba(255, 90, 42, 0.45);
+.voice-live-card {
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid rgba(15, 143, 131, 0.2);
   border-radius: 8px;
-  color: #ff4f4f;
-  background: var(--accent-soft);
-  font-weight: 900;
-  cursor: pointer;
+  background: rgba(15, 143, 131, 0.08);
 }
 
-.end-btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.resume-panel {
-  margin-top: 22px;
-  align-items: stretch;
-  overflow: hidden;
-}
-
-.resume-head {
+.voice-live-main {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.resume-icon {
-  width: 44px;
-  height: 44px;
+.voice-live-main strong {
+  display: block;
+  font-size: 14px;
+}
+
+.voice-live-main span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.voice-live-card p {
+  margin: 10px 0 0;
+  color: var(--ink);
+  line-height: 1.65;
+}
+
+.voice-wave {
+  width: 132px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.voice-wave i {
+  width: 4px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--teal);
+  opacity: 0.55;
+  transition: height 80ms linear, opacity 80ms linear;
+}
+
+.input-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px 48px;
+  align-items: center;
+  gap: 10px;
+}
+
+:deep(.input-bar .el-input__wrapper) {
+  min-height: 52px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.62);
+  box-shadow: none;
+}
+
+.icon-action {
+  width: 48px;
+  height: 48px;
+  color: #ffffff;
+}
+
+.icon-action.mic {
+  background: var(--accent);
+}
+
+.icon-action.mic.active {
+  background: var(--teal);
+}
+
+.icon-action.send {
+  background: var(--ink);
+}
+
+.evidence-column {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 18px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+
+.evidence-column.expanded {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.resume-card {
+  min-width: 280px;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.resume-card header {
+  padding: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.drawer-close {
   flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
   display: grid;
   place-items: center;
-  border-radius: 10px;
-  color: var(--accent);
-  background: var(--accent-soft);
-  font-size: 22px;
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--soft);
 }
 
-.resume-head h1 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 900;
+.resume-card header p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
 }
 
-.resume-head p {
-  max-width: 244px;
-  margin: 7px 0 0;
-  color: var(--muted-text);
-  font-size: 12px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.resume-state {
+  min-height: 260px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
 }
 
 .resume-readonly {
   min-height: 0;
-  margin-top: 18px;
-  padding-right: 4px;
-  display: flex;
-  flex: 1;
-  flex-direction: column;
+  padding: 16px;
+  display: grid;
+  align-content: start;
   gap: 14px;
   overflow: auto;
 }
@@ -1271,974 +1697,199 @@ onUnmounted(() => {
 .resume-meta span {
   min-width: 0;
   padding: 8px 10px;
-  border: 1px solid var(--card-border);
   border-radius: 8px;
-  color: var(--muted-text);
-  background: var(--card-bg);
+  color: var(--muted);
+  background: var(--soft);
   font-size: 12px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-.resume-summary,
-.resume-content,
-.resume-state {
-  border: 1px solid var(--card-border);
-  border-radius: 10px;
-  background: var(--card-bg);
-}
-
-.resume-summary,
-.resume-content {
+.resume-readonly section {
   padding: 14px;
 }
 
-.resume-summary strong,
-.resume-content strong {
-  color: var(--primary-text);
-  font-size: 13px;
-  font-weight: 900;
+.resume-readonly strong {
+  display: block;
+  margin-bottom: 8px;
 }
 
-.resume-summary p {
-  margin: 8px 0 0;
-  color: var(--muted-text);
-  font-size: 13px;
-  line-height: 1.8;
+.resume-readonly p {
+  margin: 0;
 }
 
-.resume-content {
-  min-height: 0;
-  flex: 1;
-}
-
-.resume-content pre {
-  margin: 10px 0 0;
-  color: var(--muted-text);
-  font-family: inherit;
-  font-size: 12px;
-  line-height: 1.8;
+.resume-readonly pre {
+  max-height: 320px;
+  margin: 0;
+  overflow: auto;
   white-space: pre-wrap;
   word-break: break-word;
-}
-
-.resume-state {
-  min-height: 180px;
-  margin-top: 18px;
-  padding: 22px;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 10px;
-  color: var(--muted-text);
-  text-align: center;
-}
-
-.resume-state > .el-icon {
-  color: var(--accent);
-  font-size: 28px;
-}
-
-.resume-state strong {
-  color: var(--primary-text);
-  font-size: 14px;
-}
-
-.resume-state p {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.7;
-}
-
-.dialog-panel {
-  position: relative;
-  min-width: 0;
-  min-height: 0;
-  display: grid;
-  grid-template-rows: 52px auto minmax(0, 1fr) auto;
-  background: var(--panel-bg);
-}
-
-.call-stage-panel {
-  position: absolute;
-  inset: 94px 0 0;
-  z-index: 8;
-  padding: 26px;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  background:
-    radial-gradient(circle at top left, rgba(255, 111, 60, 0.17), transparent 28%),
-    radial-gradient(circle at bottom right, rgba(255, 189, 121, 0.14), transparent 24%),
-    linear-gradient(180deg, rgba(255, 248, 244, 0.94), rgba(255, 255, 255, 0.98));
-}
-
-.call-stage-backdrop span {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(18px);
-  opacity: 0.8;
-}
-
-.call-stage-backdrop span:nth-child(1) {
-  width: 220px;
-  height: 220px;
-  top: 42px;
-  left: 42px;
-  background: rgba(255, 90, 42, 0.14);
-}
-
-.call-stage-backdrop span:nth-child(2) {
-  width: 160px;
-  height: 160px;
-  right: 92px;
-  top: 86px;
-  background: rgba(255, 170, 78, 0.18);
-}
-
-.call-stage-backdrop span:nth-child(3) {
-  width: 180px;
-  height: 180px;
-  right: 48px;
-  bottom: 46px;
-  background: rgba(255, 124, 71, 0.12);
-}
-
-.call-stage-card {
-  position: relative;
-  z-index: 1;
-  width: min(760px, 100%);
-  padding: 36px;
-  display: grid;
-  justify-items: center;
-  gap: 22px;
-  border: 1px solid rgba(255, 164, 133, 0.28);
-  border-radius: 32px;
-  background: rgba(255, 255, 255, 0.82);
-  box-shadow: 0 26px 72px rgba(255, 90, 42, 0.16);
-  text-align: center;
-  backdrop-filter: blur(16px);
-}
-
-.call-stage-avatar {
-  position: relative;
-  width: 168px;
-  height: 168px;
-  display: grid;
-  place-items: center;
-}
-
-.call-avatar-core {
-  position: relative;
-  z-index: 2;
-  width: 104px;
-  height: 104px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: #ffffff;
-  background: linear-gradient(135deg, #ff5a2a 0%, #ff854d 60%, #ffb173 100%);
-  box-shadow: 0 18px 38px rgba(255, 90, 42, 0.24);
-  font-size: 40px;
-}
-
-.orbit {
-  position: absolute;
-  inset: 0;
-  border: 1px solid rgba(255, 90, 42, 0.18);
-  border-radius: 50%;
-  animation: orbitPulse 2.5s ease-out infinite;
-}
-
-.orbit-b {
-  inset: 18px;
-  animation-delay: 0.25s;
-}
-
-.orbit-c {
-  inset: 36px;
-  animation-delay: 0.5s;
-}
-
-.call-stage-copy {
-  display: grid;
-  gap: 10px;
-}
-
-.call-stage-tag {
-  width: fit-content;
-  justify-self: center;
-  padding: 6px 11px;
-  border-radius: 999px;
-  color: var(--accent);
-  background: var(--accent-soft);
-  font-size: 11px;
-  font-weight: 900;
-}
-
-.call-stage-copy h3 {
-  font-size: 32px;
-  line-height: 1.15;
-  font-weight: 900;
-}
-
-.call-stage-copy p {
-  max-width: 540px;
-  color: var(--muted-text);
-  line-height: 1.85;
-}
-
-.call-stage-meta {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.call-stage-meta article {
-  padding: 16px;
-  display: grid;
-  gap: 8px;
-  border-radius: 18px;
-  border: 1px solid var(--card-border);
-  background: color-mix(in srgb, var(--card-bg) 80%, var(--panel-bg) 20%);
-  text-align: left;
-}
-
-.call-stage-meta span {
-  color: var(--muted-text);
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.call-stage-meta strong {
-  color: var(--primary-text);
-  font-size: 15px;
-  line-height: 1.6;
-  font-weight: 900;
-}
-
-.call-stage-timeline {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.call-stage-timeline i {
-  width: 54px;
-  height: 6px;
-  border-radius: 999px;
-  background: rgba(255, 90, 42, 0.14);
-  transition: background 0.25s ease, transform 0.25s ease;
-}
-
-.call-stage-timeline i.done {
-  background: linear-gradient(90deg, #ff5a2a, #ffb173);
-  transform: scaleX(1.06);
-}
-
-.call-action-btn {
-  min-width: 186px;
-  height: 52px;
-  padding: 0 24px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: none;
-  border-radius: 999px;
-  color: #ffffff;
-  background: linear-gradient(135deg, #ff5a2a 0%, #ff7f48 60%, #ffb173 100%);
-  box-shadow: 0 18px 34px rgba(255, 90, 42, 0.22);
-  font-size: 14px;
-  font-weight: 900;
-  cursor: pointer;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
-}
-
-.call-action-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 22px 40px rgba(255, 90, 42, 0.26);
-}
-
-.call-action-btn:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
-}
-
-.dialog-head {
-  padding: 0 22px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--card-border);
-}
-
-.head-title {
-  display: grid;
-}
-
-.dialog-head h2 {
-  font-size: 15px;
-  font-weight: 900;
-}
-
-.head-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
-.back-side-btn {
-  width: 100%;
-  height: 40px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: 1px solid var(--card-border);
-  border-radius: 12px;
-  color: var(--muted-text);
-  background: transparent;
+  font-family: inherit;
   font-size: 13px;
-  font-weight: 800;
-  cursor: pointer;
 }
 
-.back-side-btn:hover {
-  color: var(--accent);
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.dialog-head span {
-  height: 22px;
-  padding: 0 12px;
-  display: inline-flex;
-  align-items: center;
-  border-radius: 999px;
-  color: var(--success);
-  background: var(--success-bg);
-  font-size: 12px;
-  font-weight: 900;
-}
-
-.dialog-head span.done {
-  color: var(--muted-text);
-  background: var(--card-bg);
-}
-
-.head-chip {
-  max-width: 220px;
-  height: 28px;
-  padding: 0 12px;
-  display: inline-flex;
-  align-items: center;
-  border-radius: 999px;
-  color: var(--muted-text);
-  background: var(--card-bg);
-  font-size: 12px;
-  font-weight: 800;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.head-chip.time {
-  color: var(--accent);
-}
-
-.content-tabs {
-  padding: 8px 22px 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  border-bottom: 1px solid var(--report-divider);
-}
-
-.content-tabs button {
-  height: 32px;
-  padding: 0 14px;
-  border: none;
-  border-radius: 999px;
-  color: var(--muted-text);
-  background: transparent;
-  font-size: 12px;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.content-tabs button.active {
-  color: #ffffff;
-  background: var(--accent);
-}
-
-.content-tabs button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.messages {
-  min-height: 0;
-  overflow: auto;
-  padding: 18px 18px 22px;
-}
-
-.message {
-  max-width: 910px;
-  margin: 0 auto 26px;
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.message.user {
-  justify-content: flex-end;
-}
-
-.bot-icon,
-.user-avatar {
-  width: 34px;
-  height: 34px;
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-}
-
-.bot-icon {
-  color: var(--accent);
-  background: var(--bot-icon-bg);
-}
-
-.user-avatar {
-  color: #ffffff;
-  background: var(--accent);
-  font-weight: 900;
-}
-
-.bubble,
-.user-bubble,
-.typing,
-.finish-card,
-.loading-card {
-  border-radius: 10px;
-  line-height: 1.8;
-}
-
-.bubble {
-  max-width: 640px;
-  padding: 15px 18px;
-  color: var(--primary-text);
-  background: var(--bot-bubble-bg);
-  border: 1px solid var(--card-border);
-}
-
-.bubble strong {
-  color: var(--accent);
-  font-size: 12px;
-}
-
-.bubble p,
-.user-bubble p {
-  margin-top: 6px;
-  font-size: 14px;
-  white-space: pre-wrap;
-}
-
-.user-bubble {
-  max-width: 520px;
-  padding: 12px 18px;
-  color: #ffffff;
-  background: var(--user-bubble-bg);
-}
-
-.typing {
-  padding: 10px 16px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--soft-text);
-  background: var(--bot-bubble-bg);
-  border: 1px solid var(--card-border);
-}
-
-.typing i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  animation: pulse 1s infinite ease-in-out;
-}
-
-.typing i:nth-child(2) { animation-delay: 0.15s; }
-.typing i:nth-child(3) { animation-delay: 0.3s; }
-
-.finish-card,
-.loading-card {
-  max-width: 620px;
-  margin: 0 auto;
+.coach-card {
   padding: 18px;
-  color: var(--primary-text);
-  background: var(--success-bg);
-  border: 1px solid rgba(67, 215, 131, 0.25);
 }
 
-.loading-card {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  background: var(--card-bg);
+.coach-card h3 {
+  margin: 4px 0 10px;
 }
 
-.finish-card strong {
-  color: var(--success);
+.coach-card ol {
+  margin: 0;
+  padding-left: 20px;
 }
 
-.input-shell {
-  padding: 10px 18px;
-  display: grid;
-  gap: 10px;
-  border-top: 1px solid var(--card-border);
-}
-
-.voice-live-card {
-  padding: 12px 14px;
-  border: 1px solid var(--card-border);
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--accent-soft) 72%, var(--panel-bg) 28%);
-}
-
-.voice-live-card.recording {
-  box-shadow: 0 10px 24px rgba(255, 90, 42, 0.12);
-}
-
-.voice-live-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.voice-live-copy {
-  display: grid;
-  gap: 2px;
-}
-
-.voice-live-copy strong {
-  color: var(--primary-text);
+.coach-card li {
+  margin: 8px 0;
   font-size: 13px;
-  font-weight: 900;
 }
 
-.voice-live-copy span {
-  color: var(--muted-text);
-  font-size: 12px;
-}
-
-.voice-live-card p {
-  margin-top: 10px;
-  color: var(--primary-text);
-  line-height: 1.7;
-  font-size: 13px;
-  white-space: pre-wrap;
-}
-
-.voice-wave {
-  width: 44px;
-  height: 28px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 4px;
-}
-
-.voice-wave i {
-  width: 4px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--accent);
-  opacity: 0.5;
-}
-
-.voice-wave.active i {
-  animation: voiceWave 1s ease-in-out infinite;
-}
-
-.voice-wave.active i:nth-child(2) {
-  animation-delay: 0.12s;
-}
-
-.voice-wave.active i:nth-child(3) {
-  animation-delay: 0.24s;
-}
-
-.voice-wave.active i:nth-child(4) {
-  animation-delay: 0.36s;
-}
-
-.input-bar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 38px 38px 38px;
-  align-items: center;
-  gap: 8px;
-}
-
-:deep(.input-bar .el-input__wrapper) {
-  height: 44px;
-  border-radius: 9px;
-  background: var(--input-bg);
-  box-shadow: inset 0 0 0 1px var(--input-border);
-}
-
-:deep(.input-bar .el-input__inner) {
-  color: var(--primary-text);
-}
-
-.call-btn,
-.mic-btn,
-.send-btn {
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  border: none;
-  border-radius: 9px;
-  color: #ffffff;
-  cursor: pointer;
-}
-
-.call-btn {
-  color: var(--accent);
-  background: var(--accent-soft);
-  border: 1px solid var(--card-border);
-}
-
-.mic-btn {
-  background: var(--accent);
-}
-
-.mic-btn.active {
-  background: #ff3b3b;
-}
-
-.send-btn {
-  background: var(--primary-text);
-}
-
-.call-btn:disabled,
-.mic-btn:disabled,
-.send-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.call-view {
-  position: absolute;
-  inset: 0;
-  z-index: 9;
-  padding: 20px;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
-  gap: 16px;
-  background:
-    radial-gradient(circle at top left, rgba(255, 111, 60, 0.14), transparent 28%),
-    radial-gradient(circle at bottom right, rgba(255, 189, 121, 0.1), transparent 24%),
-    linear-gradient(180deg, rgba(255, 248, 244, 0.98), rgba(255, 255, 255, 0.98));
-}
-
-.call-view-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.call-view-head span {
-  color: var(--muted-text);
-  font-size: 12px;
-  font-weight: 900;
-}
-
-.call-view-head h3 {
-  margin-top: 6px;
-  font-size: 24px;
-  font-weight: 900;
-}
-
-.call-view-actions {
-  display: flex;
-  gap: 10px;
-}
-
-.call-back-btn,
-.call-end-btn {
-  height: 40px;
-  padding: 0 16px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.call-back-btn {
-  border: 1px solid var(--card-border);
-  color: var(--muted-text);
-  background: var(--panel-bg);
-}
-
-.call-end-btn {
-  border: none;
-  color: #ffffff;
-  background: #ff5a5a;
-}
-
-.call-view-stage {
-  min-height: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.call-card,
-.call-question-card {
-  border: 1px solid var(--card-border);
-  border-radius: 24px;
-  background: color-mix(in srgb, var(--panel-bg) 82%, var(--card-bg) 18%);
-  box-shadow: 0 16px 36px rgba(27, 36, 56, 0.08);
-}
-
-.call-card {
-  min-height: 0;
-  padding: 16px;
+.video-dock {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  min-width: 260px;
+  min-height: 180px;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  gap: 14px;
-}
-
-.call-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.call-card-head strong {
-  font-size: 16px;
-  font-weight: 900;
-}
-
-.call-card-head span {
-  color: var(--muted-text);
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.call-avatar-panel,
-.camera-panel {
-  min-height: 0;
-  border-radius: 18px;
+  border: 1px solid rgba(23, 27, 24, 0.22);
+  border-radius: 8px;
   overflow: hidden;
-  background: #0f172a;
+  background: #151712;
+  box-shadow: 0 30px 80px rgba(23, 27, 24, 0.28);
+  touch-action: none;
 }
 
-.call-avatar-panel {
-  padding: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.video-dock-head {
+  padding: 10px 12px;
+  color: #ffffff;
+  background: rgba(23, 27, 24, 0.92);
+  cursor: grab;
+  user-select: none;
+}
+
+.video-dock-head:active {
+  cursor: grabbing;
+}
+
+.video-dock-head strong {
+  display: block;
+  font-size: 13px;
+}
+
+.video-dock-head span {
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 12px;
+}
+
+.video-dock-head button {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 8px;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .camera-panel {
   position: relative;
-  display: grid;
-  place-items: center;
-}
-
-.call-chat-panel {
   min-height: 0;
-  padding: 8px;
-  display: grid;
-  align-content: start;
-  gap: 12px;
-  overflow: auto;
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--panel-bg) 84%, var(--card-bg) 16%);
-}
-
-.call-chat-item {
-  display: grid;
-  justify-items: start;
-  gap: 8px;
-}
-
-.call-chat-item.user {
-  justify-items: end;
-}
-
-.call-chat-role {
-  padding: 4px 9px;
-  border-radius: 999px;
-  color: var(--muted-text);
-  background: var(--card-bg);
-  font-size: 11px;
-  font-weight: 900;
-}
-
-.call-chat-bubble {
-  max-width: min(100%, 420px);
-  padding: 12px 14px;
-  border-radius: 16px;
-  border: 1px solid var(--card-border);
-  background: var(--bot-bubble-bg);
-}
-
-.call-chat-item.user .call-chat-bubble {
-  color: #ffffff;
-  background: var(--user-bubble-bg);
-}
-
-.call-chat-bubble strong {
-  color: var(--accent);
-  font-size: 12px;
-}
-
-.call-chat-item.user .call-chat-bubble strong {
-  color: rgba(255, 255, 255, 0.86);
-}
-
-.call-chat-bubble p {
-  margin-top: 6px;
-  line-height: 1.75;
-  white-space: pre-wrap;
-}
-
-.call-chat-item.waiting {
-  justify-items: start;
-}
-
-.call-chat-empty {
-  min-height: 160px;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 10px;
-  color: var(--muted-text);
-  text-align: center;
-}
-
-.call-chat-empty strong {
-  color: var(--primary-text);
-  font-size: 15px;
+  overflow: hidden;
+  background: #10120f;
 }
 
 .camera-panel video {
   width: 100%;
   height: 100%;
+  display: block;
   object-fit: cover;
 }
 
 .camera-fallback {
-  padding: 24px;
+  height: 100%;
+  min-height: 126px;
+  padding: 18px;
   display: grid;
-  justify-items: center;
-  gap: 10px;
-  color: #ffffff;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
   text-align: center;
+  color: rgba(255, 255, 255, 0.78);
 }
 
 .camera-fallback .el-icon {
-  font-size: 34px;
-  color: #ffb173;
+  font-size: 30px;
+  color: var(--accent);
 }
 
 .camera-fallback strong {
-  font-size: 16px;
-  font-weight: 900;
+  font-size: 14px;
 }
 
 .camera-fallback p {
-  max-width: 280px;
-  color: rgba(255, 255, 255, 0.72);
-  line-height: 1.7;
-}
-
-.call-question-card {
-  padding: 18px 20px;
-  display: grid;
-  gap: 8px;
-}
-
-.call-question-card span {
-  color: var(--muted-text);
+  margin: 0;
+  max-width: 260px;
   font-size: 12px;
-  font-weight: 900;
+  line-height: 1.6;
 }
 
-.call-question-card strong {
-  color: var(--primary-text);
-  font-size: 16px;
-  line-height: 1.8;
-}
-
-.call-footer {
-  display: grid;
-  gap: 10px;
-}
-
-.call-live-card {
-  margin-bottom: 2px;
-}
-
-.call-input-bar {
-  padding: 0;
+.resize-handle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  cursor: nwse-resize;
+  background:
+    linear-gradient(135deg, transparent 0 50%, rgba(255, 255, 255, 0.28) 50% 58%, transparent 58%),
+    transparent;
 }
 
 .loader {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  border: 3px solid rgba(255, 90, 42, 0.22);
+  border: 3px solid rgba(232, 93, 42, 0.18);
   border-top-color: var(--accent);
   animation: spin 0.8s linear infinite;
 }
 
 .report-page {
   min-height: 0;
-  overflow: auto;
   padding: 22px;
   display: grid;
   align-content: start;
-  gap: 18px;
+  gap: 16px;
+  overflow: auto;
 }
 
-.report-loading-stage {
-  min-height: 100%;
+.report-page > * {
+  width: min(100%, 1280px);
+  justify-self: center;
+}
+
+.report-loading-stage,
+.report-empty {
+  min-height: 420px;
   display: grid;
   place-items: center;
   align-content: center;
-  justify-items: center;
   gap: 14px;
   text-align: center;
-  color: var(--muted-text);
 }
 
-.report-loading-stage strong {
-  color: var(--primary-text);
-  font-size: 18px;
-  font-weight: 900;
-}
-
-.report-loading-stage p {
-  max-width: 420px;
-  line-height: 1.8;
+.report-loading-stage p,
+.report-empty p {
+  color: var(--muted);
 }
 
 .report-loader-orbit {
-  width: 98px;
-  height: 98px;
+  width: 92px;
+  height: 92px;
   position: relative;
 }
 
@@ -2253,152 +1904,100 @@ onUnmounted(() => {
 
 .report-loader-orbit span:nth-child(2) {
   inset: 10px;
-  border-top-color: #416ee6;
-  animation-duration: 1.3s;
+  border-top-color: var(--teal);
+  animation-duration: 1.35s;
 }
 
 .report-loader-orbit span:nth-child(3) {
   inset: 22px;
-  border-top-color: #26b96d;
-  animation-duration: 1.6s;
+  border-top-color: var(--ink);
+  animation-duration: 1.7s;
 }
 
 .report-hero {
   display: grid;
-  grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.1fr);
-  gap: 16px;
+  grid-template-columns: minmax(300px, 0.78fr) minmax(0, 1.22fr);
+  gap: 14px;
 }
 
 .report-score-panel {
+  min-height: 220px;
   padding: 24px;
   display: grid;
+  align-content: center;
   gap: 8px;
-  border-radius: 18px;
+  border-radius: 8px;
   color: #ffffff;
-  background: linear-gradient(135deg, #ff5a2a 0%, #ff7a45 56%, #ff9c6b 100%);
-  box-shadow: var(--report-hero-shadow);
+  background: var(--ink);
 }
 
-.report-score-panel span {
-  font-size: 12px;
-  opacity: 0.82;
+.report-score-panel span,
+.report-score-panel p {
+  color: rgba(255, 255, 255, 0.74);
 }
 
 .report-score-panel strong {
-  font-size: 58px;
+  font-size: 68px;
   line-height: 1;
-  font-weight: 900;
-}
-
-.report-score-panel p {
-  max-width: 420px;
-  line-height: 1.8;
-  opacity: 0.96;
 }
 
 .report-overview-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 12px;
 }
 
 .report-overview-grid article,
 .report-meta-row div,
 .report-section-card,
 .review-card {
-  border: 1px solid var(--report-card-border);
-  background: var(--report-card-bg);
-  box-shadow: var(--report-shadow);
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 253, 246, 0.82);
 }
 
 .report-overview-grid article {
-  min-height: 122px;
-  padding: 20px;
+  min-height: 104px;
   display: grid;
   align-content: space-between;
-  border-radius: 16px;
-}
-
-.report-overview-grid span,
-.report-meta-row span,
-.section-head p,
-.review-order,
-.review-meta span,
-.review-answer span,
-.keyword-row span {
-  color: var(--muted-text);
-  font-size: 12px;
 }
 
 .report-overview-grid strong {
-  color: var(--primary-text);
-  font-size: 28px;
-  font-weight: 900;
+  font-size: 30px;
 }
 
 .report-meta-row {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: 1.1fr 1.3fr 0.7fr 0.7fr;
+  gap: 10px;
 }
 
 .report-meta-row div {
-  padding: 16px 18px;
   display: grid;
   gap: 8px;
-  border-radius: 14px;
-  position: relative;
 }
 
-.report-meta-row div::after,
-.report-section-card::after,
-.review-card::after {
-  content: "";
-  position: absolute;
-  left: 18px;
-  right: 18px;
-  top: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent 0%, var(--report-divider) 18%, var(--report-divider) 82%, transparent 100%);
-}
-
-.report-meta-row strong {
-  color: var(--primary-text);
-  font-size: 14px;
-  font-weight: 800;
-}
-
-.report-section-grid {
+.report-section-grid,
+.review-columns {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.report-section-card {
-  padding: 18px;
-  border-radius: 16px;
-  position: relative;
+  gap: 12px;
 }
 
 .report-section-card h3,
 .section-head h3,
 .review-top h4,
 .review-columns h5 {
-  color: var(--primary-text);
-  font-weight: 900;
-}
-
-.report-section-card h3,
-.section-head h3 {
-  font-size: 16px;
+  margin: 0;
 }
 
 .report-section-card ul,
 .review-columns ul {
   margin: 12px 0 0;
   padding-left: 18px;
-  color: #5d6676;
-  line-height: 1.8;
+  color: #3d453f;
+  line-height: 1.72;
 }
 
 .question-review-section {
@@ -2406,17 +2005,14 @@ onUnmounted(() => {
   gap: 14px;
 }
 
-.section-head {
-  display: grid;
-  gap: 6px;
+.section-head p {
+  margin: 6px 0 0;
+  color: var(--muted);
 }
 
 .review-card {
-  padding: 20px;
   display: grid;
-  gap: 16px;
-  border-radius: 16px;
-  position: relative;
+  gap: 14px;
 }
 
 .review-top {
@@ -2428,7 +2024,6 @@ onUnmounted(() => {
 
 .review-top h4 {
   margin-top: 6px;
-  font-size: 17px;
   line-height: 1.6;
 }
 
@@ -2438,21 +2033,14 @@ onUnmounted(() => {
   display: grid;
   justify-items: center;
   gap: 4px;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--accent-soft) 78%, var(--panel-bg) 22%);
-  border: 1px solid var(--report-card-border);
+  border-radius: 8px;
+  background: var(--accent-soft);
 }
 
 .review-score strong {
   color: var(--accent);
   font-size: 32px;
   line-height: 1;
-  font-weight: 900;
-}
-
-.review-score span {
-  color: var(--muted-text);
-  font-size: 12px;
 }
 
 .review-meta {
@@ -2461,30 +2049,18 @@ onUnmounted(() => {
   gap: 8px 14px;
 }
 
-.review-answer {
-  display: grid;
-  gap: 8px;
-}
-
 .review-answer p,
 .review-summary {
-  color: var(--report-text);
-  line-height: 1.8;
+  margin: 8px 0 0;
   white-space: pre-wrap;
 }
 
-.review-columns {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.review-columns section {
-  min-width: 0;
+.review-columns section,
+.keyword-row div {
   padding: 14px;
-  border-radius: 14px;
-  background: var(--report-muted-bg);
-  border: 1px solid var(--report-card-border);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(23, 27, 24, 0.035);
 }
 
 .keyword-row {
@@ -2493,136 +2069,73 @@ onUnmounted(() => {
   gap: 12px;
 }
 
-.keyword-row div {
-  padding: 14px;
-  border-radius: 14px;
-  background: var(--report-muted-bg);
-  border: 1px solid var(--report-card-border);
-}
-
 .keyword-row p {
-  margin-top: 8px;
-  color: var(--report-text);
-  line-height: 1.8;
-}
-
-.report-empty {
-  min-height: 320px;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 12px;
-  text-align: center;
-  border: 1px solid var(--report-card-border);
-  border-radius: 18px;
-  color: var(--muted-text);
-  background: var(--report-card-bg);
+  margin: 8px 0 0;
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes pulse {
-  0%, 80%, 100% { transform: scale(0.7); opacity: 0.45; }
-  40% { transform: scale(1); opacity: 1; }
-}
-
-@keyframes voiceWave {
-  0%, 100% {
-    height: 8px;
+  0%, 80%, 100% {
+    transform: scale(0.7);
     opacity: 0.45;
   }
-  50% {
-    height: 24px;
+  40% {
+    transform: scale(1);
     opacity: 1;
   }
 }
 
-@keyframes orbitPulse {
-  0% {
-    transform: scale(0.9);
-    opacity: 0.84;
-  }
-  100% {
-    transform: scale(1.08);
-    opacity: 0;
-  }
-}
-
-.call-stage-enter-active,
-.call-stage-leave-active {
-  transition: opacity 0.45s ease, transform 0.45s ease;
-}
-
-.call-stage-enter-from,
-.call-stage-leave-to {
-  opacity: 0;
-  transform: scale(0.98);
-}
-
-.call-view-enter-active,
-.call-view-leave-active {
-  transition: opacity 0.28s ease, transform 0.28s ease;
-}
-
-.call-view-enter-from,
-.call-view-leave-to {
-  opacity: 0;
-  transform: translateY(10px);
-}
-
-@media (max-width: 900px) {
-  .session-page {
+@media (max-width: 1180px) {
+  .room-shell {
     height: auto;
-    min-height: 100vh;
+    min-height: calc(100vh - 72px);
     grid-template-columns: 1fr;
-    overflow: auto;
   }
 
-  .interviewer-panel {
-    padding: 36px 22px;
+  .interviewer-stage {
+    grid-template-rows: auto minmax(280px, 460px) auto auto;
   }
 
-  .dialog-panel {
-    min-height: 680px;
+  .workspace {
+    min-height: 760px;
+    grid-template-columns: 1fr;
   }
 
-  .dialog-head {
-    height: auto;
-    padding: 14px 18px;
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 10px;
+  .evidence-column {
+    display: none;
   }
 
-  .head-actions {
-    width: 100%;
-    justify-content: space-between;
+  .workspace.resume-open {
+    grid-template-columns: 1fr;
   }
 
-  .content-tabs,
-  .report-page {
-    padding-left: 18px;
-    padding-right: 18px;
+  .workspace.resume-open .evidence-column {
+    display: grid;
   }
+}
 
-  .call-view {
-    padding: 14px;
-    grid-template-rows: auto minmax(0, auto) auto auto;
-  }
-
-  .call-view-head,
-  .call-view-actions {
+@media (max-width: 760px) {
+  .room-topbar {
+    position: relative;
+    grid-template-columns: 1fr;
     align-items: stretch;
-    flex-direction: column;
   }
 
-  .call-view-stage {
-    grid-template-columns: 1fr;
+  .session-meta {
+    justify-content: flex-start;
   }
 
-  .report-hero,
+  .room-shell {
+    padding: 12px;
+  }
+
+  .stage-controls,
+  .report-overview-grid,
   .report-meta-row,
   .report-section-grid,
   .review-columns,
@@ -2630,600 +2143,65 @@ onUnmounted(() => {
     grid-template-columns: 1fr;
   }
 
+  .evidence-column {
+    width: 100%;
+    height: auto;
+    max-height: calc(100% - 12px);
+  }
+
+  .dialogue-head,
+  .stage-header,
   .review-top {
     flex-direction: column;
   }
-}
-/* Layout reset for the interview room: fixed interviewer rail, readable report canvas. */
-.session-page {
-  grid-template-columns: 368px minmax(0, 1fr);
-}
 
-.interviewer-panel {
-  padding: 24px 24px 22px;
-  align-items: stretch;
-}
-
-.left-panel-section {
-  margin-top: 22px;
-}
-
-.avatar-stage {
-  flex: 0 1 auto;
-  min-height: 360px;
-  max-height: min(520px, calc(100vh - 300px));
-  padding: 10px 0 6px;
-}
-
-.avatar-stage :deep(.avatar-shell) {
-  max-height: min(500px, calc(100vh - 320px));
-  border-radius: 8px;
-}
-
-.avatar-stage :deep(.avatar-canvas),
-.avatar-stage :deep(.avatar-overlay) {
-  border-radius: 6px;
-}
-
-.interviewer-panel h1,
-.interviewer-panel p {
-  text-align: center;
-}
-
-.avatar-status {
-  width: fit-content;
-  align-self: center;
-  border-radius: 6px;
-}
-
-.interviewer-action-row {
-  margin-top: 18px;
-}
-
-.dialog-panel {
-  grid-template-rows: minmax(64px, auto) 46px minmax(0, 1fr) auto;
-  border-left: 1px solid var(--card-border);
-}
-
-.dialog-head {
-  min-height: 64px;
-  padding: 12px 28px;
-  align-items: center;
-}
-
-.dialog-head h2 {
-  font-size: 18px;
-}
-
-.dialog-head span {
-  height: 28px;
-  border-radius: 6px;
-}
-
-.content-tabs {
-  padding: 7px 28px;
-  border-bottom: 1px solid var(--card-border);
-}
-
-.content-tabs button {
-  height: 32px;
-  border-radius: 8px;
-}
-
-.report-page {
-  padding: 24px 28px 44px;
-  gap: 14px;
-  align-content: start;
-}
-
-.report-page > * {
-  width: min(100%, 1280px);
-  justify-self: center;
-}
-
-.report-hero {
-  grid-template-columns: minmax(320px, 0.72fr) minmax(520px, 1fr);
-  gap: 14px;
-}
-
-.report-score-panel {
-  min-height: 210px;
-  padding: 24px 28px;
-  align-content: center;
-  border: 1px solid var(--card-border);
-  border-radius: 8px;
-  background: #ff6b35;
-  box-shadow: 8px 8px 0 rgba(21, 23, 18, 0.08);
-}
-
-.report-score-panel strong {
-  font-size: 64px;
-}
-
-.report-score-panel p {
-  max-width: 520px;
-  font-size: 15px;
-  line-height: 1.8;
-}
-
-.report-overview-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.report-overview-grid article {
-  min-height: 96px;
-  padding: 18px;
-  border-radius: 8px;
-}
-
-.report-overview-grid strong {
-  font-size: 30px;
-}
-
-.report-meta-row {
-  grid-template-columns: 1.1fr 1.35fr 0.8fr 0.75fr;
-  gap: 10px;
-}
-
-.report-meta-row div,
-.report-section-card,
-.review-card {
-  border-radius: 8px;
-  box-shadow: none;
-}
-
-.report-meta-row div {
-  padding: 14px 16px;
-}
-
-.report-meta-row div::after,
-.report-section-card::after,
-.review-card::after {
-  display: none;
-}
-
-.report-section-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.report-section-card {
-  min-height: 172px;
-  padding: 18px 20px;
-}
-
-.report-section-card h3 {
-  font-size: 17px;
-}
-
-.report-section-card li {
-  line-height: 1.72;
-}
-
-.question-review-section {
-  margin-top: 2px;
-}
-
-.section-head {
-  padding: 2px 0 4px;
-}
-
-.review-card {
-  padding: 18px 20px;
-}
-
-@media (min-width: 1440px) {
-  .session-page {
-    grid-template-columns: 392px minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 1120px) {
-  .session-page {
-    grid-template-columns: 330px minmax(0, 1fr);
+  .progress-inline {
+    width: 100%;
+    justify-items: stretch;
   }
 
-  .report-hero,
-  .report-section-grid {
-    grid-template-columns: 1fr;
+  .progress-inline div {
+    width: 100%;
   }
 
-  .report-meta-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 900px) {
-  .interviewer-panel {
-    min-height: auto;
-    border-right: none;
-    border-bottom: 1px solid var(--card-border);
-  }
-
-  .avatar-stage {
-    min-height: 280px;
-    max-height: 360px;
-  }
-
-  .dialog-panel {
-    border-left: none;
-  }
-}
-
-@media (max-width: 680px) {
-  .dialog-head,
-  .content-tabs,
-  .report-page {
-    padding-left: 16px;
-    padding-right: 16px;
-  }
-
-  .report-meta-row,
-  .report-overview-grid {
-    grid-template-columns: 1fr;
-  }
-}
-/* Dialogue page refinement: keep the transcript on one readable interview rail. */
-.messages {
-  padding: 26px 28px 34px;
-  background:
-    linear-gradient(90deg, transparent 0, transparent calc(50% - 1px), rgba(21, 23, 18, 0.06) calc(50% - 1px), rgba(21, 23, 18, 0.06) calc(50% + 1px), transparent calc(50% + 1px)),
-    var(--panel-bg);
-  scroll-padding-bottom: 120px;
-}
-
-.message {
-  width: min(100%, 920px);
-  max-width: none;
-  margin: 0 auto 18px;
-  gap: 14px;
-}
-
-.message.ai {
-  justify-content: flex-start;
-}
-
-.message.user {
-  justify-content: flex-end;
-}
-
-.bot-icon,
-.user-avatar {
-  width: 38px;
-  height: 38px;
-  border-radius: 8px;
-}
-
-.bot-icon {
-  border: 1px solid rgba(14, 159, 143, 0.2);
-}
-
-.user-avatar {
-  background: var(--primary-text);
-}
-
-.bubble,
-.user-bubble,
-.typing,
-.finish-card,
-.loading-card {
-  border-radius: 8px;
-}
-
-.bubble,
-.user-bubble {
-  box-shadow: 6px 6px 0 rgba(21, 23, 18, 0.04);
-}
-
-.bubble {
-  max-width: min(680px, calc(100% - 76px));
-  padding: 18px 20px;
-  background: rgba(255, 252, 244, 0.96);
-}
-
-.bubble strong {
-  display: inline-flex;
-  margin-bottom: 4px;
-  color: var(--accent);
-  font-size: 13px;
-}
-
-.bubble p,
-.user-bubble p {
-  margin-top: 4px;
-  font-size: 15px;
-  line-height: 1.85;
-}
-
-.user-bubble {
-  max-width: min(560px, calc(100% - 76px));
-  padding: 15px 18px;
-  background: var(--primary-text);
-}
-
-.typing {
-  padding: 12px 16px;
-  background: rgba(255, 252, 244, 0.96);
-}
-
-.finish-card,
-.loading-card {
-  width: min(100%, 920px);
-  max-width: none;
-  margin: 22px auto 0;
-  padding: 18px 22px;
-  border-color: rgba(14, 159, 143, 0.2);
-  background: rgba(14, 159, 143, 0.11);
-}
-
-.finish-card p {
-  margin-top: 4px;
-  color: var(--primary-text);
-  line-height: 1.75;
-}
-
-.input-shell {
-  padding: 14px 28px 18px;
-  background: rgba(255, 252, 244, 0.88);
-  backdrop-filter: blur(14px);
-}
-
-.input-shell > * {
-  width: min(100%, 920px);
-  justify-self: center;
-}
-
-.input-bar {
-  grid-template-columns: minmax(0, 1fr) 44px 44px 44px;
-  gap: 10px;
-}
-
-:deep(.input-bar .el-input__wrapper) {
-  height: 50px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.54);
-}
-
-.call-btn,
-.mic-btn,
-.send-btn {
-  width: 44px;
-  height: 44px;
-  border-radius: 8px;
-}
-
-.call-btn {
-  background: rgba(14, 159, 143, 0.12);
-}
-
-.mic-btn {
-  background: #ff6b35;
-}
-
-.send-btn {
-  background: #151712;
-  box-shadow: 5px 5px 0 rgba(255, 107, 53, 0.45);
-}
-
-.voice-live-card {
-  border-radius: 8px;
-}
-
-@media (max-width: 680px) {
   .messages {
-    padding: 18px 16px 24px;
-    background: var(--panel-bg);
+    padding: 16px;
   }
 
-  .message {
-    margin-bottom: 16px;
-  }
-
-  .bubble,
-  .user-bubble {
-    max-width: calc(100% - 52px);
-  }
-
-  .input-shell {
-    padding: 12px 16px 16px;
+  .message-bubble,
+  .typing {
+    max-width: calc(100% - 48px);
   }
 
   .input-bar {
-    grid-template-columns: minmax(0, 1fr) repeat(3, 42px);
+    grid-template-columns: minmax(0, 1fr) 46px 46px;
   }
 
-  .call-btn,
-  .mic-btn,
-  .send-btn {
-    width: 42px;
-    height: 42px;
-  }
-}
-
-/* Warm-sand interview workstation: fixed project theme, no dark/light mode. */
-.dialogue-workspace {
-  min-height: 0;
-  padding: 18px 28px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 306px;
-  gap: 18px;
-  background:
-    linear-gradient(135deg, rgba(255, 107, 53, 0.08), transparent 34%),
-    linear-gradient(0deg, rgba(14, 159, 143, 0.06), transparent 48%),
-    var(--page-bg);
-  overflow: hidden;
-}
-
-.dialogue-workspace .messages {
-  width: 100%;
-  min-height: 0;
-  padding: 22px;
-  border: 1px solid rgba(21, 23, 18, 0.1);
-  border-radius: 8px;
-  background:
-    linear-gradient(90deg, rgba(255, 107, 53, 0.1) 0 4px, transparent 4px),
-    rgba(255, 252, 244, 0.92);
-  box-shadow: 8px 8px 0 rgba(21, 23, 18, 0.04);
-}
-
-.dialogue-workspace .message {
-  width: 100%;
-  max-width: 860px;
-  margin: 0 0 16px;
-}
-
-.dialogue-workspace .message.user {
-  margin-left: auto;
-}
-
-.dialogue-workspace .bubble {
-  border: 1px solid rgba(21, 23, 18, 0.08);
-  border-left: 4px solid var(--accent);
-  background: #fffaf0;
-}
-
-.dialogue-workspace .user-bubble {
-  border: 1px solid rgba(21, 23, 18, 0.72);
-  background: #151712;
-}
-
-.dialogue-side {
-  min-height: 0;
-  display: grid;
-  gap: 14px;
-  align-content: start;
-  overflow: auto;
-}
-
-.current-question-card,
-.answer-rhythm-card,
-.progress-card {
-  border: 1px solid rgba(21, 23, 18, 0.1);
-  border-radius: 8px;
-  background: rgba(255, 252, 244, 0.9);
-  box-shadow: 6px 6px 0 rgba(255, 107, 53, 0.12);
-}
-
-.current-question-card {
-  padding: 18px;
-  background:
-    linear-gradient(135deg, rgba(14, 159, 143, 0.14), transparent 52%),
-    rgba(255, 252, 244, 0.94);
-}
-
-.current-question-card strong,
-.progress-card strong {
-  display: block;
-  margin-top: 6px;
-  color: var(--primary-text);
-  font-size: 18px;
-  line-height: 1.35;
-}
-
-.current-question-card p {
-  margin: 12px 0 0;
-  color: var(--secondary-text);
-  font-size: 14px;
-  line-height: 1.75;
-}
-
-.answer-rhythm-card {
-  padding: 16px 18px;
-}
-
-.side-kicker {
-  display: inline-flex;
-  align-items: center;
-  min-height: 24px;
-  color: var(--accent);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0;
-}
-
-.answer-rhythm-card ol {
-  margin: 10px 0 0;
-  padding-left: 18px;
-  color: var(--primary-text);
-}
-
-.answer-rhythm-card li {
-  margin: 8px 0;
-  color: var(--secondary-text);
-  font-size: 13px;
-  line-height: 1.65;
-}
-
-.progress-card {
-  padding: 16px 18px;
-}
-
-.dialogue-progress-track {
-  height: 10px;
-  margin-top: 14px;
-  overflow: hidden;
-  border: 1px solid rgba(21, 23, 18, 0.12);
-  border-radius: 999px;
-  background: rgba(21, 23, 18, 0.06);
-}
-
-.dialogue-progress-track span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--accent), var(--teal));
-  transition: width 260ms ease;
-}
-
-.progress-card p {
-  margin: 10px 0 0;
-  color: var(--secondary-text);
-  font-size: 13px;
-}
-
-.dialogue-workspace + .input-shell {
-  padding: 14px 28px 18px;
-  background: rgba(255, 252, 244, 0.94);
-}
-
-.dialogue-workspace + .input-shell > * {
-  width: 100%;
-}
-
-@media (max-width: 1180px) {
-  .dialogue-workspace {
-    grid-template-columns: 1fr;
-    overflow: auto;
+  .video-dock {
+    position: relative;
+    width: 100% !important;
+    height: 260px !important;
+    transform: none !important;
+    margin-bottom: 12px;
   }
 
-  .dialogue-side {
-    order: -1;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    overflow: visible;
-  }
-}
-
-@media (max-width: 760px) {
-  .dialogue-workspace,
-  .dialogue-workspace + .input-shell {
-    padding-left: 16px;
-    padding-right: 16px;
+  .video-dock-head {
+    cursor: default;
   }
 
-  .dialogue-side {
-    grid-template-columns: 1fr;
-  }
-
-  .dialogue-workspace .messages {
-    padding: 16px;
+  .resize-handle {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dialogue-progress-track span {
-    transition: none;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 </style>
-
