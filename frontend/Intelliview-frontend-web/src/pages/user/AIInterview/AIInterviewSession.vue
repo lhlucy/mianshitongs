@@ -231,35 +231,71 @@
           <template v-else-if="summary">
             <section class="report-hero">
               <div class="report-score-panel">
-                <span>综合评分</span>
-                <strong>{{ Math.round(summary.overallScore || 0) }}</strong>
-                <p>{{ summary.summary }}</p>
+                <div class="score-ring" :style="{ '--score': `${Math.min(100, Math.max(0, Math.round(summary.overallScore || 0)))}%` }">
+                  <strong>{{ Math.round(summary.overallScore || 0) }}</strong>
+                  <span>综合评分</span>
+                </div>
+                <div class="score-copy">
+                  <span class="report-kicker">AI 面试诊断档案</span>
+                  <h2>{{ session?.targetPosition || '模拟面试' }}复盘报告</h2>
+                  <p>{{ summary.summary }}</p>
+                </div>
               </div>
               <div class="report-overview-grid">
-                <article><span>答题完成度</span><strong>{{ Math.round(summary.completionRate || 0) }}%</strong></article>
-                <article><span>回答平均分</span><strong>{{ Math.round(summary.averageAnswerScore || 0) }}</strong></article>
-                <article><span>表达稳定度</span><strong>{{ Math.round(summary.expressionScore || 0) }}</strong></article>
-                <article><span>关键词覆盖</span><strong>{{ Math.round(summary.keywordCoverageScore || 0) }}%</strong></article>
+                <article>
+                  <i class="fa-solid fa-list-check"></i>
+                  <span>答题完成度</span>
+                  <strong>{{ Math.round(summary.completionRate || 0) }}%</strong>
+                  <div class="metric-track"><b :style="{ width: `${Math.round(summary.completionRate || 0)}%` }"></b></div>
+                </article>
+                <article>
+                  <i class="fa-solid fa-chart-simple"></i>
+                  <span>回答平均分</span>
+                  <strong>{{ Math.round(summary.averageAnswerScore || 0) }}</strong>
+                  <div class="metric-track"><b :style="{ width: `${Math.round(summary.averageAnswerScore || 0)}%` }"></b></div>
+                </article>
+                <article>
+                  <i class="fa-solid fa-wave-square"></i>
+                  <span>表达稳定度</span>
+                  <strong>{{ Math.round(summary.expressionScore || 0) }}</strong>
+                  <div class="metric-track"><b :style="{ width: `${Math.round(summary.expressionScore || 0)}%` }"></b></div>
+                </article>
+                <article>
+                  <i class="fa-solid fa-bullseye"></i>
+                  <span>关键词覆盖</span>
+                  <strong>{{ Math.round(summary.keywordCoverageScore || 0) }}%</strong>
+                  <div class="metric-track"><b :style="{ width: `${Math.round(summary.keywordCoverageScore || 0)}%` }"></b></div>
+                </article>
               </div>
             </section>
 
             <section class="report-meta-row">
-              <div><span>岗位</span><strong>{{ session?.targetPosition || '-' }}</strong></div>
-              <div><span>技术栈</span><strong>{{ (summary.techStacks || session?.techStacks || []).join(' / ') || '-' }}</strong></div>
-              <div><span>答题数</span><strong>{{ summary.answeredQuestions }}/{{ summary.totalQuestions }}</strong></div>
-              <div><span>用时</span><strong>{{ formatDuration(summary.durationSeconds || 0) }}</strong></div>
+              <div><span>目标岗位</span><strong>{{ session?.targetPosition || '-' }}</strong></div>
+              <div><span>技术栈画像</span><strong>{{ (summary.techStacks || session?.techStacks || []).join(' / ') || '-' }}</strong></div>
+              <div><span>答题进度</span><strong>{{ summary.answeredQuestions }}/{{ summary.totalQuestions }}</strong></div>
+              <div><span>面试用时</span><strong>{{ formatDuration(summary.durationSeconds || 0) }}</strong></div>
             </section>
 
             <section class="report-section-grid">
-              <article class="report-section-card"><h3>优势亮点</h3><ul><li v-for="item in summary.strengths" :key="item">{{ item }}</li></ul></article>
-              <article class="report-section-card"><h3>当前短板</h3><ul><li v-for="item in summary.weaknesses" :key="item">{{ item }}</li></ul></article>
-              <article class="report-section-card"><h3>改进建议</h3><ul><li v-for="item in summary.suggestions" :key="item">{{ item }}</li></ul></article>
+              <article class="report-section-card strength-card">
+                <div class="section-card-head"><i class="fa-solid fa-star"></i><h3>优势亮点</h3></div>
+                <ul><li v-for="item in summary.strengths" :key="item">{{ item }}</li></ul>
+              </article>
+              <article class="report-section-card weakness-card">
+                <div class="section-card-head"><i class="fa-solid fa-triangle-exclamation"></i><h3>风险短板</h3></div>
+                <ul><li v-for="item in summary.weaknesses" :key="item">{{ item }}</li></ul>
+              </article>
+              <article class="report-section-card action-card">
+                <div class="section-card-head"><i class="fa-solid fa-route"></i><h3>下一轮训练</h3></div>
+                <ul><li v-for="item in summary.suggestions" :key="item">{{ item }}</li></ul>
+              </article>
             </section>
 
             <section class="question-review-section">
               <div class="section-head">
-                <h3>逐题复盘</h3>
-                <p>查看每道题的回答得分、简评、关键词覆盖和补强建议。</p>
+                <span class="report-kicker">Question Playback</span>
+                <h3>逐题复盘时间线</h3>
+                <p>沿着面试过程回看每一次回答的得分、关键词命中和补强方向。</p>
               </div>
 
               <article v-for="review in summary.questionReviews || []" :key="`${review.questionId}-${review.questionOrder}`" class="review-card">
@@ -275,7 +311,7 @@
                   <span>表达信心：{{ review.confidenceLevel || 0 }}/10</span>
                 </div>
                 <div class="review-answer">
-                  <span>回答摘要</span>
+                  <span>候选人回答摘要</span>
                   <p>{{ review.answerContent || '未作答' }}</p>
                 </div>
                 <p v-if="review.feedbackSummary" class="review-summary">{{ review.feedbackSummary }}</p>
@@ -1871,15 +1907,19 @@ button:disabled {
 
 .report-page {
   min-height: 0;
-  padding: 22px;
+  padding: 24px;
   display: grid;
   align-content: start;
-  gap: 16px;
+  gap: 18px;
   overflow: auto;
+  background:
+    linear-gradient(135deg, rgba(15, 143, 131, 0.09), transparent 34%),
+    linear-gradient(315deg, rgba(232, 93, 42, 0.08), transparent 38%),
+    rgba(255, 250, 240, 0.9);
 }
 
 .report-page > * {
-  width: min(100%, 1280px);
+  width: min(100%, 1320px);
   justify-self: center;
 }
 
@@ -1927,66 +1967,160 @@ button:disabled {
 
 .report-hero {
   display: grid;
-  grid-template-columns: minmax(300px, 0.78fr) minmax(0, 1.22fr);
-  gap: 14px;
+  grid-template-columns: minmax(380px, 0.95fr) minmax(0, 1.05fr);
+  gap: 16px;
 }
 
 .report-score-panel {
-  min-height: 220px;
-  padding: 24px;
+  min-height: 250px;
+  padding: 28px;
   display: grid;
-  align-content: center;
-  gap: 8px;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
   border-radius: 8px;
   color: #ffffff;
-  background: var(--ink);
+  border: 1px solid rgba(23, 27, 24, 0.88);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent 42%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.055) 0 1px, transparent 1px 42px),
+    #171b18;
+  box-shadow: 0 28px 80px rgba(23, 27, 24, 0.22);
 }
 
-.report-score-panel span,
-.report-score-panel p {
-  color: rgba(255, 255, 255, 0.74);
+.score-ring {
+  --score: 0%;
+  width: 164px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 6px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at center, #171b18 0 58%, transparent 59%),
+    conic-gradient(var(--accent) var(--score), rgba(255, 255, 255, 0.16) 0);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 18px 42px rgba(0, 0, 0, 0.24);
 }
 
-.report-score-panel strong {
-  font-size: 68px;
+.score-ring strong {
+  font-size: 58px;
   line-height: 1;
+}
+
+.score-ring span,
+.score-copy p {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.score-ring span {
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.report-kicker {
+  display: inline-flex;
+  width: fit-content;
+  margin-bottom: 10px;
+  padding: 5px 8px;
+  border: 1px solid rgba(15, 143, 131, 0.24);
+  border-radius: 8px;
+  color: var(--teal);
+  background: rgba(15, 143, 131, 0.1);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.score-copy h2 {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 38px);
+  line-height: 1.18;
+  letter-spacing: 0;
+}
+
+.score-copy p {
+  margin: 14px 0 0;
+  line-height: 1.8;
 }
 
 .report-overview-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
 }
 
 .report-overview-grid article,
 .report-meta-row div,
 .report-section-card,
 .review-card {
-  padding: 18px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: rgba(255, 253, 246, 0.82);
+  background: rgba(255, 253, 246, 0.86);
 }
 
 .report-overview-grid article {
-  min-height: 104px;
+  min-height: 118px;
+  padding: 18px;
   display: grid;
-  align-content: space-between;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  gap: 8px 12px;
+  box-shadow: inset 0 -3px 0 rgba(15, 143, 131, 0.1);
+}
+
+.report-overview-grid article i {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  grid-row: span 2;
+  border-radius: 8px;
+  color: #ffffff;
+  background: var(--ink);
 }
 
 .report-overview-grid strong {
+  align-self: end;
   font-size: 30px;
+  line-height: 1;
+}
+
+.metric-track {
+  grid-column: 1 / -1;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(23, 27, 24, 0.08);
+}
+
+.metric-track b {
+  display: block;
+  height: 100%;
+  max-width: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--teal), var(--accent));
 }
 
 .report-meta-row {
   display: grid;
-  grid-template-columns: 1.1fr 1.3fr 0.7fr 0.7fr;
-  gap: 10px;
+  grid-template-columns: 1.05fr 1.45fr 0.75fr 0.75fr;
+  gap: 12px;
 }
 
 .report-meta-row div {
+  padding: 16px;
   display: grid;
   gap: 8px;
+  border-left: 4px solid var(--teal);
+}
+
+.report-meta-row strong {
+  min-width: 0;
+  word-break: break-word;
 }
 
 .report-section-grid,
@@ -1994,6 +2128,45 @@ button:disabled {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
+}
+
+.report-section-card {
+  padding: 20px;
+  min-height: 188px;
+  position: relative;
+  overflow: hidden;
+}
+
+.report-section-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: var(--teal);
+}
+
+.weakness-card::before {
+  background: var(--accent);
+}
+
+.action-card::before {
+  background: #6b5b95;
+}
+
+.section-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-card-head i {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: #ffffff;
+  background: var(--ink);
 }
 
 .report-section-card h3,
@@ -2013,7 +2186,11 @@ button:disabled {
 
 .question-review-section {
   display: grid;
-  gap: 14px;
+  gap: 16px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 253, 246, 0.7);
 }
 
 .section-head p {
@@ -2022,8 +2199,34 @@ button:disabled {
 }
 
 .review-card {
+  position: relative;
+  padding: 20px 20px 20px 72px;
   display: grid;
   gap: 14px;
+  box-shadow: none;
+}
+
+.review-card::before {
+  content: "";
+  position: absolute;
+  left: 34px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgba(15, 143, 131, 0.16);
+}
+
+.review-card::after {
+  content: "";
+  position: absolute;
+  left: 22px;
+  top: 24px;
+  width: 26px;
+  height: 26px;
+  border: 5px solid rgba(255, 253, 246, 0.95);
+  border-radius: 50%;
+  background: var(--teal);
+  box-shadow: 0 0 0 1px rgba(15, 143, 131, 0.28);
 }
 
 .review-top {
@@ -2039,19 +2242,24 @@ button:disabled {
 }
 
 .review-score {
-  min-width: 92px;
-  padding: 12px;
+  min-width: 96px;
+  padding: 13px 12px;
   display: grid;
   justify-items: center;
   gap: 4px;
   border-radius: 8px;
-  background: var(--accent-soft);
+  color: #ffffff;
+  background: var(--ink);
 }
 
 .review-score strong {
-  color: var(--accent);
+  color: #ffffff;
   font-size: 32px;
   line-height: 1;
+}
+
+.review-score span {
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .review-meta {
@@ -2128,6 +2336,10 @@ button:disabled {
   .workspace.resume-open .evidence-column {
     display: grid;
   }
+
+  .report-hero {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 760px) {
@@ -2146,6 +2358,7 @@ button:disabled {
   }
 
   .stage-controls,
+  .report-hero,
   .report-overview-grid,
   .report-meta-row,
   .report-section-grid,
@@ -2164,6 +2377,33 @@ button:disabled {
   .stage-header,
   .review-top {
     flex-direction: column;
+  }
+
+  .report-page {
+    padding: 14px;
+  }
+
+  .report-score-panel {
+    grid-template-columns: 1fr;
+    justify-items: start;
+    padding: 20px;
+  }
+
+  .score-ring {
+    width: 132px;
+  }
+
+  .score-ring strong {
+    font-size: 46px;
+  }
+
+  .review-card {
+    padding: 18px;
+  }
+
+  .review-card::before,
+  .review-card::after {
+    display: none;
   }
 
   .progress-inline {
