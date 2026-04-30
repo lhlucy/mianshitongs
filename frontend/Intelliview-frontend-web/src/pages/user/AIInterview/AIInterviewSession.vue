@@ -7,7 +7,7 @@
       </button>
 
       <div class="session-title">
-        <span>面试通 AI Interview Room</span>
+        <span>面视通 AI Interview Room</span>
         <h1>{{ session?.targetPosition || 'AI 模拟面试' }}</h1>
       </div>
 
@@ -606,9 +606,14 @@ const scrollToBottom = async () => {
   }
 }
 
-const pushMessage = (role: 'ai' | 'user', content: string, title = role === 'ai' ? '面试官' : '') => {
+const pushMessage = (
+  role: 'ai' | 'user',
+  content: string,
+  title = role === 'ai' ? '面试官' : '',
+  options: { speak?: boolean } = {}
+) => {
   messages.value.push({ id: `${Date.now()}-${messages.value.length}`, role, title, content })
-  if (role === 'ai') {
+  if (role === 'ai' && options.speak !== false) {
     enqueueAvatarSpeech(content)
   }
   scrollToBottom()
@@ -642,19 +647,23 @@ const flushAvatarQueue = async () => {
 const initAvatarSession = async () => {
   avatarLoading.value = true
   avatarError.value = ''
+  let shouldFlushQueue = false
   try {
     const data = await aiInterviewApi.initAvatarSession(interviewId.value)
     avatarSession.value = data
     if (!data.enabled || !data.connected) {
       avatarError.value = data.message || '数字人暂未启用'
-      return
+    } else {
+      shouldFlushQueue = true
     }
-    await flushAvatarQueue()
   } catch (error: any) {
     avatarSession.value = null
     avatarError.value = error?.message || '数字人连接失败'
   } finally {
     avatarLoading.value = false
+  }
+  if (shouldFlushQueue) {
+    await flushAvatarQueue()
   }
 }
 
@@ -741,10 +750,10 @@ const loadInterview = async () => {
     pendingAvatarTexts.value = []
     initAvatarSession()
     if (data.openingMessage) {
-      pushMessage('ai', data.openingMessage, '开场')
+      pushMessage('ai', data.openingMessage, '开场', { speak: false })
     }
     if (currentQuestion.value) {
-      pushMessage('ai', currentQuestion.value.content, `第 ${currentQuestion.value.questionOrder} 题`)
+      pushMessage('ai', currentQuestion.value.content, `第 ${currentQuestion.value.questionOrder} 题`, { speak: false })
     }
     if (reportMode.value) {
       if (data.status !== 'COMPLETED') {
@@ -896,10 +905,7 @@ const openCallView = async () => {
   videoDock.value = clampVideoDock(videoDock.value)
   const nextQuery = { ...route.query, view: 'call' }
   await router.replace({ path: route.path, query: nextQuery }).catch(() => undefined)
-  await Promise.allSettled([
-    startCameraPreview(),
-    !finished.value && !loadingSession.value ? startVoiceCapture(true) : Promise.resolve()
-  ])
+  await startCameraPreview()
 }
 
 const closeCallView = () => {
@@ -1080,15 +1086,6 @@ watch(
   ([tab, interviewFinished]) => {
     if ((tab === 'report' || interviewFinished) && callMode.value) {
       closeCallView()
-    }
-  }
-)
-
-watch(
-  loadingSession,
-  async (loading) => {
-    if (!loading && callMode.value && !recording.value && !finished.value) {
-      await startVoiceCapture(true)
     }
   }
 )
@@ -2461,3 +2458,4 @@ button:disabled {
   }
 }
 </style>
+

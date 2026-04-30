@@ -5,7 +5,7 @@
         <div class="footer-logo">
           <div class="logo-mark">面</div>
           <div>
-            <h3>面试通</h3>
+            <h3>面视通</h3>
             <p>围绕目标岗位，把选岗、刷题和复盘串成一条清晰的准备路径。</p>
           </div>
         </div>
@@ -53,7 +53,7 @@
     </div>
 
     <div class="footer-bottom">
-      <span>© 2026 面试通. 保留所有权利。</span>
+      <span>© 2026 面视通. 保留所有权利。</span>
       <span>浅色 / 深色双主题，面向真实岗位准备场景</span>
     </div>
   </footer>
@@ -235,4 +235,5 @@ const userRole = computed(() => localStorage.getItem('userRole') || 'user')
   }
 }
 </style>
+
 

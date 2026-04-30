@@ -98,3 +98,6 @@ doc/**/node_modules/
 *.pid.lock
 tmp_*.json
 roots.sst
+
+# 本地演示视频
+面视通项目图片/面视通演示.mp4

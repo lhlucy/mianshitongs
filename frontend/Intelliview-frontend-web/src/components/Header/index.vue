@@ -1,9 +1,9 @@
 <template>
   <header class="header">
-    <router-link to="/user" class="brand" aria-label="面试通首页">
+    <router-link to="/user" class="brand" aria-label="面视通首页">
       <span class="brand-mark">面</span>
       <span class="brand-text">
-        <strong>面试通</strong>
+        <strong>面视通</strong>
         <small>AI 模拟面试与岗位刷题</small>
       </span>
     </router-link>
@@ -198,4 +198,5 @@ onMounted(() => {
   }
 }
 </style>
+
 

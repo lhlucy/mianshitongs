@@ -3,7 +3,7 @@
     <section class="brand-side">
       <router-link to="/user" class="brand">
         <span>AI</span>
-        <strong>面试通</strong>
+        <strong>面视通</strong>
       </router-link>
 
       <div class="brand-copy">
@@ -33,7 +33,7 @@
         <div class="auth-head">
           <span>免费注册</span>
           <h2>开始备战</h2>
-          <p>填写基础信息，进入面试通训练空间</p>
+          <p>填写基础信息，进入面视通训练空间</p>
         </div>
 
         <el-form ref="formRef" :model="registerForm" :rules="rules" label-width="0" class="auth-form">
@@ -453,4 +453,5 @@ const handleRegister = async () => {
   box-shadow: 6px 6px 0 #ff6b35;
 }
 </style>
+
 

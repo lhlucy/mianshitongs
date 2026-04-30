@@ -3,7 +3,7 @@
     <section class="brand-side">
       <router-link to="/user" class="brand">
         <span>AI</span>
-        <strong>面试通</strong>
+        <strong>面视通</strong>
       </router-link>
 
       <div class="brand-copy">
@@ -494,4 +494,5 @@ const handleLogin = async () => {
   box-shadow: 6px 6px 0 #ff6b35;
 }
 </style>
+
 

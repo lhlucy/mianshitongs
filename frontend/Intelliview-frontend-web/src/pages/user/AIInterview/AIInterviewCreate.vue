@@ -1,13 +1,13 @@
 <template>
   <div class="interview-create-page">
     <header class="studio-header">
-      <router-link to="/user" class="studio-brand" aria-label="面试通首页">
+      <router-link to="/user" class="studio-brand" aria-label="面视通首页">
         <span class="studio-brand-mark" aria-hidden="true">
           <i></i>
           <b></b>
         </span>
         <span class="studio-brand-copy">
-          <strong>面试通</strong>
+          <strong>面视通</strong>
           <small>AI Interview Studio</small>
         </span>
       </router-link>
@@ -1193,4 +1193,5 @@ onMounted(async () => {
   }
 }
 </style>
+
 

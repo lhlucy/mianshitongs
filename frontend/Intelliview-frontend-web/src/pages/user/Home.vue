@@ -1,13 +1,13 @@
 <template>
   <div class="home-page">
     <header class="prototype-header">
-      <router-link to="/user" class="prototype-brand" aria-label="面试通首页">
+      <router-link to="/user" class="prototype-brand" aria-label="面视通首页">
         <span class="prototype-brand-mark" aria-hidden="true">
           <i></i>
           <b></b>
         </span>
         <span class="prototype-brand-copy">
-          <strong>面试通</strong>
+          <strong>面视通</strong>
           <small>AI Interview Studio</small>
         </span>
       </router-link>
@@ -53,7 +53,7 @@
             </h1>
 
             <p class="hero-desc">
-              从岗位题库、AI 模拟到历史复盘，首页为你保留所有原有功能入口，并把今天最该完成的训练动作推到眼前。
+              从岗位题库、AI 模拟到历史复盘，陪伴你到面试准备的每一步。
             </p>
 
             <div class="hero-actions">
@@ -1564,4 +1564,5 @@ main {
   }
 }
 </style>
+
 

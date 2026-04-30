@@ -1,13 +1,13 @@
 <template>
   <div class="history-page">
     <header class="history-header">
-      <router-link to="/user" class="history-brand" aria-label="面试通首页">
+      <router-link to="/user" class="history-brand" aria-label="面视通首页">
         <span class="history-brand-mark" aria-hidden="true">
           <i></i>
           <b></b>
         </span>
         <span class="history-brand-copy">
-          <strong>面试通</strong>
+          <strong>面视通</strong>
           <small>AI Interview Studio</small>
         </span>
       </router-link>
@@ -1069,4 +1069,5 @@ onMounted(loadHistoryData)
   }
 }
 </style>
+
 

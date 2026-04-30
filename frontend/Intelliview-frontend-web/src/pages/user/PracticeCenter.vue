@@ -2,13 +2,13 @@
   <div class="practice-page" :class="{ practicing: isPracticing }">
     <template v-if="!isPracticing">
       <header class="practice-header">
-        <router-link to="/user" class="practice-brand" aria-label="面试通首页">
+        <router-link to="/user" class="practice-brand" aria-label="面视通首页">
           <span class="practice-brand-mark" aria-hidden="true">
             <i></i>
             <b></b>
           </span>
           <span class="practice-brand-copy">
-            <strong>面试通</strong>
+            <strong>面视通</strong>
             <small>AI Interview Studio</small>
           </span>
         </router-link>
@@ -1771,4 +1771,5 @@ onMounted(async () => {
   }
 }
 </style>
+
 
